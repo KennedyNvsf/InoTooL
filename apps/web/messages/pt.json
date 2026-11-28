@@ -1,0 +1,15 @@
+{
+  "app": {
+    "name": "InoTooL",
+    "description": "Registo de manutenção do piso de fiação"
+  },
+  "home": {
+    "title": "InoTooL",
+    "lead": "Registo de manutenção do piso de fiação: máquinas, planos, guias, registos e estado."
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "body": "O endereço pode estar errado ou a página foi removida.",
+    "back": "Voltar ao início"
+  }
+}

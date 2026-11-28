@@ -1,0 +1,15 @@
+{
+  "app": {
+    "name": "InoTooL",
+    "description": "Maintenance log for the spinning floor"
+  },
+  "home": {
+    "title": "InoTooL",
+    "lead": "Maintenance log for the spinning floor: machines, plans, guides, logs and health."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The address may be wrong, or the page was removed.",
+    "back": "Back to start"
+  }
+}

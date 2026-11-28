@@ -1,0 +1,410 @@
+/*
+ * InoTooL design tokens, from Figma YU4eWtBYunGGq7Q7LrWKIK › 01 — Foundations.
+ * Names follow the Figma variable path ("bg/subtle" → --color-bg-subtle → bg-bg-subtle).
+ * Never add a value here that is not in Figma; values drawn in Figma but not bound to a
+ * variable are marked "not a variable" with their node and logged in docs/tech-debt.md.
+ * Guide: docs/guides/design-tokens.md
+ */
+@import 'tailwindcss';
+
+/* ── Primitives (Primitives collection). Hidden from utilities, like in Figma's pickers. ── */
+:root {
+  --white: #ffffff;
+
+  --petrol-50: #eff9fc;
+  --petrol-100: #e0f0f4;
+  --petrol-200: #c7e0e7;
+  --petrol-300: #a0c5cf;
+  --petrol-400: #75a1ad;
+  --petrol-500: #4c7a86;
+  --petrol-600: #315964;
+  --petrol-700: #1b3f48;
+  --petrol-800: #0e3039;
+  --petrol-900: #011f26;
+
+  --neutral-25: #f9fbfc;
+  --neutral-50: #f5f8f8;
+  --neutral-100: #edf1f2;
+  --neutral-200: #e0e5e6;
+  --neutral-300: #ced4d5;
+  --neutral-400: #9ea6a9;
+  --neutral-500: #6e787a;
+  --neutral-600: #566062;
+  --neutral-700: #404a4d;
+  --neutral-800: #2b3537;
+  --neutral-900: #172022;
+
+  --green-50: #f0faf3;
+  --green-100: #dff3e5;
+  --green-200: #c1e5ce;
+  --green-500: #379362;
+  --green-600: #1f7a4d;
+  --green-700: #0c613a;
+
+  --amber-50: #fef5ed;
+  --amber-100: #fbe9d9;
+  --amber-200: #f4d4b6;
+  --amber-500: #b67220;
+  --amber-600: #9a5b00;
+  --amber-700: #7d4600;
+
+  --red-50: #fff2ee;
+  --red-100: #ffe2db;
+  --red-200: #ffc7bb;
+  --red-500: #d43c2d;
+  --red-600: #b42318;
+  --red-700: #920e07;
+  --red-800: #730c06;
+
+  /* ── Motion (Motion collection, Foundations › 06 Motion 74:2) ── */
+  --duration-instant: 0ms;
+  --duration-press: 120ms;
+  --duration-tooltip: 125ms;
+  --duration-hover: 150ms;
+  --duration-micro: 180ms;
+  --duration-popover: 180ms;
+  --duration-popover-exit: 120ms;
+  --duration-dialog: 220ms;
+  --duration-dialog-exit: 160ms;
+  --duration-panel: 260ms;
+  --duration-panel-exit: 200ms;
+  --duration-toast: 300ms;
+  --duration-toast-exit: 200ms;
+  --duration-morph: 300ms;
+  --duration-celebrate: 450ms;
+  --duration-stagger: 40ms;
+  /* Reduced motion: every movement becomes an opacity fade of this length. */
+  --duration-reduced: 150ms;
+
+  /* ── shadcn/ui compatibility aliases ──
+   * Generated shadcn components reference these names; they resolve to our tokens.
+   * App code uses the Figma names directly. */
+  --background: var(--white);
+  --foreground: var(--neutral-900);
+  --card: var(--white);
+  --card-foreground: var(--neutral-900);
+  --popover: var(--white);
+  --popover-foreground: var(--neutral-900);
+  --primary: var(--petrol-700);
+  --primary-foreground: var(--white);
+  --secondary: var(--white);
+  --secondary-foreground: var(--neutral-900);
+  --muted: var(--neutral-100);
+  --muted-foreground: var(--neutral-600);
+  --accent: var(--petrol-50);
+  --accent-foreground: var(--petrol-700);
+  --destructive: var(--red-600);
+  --destructive-foreground: var(--white);
+  --border: var(--neutral-200);
+  --input: var(--neutral-300);
+  --ring: var(--petrol-500);
+}
+
+@theme inline {
+  /* Clear Tailwind's defaults so only Figma values exist. */
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --text-*: initial;
+  --font-*: initial;
+  --breakpoint-*: initial;
+  --ease-*: initial;
+
+  /* ── Colour / Light: semantic tokens ── */
+  --color-bg-default: var(--white);
+  --color-bg-subtle: var(--neutral-50);
+  --color-bg-muted: var(--neutral-100);
+  --color-bg-selected: var(--petrol-50);
+  --color-bg-pressed: var(--neutral-200);
+  --color-bg-inverse: var(--petrol-900);
+
+  --color-text-primary: var(--neutral-900);
+  --color-text-secondary: var(--neutral-600);
+  --color-text-tertiary: var(--neutral-500);
+  --color-text-brand: var(--petrol-700);
+  --color-text-inverse: var(--white);
+
+  --color-border-default: var(--neutral-200);
+  --color-border-strong: var(--neutral-300);
+  --color-border-hover: var(--neutral-400);
+  --color-border-selected: var(--petrol-300);
+
+  --color-icon-default: var(--neutral-600);
+  --color-icon-subtle: var(--neutral-400);
+
+  --color-action-primary: var(--petrol-700);
+  --color-action-primary-hover: var(--petrol-800);
+  --color-action-primary-pressed: var(--petrol-900);
+  --color-action-primary-text: var(--white);
+  --color-action-secondary: var(--white);
+  --color-action-secondary-hover: var(--neutral-50);
+  --color-action-disabled: var(--neutral-100);
+  --color-action-disabled-text: var(--neutral-400);
+  --color-action-destructive: var(--red-600);
+  --color-action-destructive-hover: var(--red-700);
+  --color-action-destructive-pressed: var(--red-800);
+
+  --color-focus-ring: var(--petrol-500);
+  --color-control-off: var(--neutral-500);
+  --color-overlay-scrim: rgb(1 31 38 / 0.32);
+
+  /* Machine health: always colour + shape + word, never colour alone. */
+  --color-status-ok-fg: var(--green-700);
+  --color-status-ok-bg: var(--green-50);
+  --color-status-ok-dot: var(--green-600);
+  --color-status-ok-on-inverse: var(--green-500);
+  --color-status-warning-fg: var(--amber-700);
+  --color-status-warning-bg: var(--amber-50);
+  --color-status-warning-dot: var(--amber-600);
+  --color-status-danger-fg: var(--red-700);
+  --color-status-danger-bg: var(--red-50);
+  --color-status-danger-dot: var(--red-600);
+  --color-status-danger-on-inverse: var(--red-500);
+  --color-status-neutral-fg: var(--neutral-700);
+  --color-status-neutral-bg: var(--neutral-100);
+  --color-status-neutral-dot: var(--neutral-400);
+
+  /* Not a variable: toast action button on bg/inverse (Components 40:878). */
+  --color-inverse-control: rgb(255 255 255 / 0.24);
+
+  /* shadcn aliases as utilities (bg-primary, text-muted-foreground, …). */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* ── Layout: spacing (4 px base; Tailwind step n = n × 4 px) and sizes ── */
+  --spacing: 0.25rem;
+  --spacing-control-sm: 2rem;
+  --spacing-control-md: 2.25rem;
+  --spacing-control-lg: 2.75rem;
+  --spacing-topbar: 3rem;
+  --spacing-rail: 3.5rem;
+  --spacing-sidebar: 15rem;
+  --spacing-panel: 25rem;
+  /* Not variables: Foundations › Layout (15:103) and 04 — Templates (62:2). */
+  --spacing-content-max: 70rem;
+  --spacing-appbar: 3.5rem;
+  --spacing-tabbar: 5.625rem;
+  --spacing-actionbar: 6.875rem;
+
+  /* ── Layout: radius ── */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 999px;
+
+  /* ── Effects ── */
+  /* Elevation/Overlay effect style: menus, dialogs, popovers. */
+  --shadow-overlay: 0 12px 32px rgb(10 23 28 / 0.16), 0 2px 6px rgb(10 23 28 / 0.08);
+  /* Not variables (no effect style); drawn values with their Figma node. */
+  --shadow-toast: 0 8px 24px rgb(1 31 38 / 0.18); /* 40:874 */
+  --shadow-menu: 0 8px 24px rgb(1 31 38 / 0.12), 0 1px 3px rgb(1 31 38 / 0.06); /* 69:1032 */
+  --shadow-drag: 0 8px 20px rgb(1 31 38 / 0.14); /* 87:1118 */
+  --shadow-sheet: -8px 0 32px rgb(1 31 38 / 0.16); /* 62:231 */
+  --shadow-knob: 0 1px 2px rgb(0 26 31 / 0.2); /* 52:868 */
+
+  /* ── Breakpoints (CLAUDE.md, from Figma): phone < 1024 ≤ tablet < 1280 ≤ desktop; ≥ 1440 the right panel docks ── */
+  --breakpoint-tablet: 64rem;
+  --breakpoint-desktop: 80rem;
+  --breakpoint-wide: 90rem;
+
+  /* ── Typography families (next/font variables set on <html>) ── */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+/* Motion easings: `static` so the variables always exist at runtime, even when no utility
+ * uses them (CSS transitions and inline styles read them directly). */
+@theme static {
+  --ease-*: initial;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-standard: ease;
+}
+
+/* ── Text styles (Foundations › 03 Typography 13:2). Use type-* instead of text-size utilities. ── */
+@utility type-title-l {
+  font-family: var(--font-sans);
+  font-size: 1.5rem;
+  line-height: 2rem;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+@utility type-title-m {
+  font-family: var(--font-sans);
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+}
+@utility type-heading {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5rem;
+  letter-spacing: -0.01em;
+  font-weight: 600;
+}
+@utility type-subheading {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  letter-spacing: -0.005em;
+  font-weight: 600;
+}
+@utility type-body {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+@utility type-body-dense {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+@utility type-body-sm {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.005em;
+  font-weight: 400;
+}
+@utility type-label {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+@utility type-label-sm {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  line-height: 1rem;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+@utility type-label-xs {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.005em;
+  font-weight: 500;
+}
+@utility type-mono {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  letter-spacing: 0;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+@utility type-mono-strong {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  letter-spacing: 0;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+@utility type-mono-sm {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+@utility type-overline {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.06em;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+@utility type-numeral {
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  line-height: 2.5rem;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+@utility type-m-title {
+  font-family: var(--font-sans);
+  font-size: 1.375rem;
+  line-height: 1.75rem;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+}
+@utility type-m-heading {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.5rem;
+  letter-spacing: -0.01em;
+  font-weight: 600;
+}
+@utility type-m-body {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5rem;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+@utility type-m-label {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5rem;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border-default);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-bg-default type-body text-text-primary antialiased;
+  }
+
+  /* Foundations › Accessibility: 2 px focus/ring, 2 px offset, on every interactive element. */
+  :focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}

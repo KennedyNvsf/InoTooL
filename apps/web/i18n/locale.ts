@@ -1,0 +1,19 @@
+import { DEFAULT_LOCALE, localeSchema, type Locale } from '@inotool/validation'
+
+/**
+ * The locale lives in a cookie, never in the URL (ADR-012). Sign-in sets it from the
+ * profile; a person changes it in their profile (TC-13). Readable by the client so the
+ * service worker's offline page and the profile switcher can see it.
+ */
+export const LOCALE_COOKIE = 'inotool-locale'
+
+/** HTML `lang` per locale (Figma Accessibility: lang="pt-PT"). */
+export const HTML_LANG: Record<Locale, string> = {
+  pt: 'pt-PT',
+  en: 'en',
+}
+
+export function resolveLocale(cookieValue: string | undefined): Locale {
+  const parsed = localeSchema.safeParse(cookieValue)
+  return parsed.success ? parsed.data : DEFAULT_LOCALE
+}

@@ -1,0 +1,33 @@
+import { z } from 'zod'
+
+/**
+ * Environment contract (CLAUDE.md "Environment variables"). Public values are inlined into
+ * the browser bundle at build time; server values must never reach it. Supabase uses the
+ * publishable/secret API keys (legacy anon/service_role keys are retired, ADR-003).
+ */
+export const publicEnvSchema = z.object({
+  NEXT_PUBLIC_SUPABASE_URL: z.url(),
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().startsWith('sb_publishable_'),
+  NEXT_PUBLIC_VAPID_PUBLIC_KEY: z.string().min(1),
+  NEXT_PUBLIC_APP_URL: z.url(),
+})
+
+export const serverEnvSchema = z.object({
+  SUPABASE_SECRET_KEY: z.string().startsWith('sb_secret_'),
+  RESEND_API_KEY: z.string().startsWith('re_'),
+  EMAIL_FROM: z.string().min(3),
+  VAPID_PRIVATE_KEY: z.string().min(1),
+  VAPID_SUBJECT: z.string().regex(/^(mailto:|https:\/\/)/, 'mailto: or https:// URL'),
+  DISPATCHER_SECRET: z.string().min(32),
+  NAO_FUI_EU_TOKEN_SECRET: z.string().min(32),
+  // Optional: an empty value in .env counts as unset.
+  SENTRY_DSN: z.preprocess((value) => (value === '' ? undefined : value), z.url().optional()),
+})
+
+export type PublicEnv = z.infer<typeof publicEnvSchema>
+export type ServerEnv = z.infer<typeof serverEnvSchema>
+
+export function formatEnvError(scope: string, error: z.ZodError): string {
+  const fields = error.issues.map((issue) => `  - ${issue.path.join('.')}: ${issue.message}`)
+  return `Invalid ${scope} environment variables:\n${fields.join('\n')}`
+}

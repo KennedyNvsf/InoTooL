@@ -1,0 +1,15 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Dependency build scripts are denied unless listed as true. Both below come from
+# next-intl's optional message extractor, which InoTooL does not use.
+allowBuilds:
+  '@parcel/watcher': false
+  '@swc/core': false
+
+# Added by pnpm: these exact versions were newer than the default minimum release age when
+# pinned on 28 Nov 2026 and were reviewed by hand.
+minimumReleaseAgeExclude:
+  - lint-staged@17.6.3
+  - lucide-react@1.83.0
