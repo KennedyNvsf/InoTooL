@@ -3,6 +3,8 @@ name: CI
 
 on:
   pull_request:
+    # `labeled` so adding the e2e label starts a run (the default types don't include it).
+    types: [opened, synchronize, reopened, labeled]
   push:
     branches: [main]
 
