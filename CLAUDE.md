@@ -114,7 +114,9 @@ writing code.
 - **ADR-009 Versioned templates.** Logs keep the template version they were saved with.
 - **ADR-010 Operating hours as append-only readings** with a source (manual or MQTT) and a
   stable machine `external_key` for future MQTT topics.
-- **ADR-011 Vercel + Supabase,** free tiers until the 15 January review.
+- **ADR-011 Vercel + Supabase.** Vercel project `inotool` in NortBrand's Pro team; production
+  branch `release`, so `main` deploys as a fixed preview; production builds skipped until M6
+  (`docs/guides/deployments.md`). Supabase on free tiers until the 15 January review.
 - **ADR-012 i18n:** next-intl, locale from the profile cookie, no locale in URLs.
 - **ADR-013 Audit PDFs** with @react-pdf/renderer in a Node Route Handler.
 - Not used, on purpose: CMS, global state library, client data-fetching library, ORM,
@@ -219,7 +221,7 @@ Server-only: `SUPABASE_SECRET_KEY` (`sb_secret_…`), `RESEND_API_KEY`, `EMAIL_F
 
 | Service | Plan | Why | Review by |
 | --- | --- | --- | --- |
-| Vercel | Hobby | Build phase; Hobby is non-commercial, Pro recommended for production | 15 Jan 2027 |
+| Vercel | Pro (NortBrand team, existing) | Project added to NortBrand's team; no extra seat | 15 Jan 2027 |
 | Supabase | Free (staging + production) | Build phase; free projects pause when idle and have no daily backups | 15 Jan 2027 |
 | Resend | Free (3,000/month, 100/day) | Enough for one mill's alerts | Monthly after launch |
 | GitHub | Free, private repo | 2,000 Actions min/month | At 70 % usage |

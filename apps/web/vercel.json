@@ -1,0 +1,4 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "ignoreCommand": "if [ \"$VERCEL_ENV\" = production ]; then echo 'Production deploys are off until M6 (docs/guides/deployments.md)'; exit 0; fi; exit 1"
+}
