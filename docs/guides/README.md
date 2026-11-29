@@ -4,8 +4,9 @@ Topic guides written with each pull request (nb-se 100.1 walkthroughs). They are
 project's handoff documentation. One file per topic; extend the existing guide when a ticket
 changes its topic.
 
-| Guide                                | Topic                                                                   |
-| ------------------------------------ | ----------------------------------------------------------------------- |
-| [ci.md](ci.md)                       | CI jobs, the bundle secret check, e2e environment, Actions budget       |
-| [design-tokens.md](design-tokens.md) | Figma Foundations → CSS variables, Tailwind utilities and motion tokens |
-| [images.md](images.md)               | Image register: source, licence and alt text of every image             |
+| Guide                                | Topic                                                                     |
+| ------------------------------------ | ------------------------------------------------------------------------- |
+| [ci.md](ci.md)                       | CI jobs, the bundle secret check, e2e environment, Actions budget         |
+| [deployments.md](deployments.md)     | Vercel project, preview URLs, production lock, env variables, client link |
+| [design-tokens.md](design-tokens.md) | Figma Foundations → CSS variables, Tailwind utilities and motion tokens   |
+| [images.md](images.md)               | Image register: source, licence and alt text of every image               |

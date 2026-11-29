@@ -20,3 +20,11 @@ runs in `pg_cron`. During the build, both services use free plans held by NortBr
 - Recommendation recorded: upgrade both production plans before launch, with prices confirmed
   at the 15 January review.
 - Accounts transfer to INOVAFIL at handoff (`docs/ownership.md`).
+
+## Amendment — 29 November 2026 (ticket #2)
+
+- The Vercel project lives in NortBrand's existing **Pro** team, not on Hobby, so TD-003 no
+  longer applies to the build phase.
+- Production branch is `release`; `main` deploys as a preview with a fixed address that
+  INOVAFIL open through a shareable link. Production builds are skipped by an `ignoreCommand`
+  until M6. Details: `docs/guides/deployments.md`.
