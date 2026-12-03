@@ -42,9 +42,9 @@ ticket removes the guard, sets production env values and points the domain.
 Set with the Vercel CLI or dashboard, per environment. Names and rules: CLAUDE.md
 "Environment variables" and `apps/web/lib/env/`.
 
-- **Preview:** placeholders that pass validation (`https://placeholder.invalid`,
-  `sb_publishable_preview_placeholder`, …) until Supabase staging exists (#3). They are then
-  replaced with staging values. `NEXT_PUBLIC_APP_URL` is the fixed `main` address.
+- **Preview:** the Supabase values point at staging (`docs/guides/environments.md`). The
+  values for services not set up yet (Resend, VAPID, Sentry) are placeholders that pass
+  validation. `NEXT_PUBLIC_APP_URL` is the fixed `main` address.
 - **Production:** nothing is set until M6.
 - Server-only values (`SUPABASE_SECRET_KEY`, `RESEND_API_KEY`, …) are **encrypted** and never
   prefixed with `NEXT_PUBLIC_`. Only the four `NEXT_PUBLIC_` names are plain.

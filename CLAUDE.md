@@ -227,8 +227,10 @@ Server-only: `SUPABASE_SECRET_KEY` (`sb_secret_…`), `RESEND_API_KEY`, `EMAIL_F
 | GitHub | Free, private repo | 2,000 Actions min/month | At 70 % usage |
 
 Free tiers are logged here and in `docs/tech-debt.md` with a review date. Accounts are held by
-NortBrand during the build and transferred to INOVAFIL at handoff (`docs/ownership.md`). The
-GitHub repository is on the lead's personal account (NortBrand has no GitHub organization).
+NortBrand during the build and transferred to INOVAFIL at handoff (`docs/ownership.md`).
+Supabase is in an INOVAFIL organization under a dedicated InoTooL account (NortBrand's
+organization had reached its free-project limit); team members join it as Developer
+(`docs/guides/environments.md`). The GitHub repository is on the lead's personal account (NortBrand has no GitHub organization).
 
 ## Confirmed assumptions
 
