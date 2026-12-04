@@ -139,11 +139,16 @@ Other drawn values without a variable, to be applied in their components with a 
 - 28 px content gap on TC-13 (176:1415)
 - 3 px vertical badge padding (18:172)
 - tree indents of 24 and 44 px (19:85)
+- 36 px input text after a 16 px icon (12 + 16 + 8, Input 18:150)
 - motion details: 400 ms plan bar, 400/600 ms sign-in, 60 ms delay before panel content,
   400 ms tooltip delay, 1.2 s skeleton pulse, 0.11 px/ms sheet-dismiss velocity, 2 px blur, 6 and 8 px rise, and
   scales of 0.97, 0.96 and 0.98
 
 ## Adding or changing a token
+
+`pnpm check:release` fails on spacing steps off this scale unless the value is one of the
+drawn exceptions above (`DRAWN_SPACING` in `scripts/release-guard/rules.ts`), and on the
+removed Tailwind defaults (`text-sm`, `rounded-xl`, …).
 
 1. Check that the value exists in Figma (a variable or a style). If it doesn't, log it in
    `docs/tech-debt.md` with its node and raise it with design.

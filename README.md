@@ -50,12 +50,11 @@ variables. Variables, and which ones are public, are documented in `.env.example
 | `pnpm test`                         | Vitest unit tests (packages and app)                                                  |
 | `pnpm test:e2e`                     | Playwright on a production build: Chromium at 1440, 1024 and 390, plus WebKit locally |
 | `pnpm check:bundle-secrets`         | After a build, fails if a server secret reached client output                         |
+| `pnpm check:release`                | Strict pre-launch guard: translations, placeholders, markers, Figma spacing, tokens   |
 | `pnpm db:start` / `db:stop`         | Start or stop local Supabase                                                          |
 | `pnpm db:reset`                     | Re-apply migrations and the development seed                                          |
 | `pnpm db:test`                      | pgTAP database tests                                                                  |
 | `pnpm db:types`                     | Regenerate `packages/db-types` from the local database                                |
-
-`pnpm check:release` (the strict pre-launch guard) arrives with its M1 ticket.
 
 ## Repository
 
