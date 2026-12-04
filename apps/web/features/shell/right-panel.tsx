@@ -15,13 +15,40 @@ import { MachinePanelBody, MachinePanelFooter, useMachinePanelHeading } from './
 import { panelTriggerKey, readPanel, withoutPanel, type PanelState } from './panel-url'
 import { DESKTOP_QUERY, useMediaQuery } from './use-media-query'
 
-/** Returns focus to the row or link that opened the panel, once it is back in the page. */
+/**
+ * The element that last opened a panel. The same machine can have two triggers (its tree link
+ * and its table row; the tree is hidden below 1280 px), so focus goes back to the one used.
+ */
+let lastTrigger: HTMLElement | null = null
+
+if (typeof document !== 'undefined') {
+  document.addEventListener(
+    'click',
+    (event) => {
+      const target = event.target instanceof Element ? event.target : null
+      const trigger = target?.closest<HTMLElement>('[data-panel-trigger]')
+      if (trigger) lastTrigger = trigger
+    },
+    { capture: true },
+  )
+}
+
+function isVisible(element: HTMLElement): boolean {
+  return element.isConnected && element.getClientRects().length > 0
+}
+
+/** Returns focus to the row or link that opened the panel, or the first visible one for it. */
 function focusTrigger(panel: PanelState) {
   window.requestAnimationFrame(() => {
-    const trigger = document.querySelector<HTMLElement>(
-      `[data-panel-trigger="${CSS.escape(panelTriggerKey(panel))}"]`,
-    )
-    trigger?.focus()
+    const key = panelTriggerKey(panel)
+    const used =
+      lastTrigger?.getAttribute('data-panel-trigger') === key && isVisible(lastTrigger)
+        ? lastTrigger
+        : null
+    const fallback = [
+      ...document.querySelectorAll<HTMLElement>(`[data-panel-trigger="${CSS.escape(key)}"]`),
+    ].find(isVisible)
+    ;(used ?? fallback)?.focus()
   })
 }
 
