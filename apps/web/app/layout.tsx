@@ -4,8 +4,11 @@ import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getTranslations } from 'next-intl/server'
 import type { ReactNode } from 'react'
 
+import { SerwistProvider } from '@serwist/turbopack/react'
+
 import { Toaster } from '@/components/ui/toaster'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { OfflineCacheSync } from '@/features/pwa/offline-cache-sync'
 import { HTML_LANG } from '@/i18n/locale'
 
 import './globals.css'
@@ -38,6 +41,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: t('name'), template: `%s · ${t('name')}` },
     description: t('description'),
     robots: { index: false, follow: false },
+    icons: { apple: '/icons/180' },
+    appleWebApp: { capable: true, title: t('name'), statusBarStyle: 'default' },
   }
 }
 
@@ -57,10 +62,18 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       className={`${inter.variable} ${geistMono.variable} ${lato.variable}`}
     >
       <body>
-        <NextIntlClientProvider>
-          <TooltipProvider>{children}</TooltipProvider>
-          <Toaster />
-        </NextIntlClientProvider>
+        {/* Service worker (ADR-008): off in `next dev`, where a cached shell would hide edits. */}
+        <SerwistProvider
+          swUrl="/serwist/sw.js"
+          options={{ scope: '/' }}
+          disable={process.env.NODE_ENV === 'development'}
+        >
+          <NextIntlClientProvider>
+            <TooltipProvider>{children}</TooltipProvider>
+            <Toaster />
+          </NextIntlClientProvider>
+          <OfflineCacheSync locale={locale} />
+        </SerwistProvider>
       </body>
     </html>
   )
