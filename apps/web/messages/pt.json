@@ -3,10 +3,6 @@
     "name": "InoTooL",
     "description": "Registo de manutenção do piso de fiação"
   },
-  "home": {
-    "title": "InoTooL",
-    "lead": "Registo de manutenção do piso de fiação: máquinas, planos, guias, registos e estado."
-  },
   "notFound": {
     "title": "Página não encontrada",
     "body": "O endereço pode estar errado ou a página foi removida.",
@@ -117,5 +113,93 @@
     "offlineBody": "Pode continuar a registar. Enviamos tudo quando a ligação voltar.",
     "noResultsTitle": "Nenhum resultado",
     "clearFilters": "Limpar filtros"
+  },
+  "shell": {
+    "home": "InoTooL: início",
+    "switchArea": "Mudar de setor ou área. Atual:",
+    "search": "Pesquisa",
+    "searchPlaceholder": "Procurar máquina, tarefa ou guia",
+    "searchSoon": "A pesquisa de máquinas, tarefas e guias chega no M3.",
+    "notifications": "Notificações",
+    "noNotifications": "Sem notificações",
+    "noNotificationsBody": "Os avisos de tarefas aparecem aqui a partir do M2.",
+    "userMenu": "Menu de {name}",
+    "profile": "Perfil",
+    "signOut": "Sair (disponível com a entrada, M2)",
+    "machinesNav": "Máquinas",
+    "skipToContent": "Saltar para o conteúdo",
+    "unassigned": "Sem responsável",
+    "export": "Exportar",
+    "assignTask": "Atribuir tarefa",
+    "areaSummary": "{machines, plural, one {# máquina} other {# máquinas}} · {dueSoon} a vencer · {overdue} em atraso",
+    "columns": {
+      "health": "Estado",
+      "machine": "Máquina",
+      "last": "Última",
+      "next": "Próxima",
+      "assignee": "Responsável"
+    },
+    "next": {
+      "short": "em {days} d",
+      "overdueShort": "{days} d atraso",
+      "none": "—",
+      "inDays": "em {days, plural, one {# dia} other {# dias}}",
+      "overdue": "há {days, plural, one {# dia} other {# dias}}",
+      "orHours": "ou {hours} h"
+    },
+    "panel": {
+      "machine": "Máquina",
+      "model": "Modelo",
+      "last": "Última",
+      "next": "Próxima",
+      "assignee": "Responsável",
+      "demoNote": "Dados de demonstração. Planos, guias, histórico e notas chegam no M3.",
+      "viewGuide": "Ver guia",
+      "logMaintenance": "Registar manutenção"
+    },
+    "nav": {
+      "label": "Principal",
+      "overview": "Visão geral",
+      "myTasks": "As minhas tarefas",
+      "myTasksShort": "Tarefas",
+      "sectors": "Setores",
+      "tasks": "Tarefas",
+      "guides": "Guias",
+      "team": "Equipa",
+      "profile": "Perfil"
+    },
+    "pages": {
+      "comingTitle": "Este ecrã ainda está em construção",
+      "overview": {
+        "title": "Visão geral",
+        "summary": "O estado de todas as máquinas num só sítio.",
+        "coming": "A visão geral do Team Lead chega no M5. Veja as máquinas em Setores."
+      },
+      "myTasks": {
+        "title": "As minhas tarefas",
+        "summary": "O que tem para fazer hoje e a seguir.",
+        "coming": "A lista de tarefas do técnico chega no M4."
+      },
+      "tasks": {
+        "title": "Tarefas",
+        "summary": "Todas as tarefas da equipa.",
+        "coming": "A gestão de tarefas do Team Lead chega no M5."
+      },
+      "guides": {
+        "title": "Guias",
+        "summary": "Como fazer cada manutenção.",
+        "coming": "Os guias chegam no M3."
+      },
+      "team": {
+        "title": "Equipa",
+        "summary": "Técnicos, papéis e acesso a setores.",
+        "coming": "A gestão da equipa chega no M2."
+      },
+      "profile": {
+        "title": "Perfil",
+        "summary": "Os seus dados, idioma e avisos.",
+        "coming": "O perfil chega no M2, com a entrada."
+      }
+    }
   }
 }

@@ -1,0 +1,69 @@
+import { expect, test } from '@playwright/test'
+
+import { LOCALE_COOKIE } from '@/i18n/locale'
+
+/**
+ * App shell behaviour (ticket #7): the panel lives in the URL, Esc closes it and returns
+ * focus, the skip link and landmarks are there. Runs on desktop (docked panel), tablet (sheet)
+ * and phone (full-screen detail). The screen harness covers axe, layout and motion.
+ */
+const PANEL_URL = '/sectors?area=lam-f1&panel=machine&machine=lam-f1-lam3'
+
+test.describe('app shell', () => {
+  test.beforeEach(async ({ context, baseURL }, testInfo) => {
+    test.skip(testInfo.project.name === 'phone-webkit', 'Behaviour is covered by Chromium.')
+    await context.addCookies([{ name: LOCALE_COOKIE, value: 'en', url: baseURL ?? '' }])
+  })
+
+  test('opening a machine puts the panel in the URL, and it survives a reload', async ({
+    page,
+  }) => {
+    await page.goto('/sectors?area=lam-f1')
+    await page
+      .getByRole('main')
+      .getByRole('link', { name: /F1 · Lam3/ })
+      .click()
+
+    await expect(page).toHaveURL(/panel=machine&machine=lam-f1-lam3/)
+    const panelTitle = page.getByRole('heading', { name: 'F1 · Lam3', level: 2 })
+    await expect(panelTitle).toBeVisible()
+
+    await page.reload()
+    await expect(page.getByRole('heading', { name: 'F1 · Lam3', level: 2 })).toBeVisible()
+  })
+
+  test('Esc closes the panel, clears the URL and returns focus to the row', async ({ page }) => {
+    await page.goto('/sectors?area=lam-f1')
+    const row = page.getByRole('main').getByRole('link', { name: /F1 · Lam3/ })
+    await row.click()
+    await expect(page.getByRole('heading', { name: 'F1 · Lam3', level: 2 })).toBeVisible()
+
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('heading', { name: 'F1 · Lam3', level: 2 })).toBeHidden()
+    await expect(page).not.toHaveURL(/panel=/)
+    await expect(row).toBeFocused()
+  })
+
+  test('the close button closes the panel', async ({ page }) => {
+    await page.goto(PANEL_URL)
+    await page.getByRole('button', { name: 'Close' }).filter({ visible: true }).click()
+    await expect(page).not.toHaveURL(/panel=/)
+  })
+
+  test('the skip link is the first stop and moves focus to the main content', async ({ page }) => {
+    await page.goto('/sectors?area=lam-f1')
+    await page.keyboard.press('Tab')
+    const skip = page.getByRole('link', { name: 'Skip to content' })
+    await expect(skip).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('main')).toBeFocused()
+  })
+
+  test('landmarks: one main, a navigation, and the current section marked', async ({ page }) => {
+    await page.goto('/sectors?area=lam-f1')
+    await expect(page.getByRole('main')).toHaveCount(1)
+    const nav = page.getByRole('navigation', { name: 'Main' }).filter({ visible: true })
+    await expect(nav).toHaveCount(1)
+    await expect(nav.getByRole('link', { name: 'Sectors' })).toHaveAttribute('aria-current', 'page')
+  })
+})

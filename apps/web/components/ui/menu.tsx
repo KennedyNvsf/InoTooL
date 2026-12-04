@@ -67,8 +67,15 @@ export function MenuItem({
       )}
       {...props}
     >
-      {icon}
-      {children}
+      {/* With asChild the child (e.g. a Link) is the item and brings its own icon. */}
+      {props.asChild ? (
+        children
+      ) : (
+        <>
+          {icon}
+          {children}
+        </>
+      )}
     </DropdownMenu.Item>
   )
 }

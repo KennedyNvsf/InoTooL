@@ -63,6 +63,14 @@ test.describe('harness self-test', () => {
     expect(await clippedTextProblems(browser)).toEqual([
       'Text is cut horizontally: button "Guardar registo".',
     ])
+
+    // A visually hidden element (sr-only skip link) is clipped on purpose and not reported.
+    await browser.setContent(
+      page(
+        '<h1>Hidden</h1><a href="#main" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap">Saltar para o conteúdo</a>',
+      ),
+    )
+    expect(await clippedTextProblems(browser)).toEqual([])
   })
 
   test('axe: reports the rule, the element and the help link', async ({ page: browser }) => {

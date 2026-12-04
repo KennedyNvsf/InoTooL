@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Geist_Mono, Inter } from 'next/font/google'
+import { Geist_Mono, Inter, Lato } from 'next/font/google'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getTranslations } from 'next-intl/server'
 import type { ReactNode } from 'react'
@@ -24,6 +24,14 @@ const geistMono = Geist_Mono({
   display: 'swap',
 })
 
+// Draft logo wordmark only (Figma Logo / InoTooL 23:107): Lato Bold until the mark is approved.
+const lato = Lato({
+  subsets: ['latin'],
+  weight: '700',
+  variable: '--font-lato',
+  display: 'swap',
+})
+
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('app')
   return {
@@ -44,7 +52,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const locale = await getLocale()
 
   return (
-    <html lang={HTML_LANG[locale]} className={`${inter.variable} ${geistMono.variable}`}>
+    <html
+      lang={HTML_LANG[locale]}
+      className={`${inter.variable} ${geistMono.variable} ${lato.variable}`}
+    >
       <body>
         <NextIntlClientProvider>
           <TooltipProvider>{children}</TooltipProvider>

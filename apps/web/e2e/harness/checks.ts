@@ -84,6 +84,9 @@ export async function clippedTextProblems(page: Page): Promise<string[]> {
       const hasText = [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim())
       if (!hasText) continue
       const style = getComputedStyle(element)
+      // Visually hidden on purpose (sr-only: a 1 px clipped box), e.g. a skip link until focused.
+      const box = element.getBoundingClientRect()
+      if (box.width <= 1 && box.height <= 1) continue
       const clipsX = ['hidden', 'clip'].includes(style.overflowX) || style.textOverflow === 'ellipsis'
       const clipsY = ['hidden', 'clip'].includes(style.overflowY) || style.webkitLineClamp !== 'none'
       const cutX = clipsX && element.scrollWidth > element.clientWidth + 1

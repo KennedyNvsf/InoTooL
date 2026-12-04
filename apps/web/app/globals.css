@@ -228,6 +228,8 @@
   /* ── Typography families (next/font variables set on <html>) ── */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  /* Draft logo wordmark (Figma 23:107), not a text style: replaced with the approved mark. */
+  --font-logo: var(--font-lato), ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Motion easings: `static` so the variables always exist at runtime, even when no utility

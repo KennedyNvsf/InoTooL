@@ -3,10 +3,6 @@
     "name": "InoTooL",
     "description": "Maintenance log for the spinning floor"
   },
-  "home": {
-    "title": "InoTooL",
-    "lead": "Maintenance log for the spinning floor: machines, plans, guides, logs and health."
-  },
   "notFound": {
     "title": "Page not found",
     "body": "The address may be wrong, or the page was removed.",
@@ -117,5 +113,93 @@
     "offlineBody": "You can keep logging. Everything is sent when the connection is back.",
     "noResultsTitle": "No results",
     "clearFilters": "Clear filters"
+  },
+  "shell": {
+    "home": "InoTooL: home",
+    "switchArea": "Change sector or area. Current:",
+    "search": "Search",
+    "searchPlaceholder": "Search machine, task or guide",
+    "searchSoon": "Searching machines, tasks and guides arrives in M3.",
+    "notifications": "Notifications",
+    "noNotifications": "No notifications",
+    "noNotificationsBody": "Task alerts appear here from M2.",
+    "userMenu": "{name}'s menu",
+    "profile": "Profile",
+    "signOut": "Sign out (available with sign-in, M2)",
+    "machinesNav": "Machines",
+    "skipToContent": "Skip to content",
+    "unassigned": "Unassigned",
+    "export": "Export",
+    "assignTask": "Assign task",
+    "areaSummary": "{machines, plural, one {# machine} other {# machines}} · {dueSoon} due soon · {overdue} overdue",
+    "columns": {
+      "health": "Status",
+      "machine": "Machine",
+      "last": "Last",
+      "next": "Next",
+      "assignee": "Assignee"
+    },
+    "next": {
+      "short": "in {days} d",
+      "overdueShort": "{days} d late",
+      "none": "—",
+      "inDays": "in {days, plural, one {# day} other {# days}}",
+      "overdue": "{days, plural, one {# day} other {# days}} ago",
+      "orHours": "or {hours} h"
+    },
+    "panel": {
+      "machine": "Machine",
+      "model": "Model",
+      "last": "Last",
+      "next": "Next",
+      "assignee": "Assignee",
+      "demoNote": "Demo data. Plans, guides, history and notes arrive in M3.",
+      "viewGuide": "View guide",
+      "logMaintenance": "Log maintenance"
+    },
+    "nav": {
+      "label": "Main",
+      "overview": "Overview",
+      "myTasks": "My tasks",
+      "myTasksShort": "Tasks",
+      "sectors": "Sectors",
+      "tasks": "Tasks",
+      "guides": "Guides",
+      "team": "Team",
+      "profile": "Profile"
+    },
+    "pages": {
+      "comingTitle": "This screen is still being built",
+      "overview": {
+        "title": "Overview",
+        "summary": "The state of every machine in one place.",
+        "coming": "The Team Lead overview arrives in M5. See the machines under Sectors."
+      },
+      "myTasks": {
+        "title": "My tasks",
+        "summary": "What you have to do today and next.",
+        "coming": "The technician's task list arrives in M4."
+      },
+      "tasks": {
+        "title": "Tasks",
+        "summary": "Every task in the team.",
+        "coming": "Team Lead task management arrives in M5."
+      },
+      "guides": {
+        "title": "Guides",
+        "summary": "How to do each maintenance job.",
+        "coming": "Guides arrive in M3."
+      },
+      "team": {
+        "title": "Team",
+        "summary": "Technicians, roles and sector access.",
+        "coming": "Team management arrives in M2."
+      },
+      "profile": {
+        "title": "Profile",
+        "summary": "Your details, language and alerts.",
+        "coming": "The profile arrives in M2, with sign-in."
+      }
+    }
   }
 }
