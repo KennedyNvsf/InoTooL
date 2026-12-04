@@ -249,7 +249,7 @@ organization had reached its free-project limit); team members join it as Develo
 pnpm dev / typecheck / lint / format / format:check / test / test:e2e / build
 pnpm check:bundle-secrets                          # after build: no server secrets in client output
 pnpm db:start / db:stop / db:reset / db:test / db:types   # Supabase CLI wrappers
-pnpm check:release                                 # strict pre-launch guard (M1 ticket)
+pnpm check:release                                 # strict pre-launch guard (docs/guides/ci.md)
 ```
 
 ## Workflow rules (nb-se 100.1)

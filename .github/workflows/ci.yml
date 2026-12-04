@@ -60,6 +60,23 @@ jobs:
           retention-days: 1
           include-hidden-files: true
 
+  release-guard:
+    name: Release guard (informational until M6)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Reported on every PR but does not fail the workflow until the launch freeze (M6). Then
+    # this line goes and the job becomes a required check (docs/guides/ci.md).
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check:release
+
   e2e:
     name: E2E (Chromium · 1440 / 1024 / 390)
     needs: checks

@@ -4,11 +4,12 @@ Workflow: `.github/workflows/ci.yml`. It runs on every pull request and on pushe
 
 ## Jobs
 
-| Job          | When                                                 | Steps                                                                                                         |
-| ------------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| **checks**   | Always                                               | install (frozen lockfile) → `typecheck` → `lint` → `format:check` → `test` → `build` → `check:bundle-secrets` |
-| **e2e**      | PRs labelled `e2e`, and before each milestone closes | Reuses the build from **checks**, installs Chromium, runs Playwright at 1440, 1024 and 390                    |
-| **database** | Only when `supabase/**` changed                      | Starts local Supabase in the runner (without Studio and the other optional services) → `pnpm db:test` (pgTAP) |
+| Job               | When                                                 | Steps                                                                                                         |
+| ----------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| **checks**        | Always                                               | install (frozen lockfile) → `typecheck` → `lint` → `format:check` → `test` → `build` → `check:bundle-secrets` |
+| **release-guard** | Always; informational until M6                       | install → `check:release` (no build needed)                                                                   |
+| **e2e**           | PRs labelled `e2e`, and before each milestone closes | Reuses the build from **checks**, installs Chromium, runs Playwright at 1440, 1024 and 390                    |
+| **database**      | Only when `supabase/**` changed                      | Starts local Supabase in the runner (without Studio and the other optional services) → `pnpm db:test` (pgTAP) |
 
 WebKit (the iPhone project) runs locally only: `pnpm test:e2e` includes it outside CI.
 
@@ -24,6 +25,40 @@ build. It fails when it finds:
 
 A first line of defence also runs at build time: `lib/env/server.ts` imports `server-only`, so
 importing it from a Client Component fails the build.
+
+## Release guard
+
+`pnpm check:release` (`scripts/check-release.ts`) is the strict pre-launch guard. Node runs the
+TypeScript file directly. The rules are pure functions in `scripts/release-guard/rules.ts`,
+each with a failing and a passing fixture in `rules.test.ts` (part of `pnpm test`).
+
+| Rule               | Fails on                                                                                                                      | Where                                       |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `messages-parity`  | A key missing in PT or EN                                                                                                     | `apps/web/messages/*.json`                  |
+| `messages-empty`   | An empty or blank message                                                                                                     | messages                                    |
+| `messages-pseudo`  | Pseudo-locale padding (`~~`) copied into a message                                                                            | messages                                    |
+| `placeholder-text` | "lorem ipsum", "TBD", "xxx"                                                                                                   | messages and UI source                      |
+| `code-markers`     | `TODO`, `FIXME`, `XXX` (uppercase)                                                                                            | all source in `apps/`, `packages/`          |
+| `spacing-scale`    | Padding, margin, gap, space or inset steps off the Figma scale and not a documented drawn value                               | UI source (`app`, `components`, `features`) |
+| `removed-utility`  | Tailwind defaults that `globals.css` clears (`text-sm`, `rounded-xl`, `shadow-lg`, `bg-blue-500`, `ease-in`): they do nothing | UI source                                   |
+
+Each finding prints `file:line  [rule]  message`:
+
+```
+apps/web/features/demo.tsx:1  [code-markers]  "TODO" left in the code: finish it, or log it in docs/tech-debt.md.
+apps/web/features/demo.tsx:2  [removed-utility]  "text-sm" is a removed Tailwind default and does nothing; use the Figma token.
+```
+
+- **Spacing exceptions** are the values Figma draws off the scale (TD-009): 10, 14, 28, 36 and
+  44 px, each with its node in `DRAWN_SPACING`. A new one fails until it is confirmed in Figma
+  and added there and to `docs/guides/design-tokens.md`. Arbitrary values (`p-[3px]`) are not
+  checked: they are visible on purpose and documented where used.
+- **Untranslated keys** fail through `messages-parity`; the EN batches (18 Dec, 13 Jan) must
+  leave no gap. The pseudo-locale itself only exists in the e2e run (`E2E_MODE`), so its marker
+  should never appear in a message file.
+- **Status:** the job runs on every PR but is informational (`continue-on-error`) until the
+  launch freeze in M6. Then remove that line and add "Release guard" to the required checks on
+  `main` and `release`.
 
 ## E2E environment
 

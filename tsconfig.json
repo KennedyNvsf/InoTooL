@@ -1,7 +1,10 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "types": ["node"]
+    "types": ["node"],
+    // Node runs scripts/*.ts directly (type stripping), so imports name the .ts file.
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true
   },
-  "include": ["vitest.config.ts"]
+  "include": ["vitest.config.ts", "scripts/**/*.ts"]
 }
