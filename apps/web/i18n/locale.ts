@@ -7,6 +7,12 @@ import { DEFAULT_LOCALE, localeSchema, type Locale } from '@inotool/validation'
  */
 export const LOCALE_COOKIE = 'inotool-locale'
 
+/**
+ * Test only: with `E2E_PSEUDO_LOCALE=1` on the server, this cookie shows English text
+ * pseudo-localised (`i18n/pseudo.ts`). Without the server flag the cookie does nothing.
+ */
+export const PSEUDO_LOCALE_COOKIE = 'inotool-pseudo'
+
 /** HTML `lang` per locale (Figma Accessibility: lang="pt-PT"). */
 export const HTML_LANG: Record<Locale, string> = {
   pt: 'pt-PT',
