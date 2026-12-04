@@ -16,6 +16,8 @@ created for INOVAFIL and held by NortBrand during the build:
 
 - Account: the dedicated InoTooL Gmail address (in the password manager), organization
   **INOVAFIL**, Free plan.
+- Region **eu-west-1 (Ireland)**, the same EU region as NortBrand's projects. Production uses the
+  same region so latency and data residency match.
 - Transferred to INOVAFIL's own account at handoff (`docs/ownership.md`).
 - Team members join that organization as **Developer**, never Owner or Administrator, so it
   doesn't count against their own free-project limit.
