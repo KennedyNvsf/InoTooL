@@ -46,6 +46,8 @@ for (const screen of screens) {
       })
 
       test('keyboard focus', async ({ page, browserName }) => {
+        // One round trip per Tab stop: pages with many controls need more than the default time.
+        test.slow()
         test.skip(locale.name !== 'en', 'Focus does not depend on language: checked once, in EN.')
         await page.goto(screen.path)
         // WebKit moves to links only with Option/Alt+Tab, like Safari's default setting.

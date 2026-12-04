@@ -5,7 +5,7 @@ import { HTML_LANG, LOCALE_COOKIE, PSEUDO_LOCALE_COOKIE } from '@/i18n/locale'
 /**
  * The languages every screen is checked in. `pseudo` is English accented and about 30 %
  * longer (Figma Accessibility `15:187`), to catch labels that a longer translation would cut.
- * It needs `E2E_PSEUDO_LOCALE=1` on the server, which `playwright.config.ts` sets.
+ * It needs `E2E_MODE=1` on the server, which `playwright.config.ts` sets.
  */
 export type HarnessLocale = {
   name: 'pt' | 'en' | 'pseudo'

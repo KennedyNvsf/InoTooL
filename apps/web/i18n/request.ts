@@ -12,7 +12,7 @@ import { pseudoLocaliseMessages } from './pseudo'
 export default getRequestConfig(async () => {
   const cookieStore = await cookies()
   const pseudo =
-    getServerEnv().E2E_PSEUDO_LOCALE === '1' && cookieStore.get(PSEUDO_LOCALE_COOKIE)?.value === '1'
+    getServerEnv().E2E_MODE === '1' && cookieStore.get(PSEUDO_LOCALE_COOKIE)?.value === '1'
   const locale = pseudo ? 'en' : resolveLocale(cookieStore.get(LOCALE_COOKIE)?.value)
   const messages = await loadMessages(locale)
 
