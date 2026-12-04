@@ -224,7 +224,7 @@ Vercel). All validated with Zod at startup (`apps/web/lib/env/`,
 | --- | --- | --- | --- |
 | Vercel | Pro (NortBrand team, existing) | Project added to NortBrand's team; no extra seat | 15 Jan 2027 |
 | Supabase | Free (staging + production) | Build phase; free projects pause when idle and have no daily backups | 15 Jan 2027 |
-| Resend | Free (3,000/month, 100/day) | Enough for one mill's alerts | Monthly after launch |
+| Resend | Free (3,000/month, 100/day) | About 20 técnicos: a busy day can approach 100 (brief §24) | 15 Jan 2027, then monthly |
 | GitHub | Free, private repo | 2,000 Actions min/month | At 70 % usage |
 
 Free tiers are logged here and in `docs/tech-debt.md` with a review date. Accounts are held by
@@ -239,6 +239,7 @@ organization had reached its free-project limit); team members join it as Develo
 - One Wi-Fi network on the floor: offline is a normal condition, not an edge case.
 - Technicians have company email addresses; work ID is printed on their badge.
 - Company phones and section tablets, mixed iOS and Android [assumed: recent OS].
+- About 20 técnicos (confirmed 5 Dec 2026); Team Lead and Consulta counts to confirm (brief Q2).
 - Machines, templates and plans are created in the app by the Team Lead; no import.
 - No past paper logs to import.
 - PDF export is in v1.
