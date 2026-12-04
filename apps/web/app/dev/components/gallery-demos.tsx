@@ -11,7 +11,7 @@ import { Button, IconButton } from '@/components/ui/button'
 import { Select, SelectGroup, SelectItem, SelectSeparator } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Tooltip, TooltipProvider } from '@/components/ui/tooltip'
+import { Tooltip } from '@/components/ui/tooltip'
 
 /** Interactive parts of the dev gallery: things that need state to show their behaviour. */
 
@@ -38,19 +38,17 @@ export function IconButtonDemo() {
   const t = useTranslations('gallery')
 
   return (
-    <TooltipProvider>
-      <div className="flex items-center gap-2">
-        <Tooltip content={t('notifications')}>
-          <IconButton label={t('notifications')} icon={<Bell />} />
-        </Tooltip>
-        <Tooltip content={t('close')}>
-          <IconButton label={t('close')} icon={<X />} size="sm" />
-        </Tooltip>
-        <Button variant="ghost" icon={<Plus />}>
-          {t('add')}
-        </Button>
-      </div>
-    </TooltipProvider>
+    <div className="flex items-center gap-2">
+      <Tooltip content={t('notifications')}>
+        <IconButton label={t('notifications')} icon={<Bell />} />
+      </Tooltip>
+      <Tooltip content={t('close')}>
+        <IconButton label={t('close')} icon={<X />} size="sm" />
+      </Tooltip>
+      <Button variant="ghost" icon={<Plus />}>
+        {t('add')}
+      </Button>
+    </div>
   )
 }
 

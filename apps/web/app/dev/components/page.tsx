@@ -17,6 +17,15 @@ import {
   SwitchDemo,
   TabsDemo,
 } from './gallery-demos'
+import {
+  BannerDemo,
+  DialogDemo,
+  EmptyDemo,
+  MenuDemo,
+  SheetDemo,
+  SkeletonDemo,
+  ToastDemo,
+} from './overlay-demos'
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('gallery')
@@ -109,6 +118,19 @@ export default async function ComponentGalleryPage() {
 
       <Section title={t('tabs')}>
         <TabsDemo />
+      </Section>
+
+      <Section title={t('overlays')}>
+        <DialogDemo />
+        <SheetDemo />
+        <MenuDemo />
+        <ToastDemo />
+      </Section>
+
+      <Section title={t('states')}>
+        <BannerDemo />
+        <EmptyDemo />
+        <SkeletonDemo />
       </Section>
     </main>
   )

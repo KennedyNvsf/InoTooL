@@ -1,8 +1,9 @@
 # Components
 
 The base components, built from Figma 02 — Components (`16:2`) on Radix primitives and the
-design tokens (`docs/guides/design-tokens.md`). Ticket #5 covers actions, forms and status;
-overlays, state patterns and the app shell come in later tickets.
+design tokens (`docs/guides/design-tokens.md`). Ticket #5 built actions, forms and status;
+ticket #6 added overlays and the state patterns (03 — Patterns, States `168:822`). The app
+shell (#7) places them on real screens.
 
 Every component is in the dev-only gallery at **`/dev/components`** (`next dev`, or a build
 with `E2E_MODE=1`). The e2e harness checks the gallery like any screen
@@ -32,6 +33,90 @@ box classes.
 under the same names (`bell` → `Bell`, `triangle-alert` → `TriangleAlert`), so there are no
 custom SVG icon components. Components size the icons they contain (16 px on Medium, 20 px
 on Large); pass the icon without a size.
+
+## Overlays and states (#6)
+
+| Component                                                   | File                                   | Figma                                                        |
+| ----------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------ |
+| `ConfirmDialog`                                             | `components/ui/confirm-dialog.tsx`     | Dialog `175:1491`                                            |
+| `Sheet`, `SheetHeader`, `SheetBody`, `SheetFooter`          | `components/ui/sheet.tsx`              | Sheet `62:231`, Panel header `23:154`, Panel footer `35:675` |
+| `Menu`, `MenuItem`, `MenuLabel`, `MenuSeparator`, `Popover` | `components/ui/menu.tsx`               | Menu `69:1032` (generic menu not drawn)                      |
+| `Toaster`, `toast`                                          | `components/ui/toaster.tsx`            | Toast `40:896`                                               |
+| `Skeleton`                                                  | `components/states/skeleton.tsx`       | Skeleton `160:1361`                                          |
+| `EmptyState`, `NoResults`                                   | `components/states/empty-state.tsx`    | Empty state `160:1330`                                       |
+| `Banner`, `BannerPresence`                                  | `components/states/banner.tsx`         | Banner `160:1418`                                            |
+| `OfflineBanner`, `useOnline`                                | `components/states/offline-banner.tsx` | Banner · Offline `160:1403`                                  |
+
+`Toaster` and `TooltipProvider` are mounted once in `app/layout.tsx`; call `toast` anywhere.
+
+```tsx
+<ConfirmDialog
+  tone="destructive"
+  trigger={<Button variant="destructive">{t('removeField')}</Button>}
+  title={t('removeFieldTitle', { name })}          // the question, with the object's name
+  message={t('removeFieldMessage')}                // what happens to existing data
+  impact={t('affects', { count })}                 // optional
+  confirmLabel={t('removeField')}                  // repeats the verb
+  cancelLabel={t('cancel')}
+  onConfirm={remove}
+  confirming={pending}
+/>
+
+<Sheet closeLabel={t('close')} trigger={<Button>{t('openTask')}</Button>}>
+  <SheetHeader title={task.title} subtitle="F2 · Cont4 · Plano trimestral" />
+  <SheetBody>…</SheetBody>
+  <SheetFooter>
+    <Button variant="secondary">{t('reassign')}</Button>
+    <Button>{t('logMaintenance')}</Button>
+  </SheetFooter>
+</Sheet>
+
+toast.success(t('logged', { machine }), { label: t('viewLog'), onClick: openLog })
+toast.error(t('saveFailed'), { label: t('retry'), onClick: retry })
+
+{isLoading ? <Skeleton type="row" count={8} label={t('loadingTasks')} /> : <TaskTable … />}
+
+<BannerPresence>
+  {loadError ? (
+    <Banner key="load-error" tone="error" title={t('loadErrorTitle')}
+      description={t('loadErrorBody')} action={{ label: t('retry'), onClick: reload }} />
+  ) : null}
+</BannerPresence>
+```
+
+Rules from Figma:
+
+- **Dialogs** are for confirmations only: destructive (removes or voids) or neutral (leave
+  with unsaved changes). Focus starts on Cancelar; Esc and the scrim close it; focus returns
+  to the trigger.
+- **Sheet** = the right panel as an overlay. Esc, the scrim, the close button or a swipe
+  right (touch only, so a mouse can still select text) close it. Focus is trapped while open
+  and returns to the trigger.
+- **Toasts** confirm an action (bottom-centre, 6 s, pause on hover and when the tab is
+  hidden, swipe or close to dismiss). An error toast never clears the form; it offers a retry.
+- **Skeleton** appears only after 300 ms and has the shape of the real content. Screen
+  readers hear one status (`label`), not the shapes.
+- **Empty state**: one sentence and the one action, only if this person may take it; a
+  viewer without the action reads who can do it. A filter with no match is `NoResults` with
+  «Limpar filtros», never the empty state.
+- **Banner**: errors use `role="alert"`, everything else `role="status"`. Wrap the place
+  where banners appear in `BannerPresence`, so a banner present on load doesn't animate and
+  one that appears later slides in. `OfflineBanner` shows itself while the device is offline;
+  the shell pins it under the top bar.
+- Field errors are announced by `Input` and `Select` (`role="alert"`, #5).
+
+| Overlay or state | Enter                                         | Exit         | Reduced motion           |
+| ---------------- | --------------------------------------------- | ------------ | ------------------------ |
+| Dialog           | fade + scale 0.97 → 1 from the centre, 220 ms | 160 ms       | fade, 150 ms             |
+| Sheet            | slides from the right, 260 ms ease-drawer     | 200 ms       | fade, 150 ms; drag works |
+| Menu, popover    | scale 0.96 → 1 from the trigger, 180 ms       | 120 ms       | fade, 150 ms             |
+| Toast            | rises from the bottom, 300 ms ease-standard   | 200 ms       | no transition (Sonner)   |
+| Banner           | slides down 8 px + fade, 180 ms               | fade, 120 ms | fade, 150 ms             |
+| Skeleton         | pulse 1 → 0.6 opacity, 1.2 s alternate        | —            | still                    |
+| Empty state      | fade, 150 ms                                  | —            | same                     |
+
+Every exit is faster than its entrance. Tested in `e2e/overlays.spec.ts` (focus start, focus
+trap, Esc, focus return, live regions) and by the screen harness on the gallery.
 
 ## Using them
 
@@ -119,8 +204,13 @@ Values come only from `lib/motion.ts` and the CSS duration/easing tokens.
   token-coloured box, as drawn.
 - **Most components are client components** because Radix and Motion need the browser.
   `Input` is not, so a server-rendered form can use it directly.
-- **Gaps** (tooltip, spinner, plain select item, Button Small, disabled helper colour) are in
+- **Gaps** (tooltip, spinner, plain select item, Button Small, disabled helper colour,
+  generic menu and popover, sheet drag distance, Banner and Dialog timing conflicts) are in
   TD-013, built from existing tokens until design draws them.
+- **Sonner, restyled.** Sonner keeps stacking, swipe, pause and the live region; its timing
+  and stack scale are overridden in `globals.css` to Figma's values.
+- **Sheet on Radix Dialog + Motion** instead of a drawer library: Radix gives the focus trap
+  and Esc, Motion the slide and the drag, with no new dependency.
 
 ## Adding a component
 

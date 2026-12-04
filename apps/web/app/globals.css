@@ -439,6 +439,73 @@
   }
 }
 
+/* Dialog (Figma 175:1491): fade + scale 0.97 → 1 from the centre, over the scrim. */
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+@keyframes dialog-out {
+  to {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+/* Skeleton pulse (Figma 160:1361): opacity 1 → 0.6, 1.2 s, ease-in-out, alternate. */
+@keyframes skeleton-pulse {
+  to {
+    opacity: 0.6;
+  }
+}
+
+@utility animate-dialog {
+  &[data-state='open'] {
+    animation: dialog-in var(--duration-dialog) var(--ease-out);
+  }
+  &[data-state='closed'] {
+    animation: dialog-out var(--duration-dialog-exit) var(--ease-out);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &[data-state='open'] {
+      animation: fade-in var(--duration-reduced) linear;
+    }
+    &[data-state='closed'] {
+      animation: fade-out var(--duration-reduced) linear;
+    }
+  }
+}
+
+/* The scrim fades with the dialog or sheet it sits under. */
+@utility animate-scrim {
+  &[data-state='open'] {
+    animation: fade-in var(--duration-dialog) var(--ease-out);
+  }
+  &[data-state='closed'] {
+    animation: fade-out var(--duration-dialog-exit) var(--ease-out);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &[data-state='open'],
+    &[data-state='closed'] {
+      animation-duration: var(--duration-reduced);
+    }
+  }
+}
+
+@utility animate-skeleton {
+  animation: skeleton-pulse 1.2s var(--ease-in-out) infinite alternate;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Content replacing a skeleton, an empty state entering: a 150 ms fade, no movement. */
+@utility animate-fade-in {
+  animation: fade-in var(--duration-reduced) linear;
+}
+
 @utility animate-tick {
   stroke-dasharray: 24;
   animation: tick-draw var(--duration-micro) var(--ease-out);
@@ -464,6 +531,15 @@
     @apply bg-bg-default type-body text-text-primary antialiased;
   }
 
+  /* Figma draws every Lucide icon with a 1.67 px stroke at any size (16, 20, 14 px). Lucide
+   * scales the stroke with the icon; non-scaling-stroke keeps it at 1.67 screen pixels. */
+  svg.lucide {
+    stroke-width: 1.67px;
+  }
+  svg.lucide * {
+    vector-effect: non-scaling-stroke;
+  }
+
   /* Foundations › Accessibility: 2 px focus/ring, 2 px offset, on every interactive element. */
   :focus-visible {
     outline: 2px solid var(--color-focus-ring);
@@ -475,4 +551,23 @@
       scroll-behavior: auto;
     }
   }
+}
+
+/* ── Sonner toasts (Figma 40:896) ──
+ * Sonner's layout and swipe CSS stays; timing and stacking follow Figma: rise over 300 ms,
+ * leave over 200 ms (ease/standard); older toasts sit 8 px behind at 0.96. Sonner's own
+ * reduced-motion rule removes all toast transitions. */
+[data-sonner-toaster] [data-sonner-toast][data-sonner-toast] {
+  transition:
+    transform var(--duration-toast) var(--ease-standard),
+    opacity var(--duration-toast) var(--ease-standard),
+    height var(--duration-toast) var(--ease-standard);
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-sonner-toast][data-removed='true'] {
+  transition-duration: var(--duration-toast-exit);
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-expanded='false'][data-front='false'] {
+  --scale: var(--toasts-before) * 0.04 + 1;
 }
