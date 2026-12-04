@@ -20,4 +20,6 @@ export type Screen = {
 export const screens: readonly Screen[] = [
   { name: 'home', path: '/' },
   { name: 'not found', path: '/harness-missing-page', status: 404 },
+  // Dev-only (E2E_MODE): every base component in its states (#5).
+  { name: 'component gallery', path: '/dev/components' },
 ]

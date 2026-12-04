@@ -6,6 +6,7 @@ changes its topic.
 
 | Guide                                | Topic                                                                      |
 | ------------------------------------ | -------------------------------------------------------------------------- |
+| [components.md](components.md)       | Base components: buttons, form controls, tabs, tooltip, status badge       |
 | [ci.md](ci.md)                       | CI jobs, the bundle secret check, e2e environment, Actions budget          |
 | [deployments.md](deployments.md)     | Vercel project, preview URLs, production lock, env variables, client link  |
 | [environments.md](environments.md)   | Local, staging and production Supabase; keys, ownership, migrations        |

@@ -380,6 +380,74 @@
   font-weight: 500;
 }
 
+/* ── Popover motion (Figma 69:1032 Menu, 74:2 Motion) ──
+ * Menus and tooltips scale from their trigger 0.96 → 1 with a fade; exits run faster.
+ * With reduced motion only the opacity changes, over --duration-reduced. Radix sets
+ * data-state="open|closed" and keeps the element mounted until the exit animation ends. */
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+@keyframes popover-out {
+  to {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Checkbox tick drawing in (Figma 18:171: micro 180 ms, ease/out). */
+@keyframes tick-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+
+@utility animate-popover {
+  transform-origin: var(--radix-popper-transform-origin, top);
+  &[data-state='open'],
+  &[data-state='delayed-open'],
+  &[data-state='instant-open'] {
+    animation: popover-in var(--duration-popover) var(--ease-out);
+  }
+  &[data-state='closed'] {
+    animation: popover-out var(--duration-popover-exit) var(--ease-out);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &[data-state='open'],
+    &[data-state='delayed-open'],
+    &[data-state='instant-open'] {
+      animation: fade-in var(--duration-reduced) linear;
+    }
+    &[data-state='closed'] {
+      animation: fade-out var(--duration-reduced) linear;
+    }
+  }
+}
+
+@utility animate-tick {
+  stroke-dasharray: 24;
+  animation: tick-draw var(--duration-micro) var(--ease-out);
+  @media (prefers-reduced-motion: reduce) {
+    stroke-dasharray: none;
+    animation: fade-in var(--duration-reduced) linear;
+  }
+}
+
 @layer base {
   *,
   ::before,

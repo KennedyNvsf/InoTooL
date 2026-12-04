@@ -143,12 +143,19 @@ export async function focusProblems(page: Page, tabKey: string): Promise<string[
 
   for (let stop = 0; stop < MAX_TAB_STOPS; stop += 1) {
     await page.keyboard.press(tabKey)
-    const result = await page.evaluate<{ key: string; problem: string | null } | null>(`(() => {
+    const result = await page.evaluate<{
+      key: string
+      problem: string | null
+    } | null>(`(async () => {
       ${describeElementSource}
+      // Let the browser finish scrolling the focused element into view (WebKit does it a frame later).
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
       const element = document.activeElement
       if (!element || element === document.body) return null
       const description = describeElement(element)
-      const key = description + '@' + [...document.querySelectorAll('*')].indexOf(element)
+      // Tag each element once so a revisit is recognised without scanning the DOM.
+      if (!element.dataset.harnessFocus) element.dataset.harnessFocus = String(document.querySelectorAll('[data-harness-focus]').length + 1)
+      const key = element.dataset.harnessFocus
       const style = getComputedStyle(element)
       const ring = (style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2) || style.boxShadow !== 'none'
       if (!ring) return { key, problem: 'Focus is not visible on ' + description + ': no 2 px outline or ring.' }
@@ -177,14 +184,14 @@ export async function focusProblems(page: Page, tabKey: string): Promise<string[
 }
 
 /**
- * Guards the pseudo-locale run itself: without `E2E_PSEUDO_LOCALE=1` on the server the page
+ * Guards the pseudo-locale run itself: without `E2E_MODE=1` on the server the page
  * falls back to a normal language and the run would pass without testing longer text.
  */
 export async function pseudoActiveProblems(page: Page): Promise<string[]> {
   const text = await page.locator('body').innerText()
   return text.includes('~~')
     ? []
-    : ['The pseudo-locale is not active: is E2E_PSEUDO_LOCALE=1 set for the server?']
+    : ['The pseudo-locale is not active: is E2E_MODE=1 set for the server?']
 }
 
 /** Formats problems for an assertion message. */

@@ -69,8 +69,9 @@ before the translation exists.
 - `i18n/pseudo.ts` does the transform. ICU arguments, plural syntax, `#` and rich-text tags
   are kept, so messages with variables still render. The padding is short words, so it wraps
   like real text.
-- It is **off unless the server has `E2E_PSEUDO_LOCALE=1`**, which only `playwright.config.ts`
-  sets. With the flag on, the cookie `inotool-pseudo=1` switches it on for that browser.
+- It is **off unless the server has `E2E_MODE=1`**, which only `playwright.config.ts`
+  sets. The same flag turns on dev-only routes such as the component gallery
+  (`/dev/components`, `docs/guides/components.md`), which the harness checks like a screen. With the flag on, the cookie `inotool-pseudo=1` switches it on for that browser.
   Production never has the flag, so the cookie does nothing there.
 - The "pseudo-locale active" check fails the run if the flag goes missing, so the run can't
   pass quietly in plain English.
