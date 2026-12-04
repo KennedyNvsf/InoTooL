@@ -263,7 +263,7 @@ Indexes on every foreign key, `tasks (status, due_at)`, `tasks (assigned_to, sta
 
 | Item | Decision |
 | --- | --- |
-| Provider | Resend (Free: 3,000/month, 100/day). Daily cap watched in monitoring; upgrade to Pro if a peak day nears 100 |
+| Provider | Resend (Free: 3,000/month, 100/day). With about 20 técnicos a busy day can approach 100 (§24); the daily count is watched in monitoring and Pro is reviewed on 15 January |
 | Sender | `InoTooL <avisos@inovafil.pt>` [A], reply-to Team Lead mailbox [?] |
 | Domain | `inovafil.pt` (or a subdomain such as `mail.inovafil.pt`) with SPF, DKIM, DMARC. **Needs INOVAFIL's DNS** |
 | Until DNS | Development and staging send only to the NortBrand test inbox (Resend restriction without a verified domain) |
@@ -417,7 +417,7 @@ included, then a monthly NortBrand maintenance plan. To agree before the go-live
 | One Wi-Fi network on the floor | Frequent offline use, slow guide videos | Offline queue, cached PDFs, video marked as needing connection |
 | Guessable sign-in | Misuse of an account | Accepted risk with mitigations (ADR-005), review after first month |
 | Design gaps (requests R1–R8) | UI invented or blocked | Design request doc with dates; nearest pattern + tech-debt entry if late |
-| Team size unknown ("industrial") | Email cap, licence counts | Ask INOVAFIL for a number in M2 |
+| Email volume near Resend Free's daily cap (about 20 técnicos, confirmed 5 Dec 2026) | Busy days could exceed 100 emails/day: each task can send up to 3 (assigned, due soon, overdue) plus a Team Lead copy when overdue | Daily count shown in monitoring from M4; outbox retries the next day rather than dropping; recommend Resend Pro at the 15 January plan review if the real plans produce more than about 60 emails on a typical day |
 | Repository on one person's GitHub account | Access lost if that account is unavailable; harder handoff | Add a second admin collaborator; transfer the repo at handoff (GitHub keeps redirects and issues) |
 
 ## 25. Open questions
@@ -425,7 +425,7 @@ included, then a monthly NortBrand maintenance plan. To agree before the go-live
 | # | Question | Needed by | Owner |
 | --- | --- | --- | --- |
 | Q1 | DNS contact at INOVAFIL and the exact subdomain | 4 Jan | Lead → INOVAFIL |
-| Q2 | Approximate number of accounts per role | 11 Dec | INOVAFIL |
+| Q2 | Approximate number of accounts per role. **Answered 5 Dec 2026: about 20 técnicos.** Team Leads and Consulta accounts still to confirm | 11 Dec | INOVAFIL |
 | Q3 | Can técnicos add notes/reminders on machines (beyond log notes)? Standalone hours readings: who? | 14 Dec | INOVAFIL |
 | Q4 | Real templates: paper-log examples and intervals per model | 18 Dec | INOVAFIL |
 | Q5 | Privacy text | 8 Jan | INOVAFIL |
@@ -433,6 +433,12 @@ included, then a monthly NortBrand maintenance plan. To agree before the go-live
 | Q7 | Sentry account (free) yes/no | 3 Dec | Lead |
 | Q8 | Maintenance after launch | 15 Jan | Lead ↔ INOVAFIL |
 | Q9 | Device mix: iPhone/Android share, tablet model per section (assumed: mixed, recent OS) | 11 Dec | INOVAFIL |
+
+**Still open in M2** (needed before the screens that use them):
+
+- **Q2 (rest):** how many Team Leads and Consulta accounts. Seeds and tests assume 1–2 Team Leads and 1–3 Consulta.
+- **Q3:** decides the two [A] rows in §3 (técnico notes and reminders on machines; standalone hours readings). M2 builds the access rules for profiles and sectors only, so the answer is needed by 14 Dec, before M3's machine policies.
+- **Q9:** device mix and tablet model per section, for the floor test plan (M6) and the iOS push and storage notes. Needed by 11 Dec.
 
 ## 26. Milestone plan
 
