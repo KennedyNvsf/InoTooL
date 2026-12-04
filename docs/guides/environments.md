@@ -5,7 +5,7 @@ Three Supabase environments, one per stage of a change. Set up on 3 Dec 2026 (ti
 | Environment | Supabase                                               | Used by                                    | Data                                |
 | ----------- | ------------------------------------------------------ | ------------------------------------------ | ----------------------------------- |
 | Local       | `pnpm db:start` (Docker, ports 544xx)                  | `pnpm dev`, unit and db tests, CI          | `supabase/seed.sql` (dev only)      |
-| Staging     | Project **`inotool-staging`** (`abowprjjiqcaopyeclnd`) | Every Vercel **preview**, including `main` | Test data only, entered by the team |
+| Staging     | Project **`InoTool-staging`** (`abowprjjiqcaopyeclnd`) | Every Vercel **preview**, including `main` | Test data only, entered by the team |
 | Production  | Not created yet (M6)                                   | Vercel production (off until M6)           | INOVAFIL's real data                |
 
 ## Who owns staging
@@ -39,12 +39,18 @@ created for INOVAFIL and held by NortBrand during the build:
 project needs the lead's approval (CLAUDE.md, Approvals):
 
 ```bash
-pnpm exec supabase link --project-ref abowprjjiqcaopyeclnd   # once per machine; asks for the DB password
-pnpm exec supabase db push --dry-run                         # show what would run
-pnpm exec supabase db push                                   # after approval
+pnpm exec supabase link --project-ref abowprjjiqcaopyeclnd   # once per machine
+pnpm exec supabase db push --remote --dry-run                # show what would run
+pnpm exec supabase db push --remote                          # after approval
 ```
 
-`supabase link` needs a Supabase login that is a member of the INOVAFIL organization.
+`supabase link` needs a CLI login (`supabase login`) that is a member of the INOVAFIL
+organization; the database password is not needed. Without `--remote`, CLI 3.x targets the
+local stack. The CLI labels the linked project "production"; that is its own wording, and
+this project is staging.
+
+The Supabase MCP connector is authorised per organization: to use it on staging, reconnect it
+and tick INOVAFIL as well as NortBrand.
 `seed.sql` never runs against staging or production.
 
 ## Checking that staging is up
