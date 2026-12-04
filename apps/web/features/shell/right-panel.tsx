@@ -49,8 +49,19 @@ export function RightPanel() {
   const close = useCallback(() => {
     if (!panel) return
     router.replace(`${pathname}${withoutPanel(params)}` as Route, { scroll: false })
-    focusTrigger(panel)
   }, [panel, params, pathname, router])
+
+  // Return focus once the URL no longer has the panel, i.e. after the navigation has committed
+  // and the page re-rendered; focusing earlier is undone by that re-render. Covers every way of
+  // closing (Esc, ✕, scrim, swipe, back button, browser back).
+  const panelKey = panel ? panelTriggerKey(panel) : null
+  const lastPanel = useRef<PanelState | null>(null)
+  useEffect(() => {
+    if (lastPanel.current && !panel) focusTrigger(lastPanel.current)
+    lastPanel.current = panel
+    // `panel` is a new object on every render; its key is what changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [panelKey])
 
   // The server doesn't know the screen size; the panel appears after hydration.
   if (isDesktop === null) return null
@@ -66,7 +77,7 @@ export function RightPanel() {
         }}
         closeLabel={t('close')}
         onCloseAutoFocus={(event) => {
-          // `close` already sends focus back to the trigger.
+          // Focus goes back to the trigger once the URL has changed (effect above).
           event.preventDefault()
         }}
       >
