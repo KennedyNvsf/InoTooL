@@ -13,6 +13,7 @@ function e2eFallbackEnv(): Record<string, string> {
     VAPID_SUBJECT: 'mailto:e2e@example.test',
     DISPATCHER_SECRET: 'e2e-dispatcher-secret-000000000000',
     NAO_FUI_EU_TOKEN_SECRET: 'e2e-nao-fui-eu-secret-00000000000',
+    E2E_PSEUDO_LOCALE: '1',
   }
 }
 

@@ -22,6 +22,12 @@ export const serverEnvSchema = z.object({
   NAO_FUI_EU_TOKEN_SECRET: z.string().min(32),
   // Optional: an empty value in .env counts as unset.
   SENTRY_DSN: z.preprocess((value) => (value === '' ? undefined : value), z.url().optional()),
+  // Test only: lets the e2e harness switch on the pseudo-locale (docs/guides/testing.md).
+  // Never set on Vercel.
+  E2E_PSEUDO_LOCALE: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.literal('1').optional(),
+  ),
 })
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>
