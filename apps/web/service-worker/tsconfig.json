@@ -1,0 +1,9 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    // The worker runs in a ServiceWorkerGlobalScope: no DOM.
+    "lib": ["ES2023", "WebWorker"],
+    "types": []
+  },
+  "include": ["sw.ts", "../features/pwa/cache-rules.ts"]
+}

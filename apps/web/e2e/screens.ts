@@ -31,6 +31,8 @@ export const screens: readonly Screen[] = [
   { name: 'team', path: '/team' },
   { name: 'profile', path: '/profile' },
   { name: 'not found', path: '/harness-missing-page', status: 404 },
+  // PWA (#9): what a page request shows offline.
+  { name: 'offline', path: '/offline' },
   // Dev-only (E2E_MODE): every base component in its states (#5).
   { name: 'component gallery', path: '/dev/components' },
 ]

@@ -201,5 +201,10 @@
         "coming": "The profile arrives in M2, with sign-in."
       }
     }
+  },
+  "offline": {
+    "title": "No connection",
+    "body": "This page isn't stored on this device. Try again when there is a connection. Logs made offline are kept and sent later.",
+    "retry": "Try again"
   }
 }

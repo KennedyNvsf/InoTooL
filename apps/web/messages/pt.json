@@ -201,5 +201,10 @@
         "coming": "O perfil chega no M2, com a entrada."
       }
     }
+  },
+  "offline": {
+    "title": "Sem ligação",
+    "body": "Esta página não está guardada neste dispositivo. Volte a tentar quando houver rede. Os registos feitos sem rede ficam guardados e são enviados depois.",
+    "retry": "Tentar de novo"
   }
 }
