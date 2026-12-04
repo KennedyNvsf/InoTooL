@@ -90,6 +90,13 @@ and served from our own origin. Mono styles use tabular figures.
 
 Write phone first, then override: `type-m-title tablet:type-title-l`.
 
+## Icons
+
+Lucide, under the Figma names. Figma draws every icon with a **1.67 px stroke at any size**
+(14, 16, 20 px); Lucide would scale the stroke with the icon. `globals.css` sets
+`svg.lucide { stroke-width: 1.67px }` with `vector-effect: non-scaling-stroke`, so every icon
+matches without per-icon props. Don't pass `strokeWidth`.
+
 ## Motion
 
 Use CSS for micro-interactions: `transition-colors duration-(--duration-hover) ease-standard`.
@@ -133,7 +140,7 @@ Other drawn values without a variable, to be applied in their components with a 
 - 3 px vertical badge padding (18:172)
 - tree indents of 24 and 44 px (19:85)
 - motion details: 400 ms plan bar, 400/600 ms sign-in, 60 ms delay before panel content,
-  400 ms tooltip delay, 0.11 px/ms sheet-dismiss velocity, 2 px blur, 6 and 8 px rise, and
+  400 ms tooltip delay, 1.2 s skeleton pulse, 0.11 px/ms sheet-dismiss velocity, 2 px blur, 6 and 8 px rise, and
   scales of 0.97, 0.96 and 0.98
 
 ## Adding or changing a token

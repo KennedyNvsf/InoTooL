@@ -45,8 +45,6 @@ export function Checkbox({ label, className, disabled, id, ...props }: CheckboxP
         <CheckboxPrimitive.Indicator className="text-action-primary-text">
           <Check
             aria-hidden="true"
-            // Figma's tick is a 1.67 px stroke at 14 px (18:163): 1.67 × 24 / 14 in the 24-unit viewBox.
-            strokeWidth={2.86}
             className={cn('size-3.5 animate-tick', disabled && 'text-action-disabled-text')}
           />
         </CheckboxPrimitive.Indicator>
