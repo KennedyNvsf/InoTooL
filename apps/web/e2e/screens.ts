@@ -18,7 +18,18 @@ export type Screen = {
 }
 
 export const screens: readonly Screen[] = [
-  { name: 'home', path: '/' },
+  // App shell (#7), static demo data until M3.
+  { name: 'overview', path: '/' },
+  { name: 'my tasks', path: '/my-tasks' },
+  { name: 'sectors', path: '/sectors?area=lam-f1' },
+  {
+    name: 'sectors · machine panel',
+    path: '/sectors?area=lam-f1&panel=machine&machine=lam-f1-lam3',
+  },
+  { name: 'tasks', path: '/tasks' },
+  { name: 'guides', path: '/guides' },
+  { name: 'team', path: '/team' },
+  { name: 'profile', path: '/profile' },
   { name: 'not found', path: '/harness-missing-page', status: 404 },
   // Dev-only (E2E_MODE): every base component in its states (#5).
   { name: 'component gallery', path: '/dev/components' },

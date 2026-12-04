@@ -1,0 +1,161 @@
+'use client'
+
+import { Bell, ChevronDown, LogOut, Search, UserRound } from 'lucide-react'
+import type { Route } from 'next'
+import Link from 'next/link'
+import { usePathname, useSearchParams } from 'next/navigation'
+import { useTranslations } from 'next-intl'
+
+import { EmptyState } from '@/components/states/empty-state'
+import { Avatar } from '@/components/ui/avatar'
+import { IconButton } from '@/components/ui/button'
+import { Menu, MenuItem, MenuLabel, MenuSeparator, Popover } from '@/components/ui/menu'
+
+import { DEMO_SECTORS, findArea } from './demo-data'
+import { Logo } from './logo'
+import { hasSectorContext } from './navigation'
+
+/** Demo person until sign-in exists (M2). */
+export const DEMO_USER = { initials: 'JF', name: 'J. Ferreira' }
+
+/**
+ * Top bar, 48 px, tablet and up (Figma Top bar 61:985): logo · sector/area switcher · search
+ * (⌘K) · notifications · user. It sits above the scrolling area, so content never passes
+ * under it and focus is never hidden by it. The switcher only shows where there is a sector
+ * context. Search opens in M3; for now its trigger explains that.
+ */
+export function TopBar() {
+  const t = useTranslations('shell')
+  const pathname = usePathname()
+  const params = useSearchParams()
+  const showSwitcher = hasSectorContext(pathname)
+  const { sector, area } = findArea(params.get('area') ?? undefined)
+
+  return (
+    <header className="hidden h-topbar shrink-0 items-center gap-3 border-b border-border-default bg-bg-default px-4 tablet:flex">
+      <Link href="/" aria-label={t('home')} className="rounded-sm">
+        <Logo />
+      </Link>
+      {showSwitcher ? (
+        <>
+          <span aria-hidden="true" className="h-5 w-px bg-border-default" />
+          <Menu
+            align="start"
+            trigger={
+              <button
+                type="button"
+                className="flex items-center gap-1.5 rounded-sm px-2 py-1.5 type-label-sm text-text-primary transition-colors duration-(--duration-hover) ease-standard hover:bg-bg-muted"
+              >
+                {/* Spoken name keeps the visible words in it, for speech-input users. */}
+                <span className="sr-only">{t('switchArea')}</span>
+                <span>{sector.name}</span>
+                <span aria-hidden="true" className="text-text-tertiary">
+                  /
+                </span>
+                <span>{area.name}</span>
+                <ChevronDown aria-hidden="true" className="size-4 text-icon-default" />
+              </button>
+            }
+          >
+            {DEMO_SECTORS.map((candidate, index) => (
+              <div key={candidate.id}>
+                {index > 0 ? <MenuSeparator /> : null}
+                <MenuLabel>{candidate.name}</MenuLabel>
+                {candidate.areas.map((option) => (
+                  <MenuItem key={option.id} asChild>
+                    <Link href={`/sectors?area=${option.id}` as Route}>{option.name}</Link>
+                  </MenuItem>
+                ))}
+              </div>
+            ))}
+          </Menu>
+        </>
+      ) : null}
+      <span className="flex-1" />
+      <Popover
+        label={t('search')}
+        align="end"
+        trigger={
+          <button
+            type="button"
+            className="flex h-control-sm min-w-60 items-center gap-2 rounded-sm border border-border-default bg-bg-subtle pr-1.5 pl-2.5 text-left transition-colors duration-(--duration-hover) ease-standard hover:border-border-hover desktop:min-w-80"
+          >
+            <Search aria-hidden="true" className="size-4 shrink-0 text-icon-default" />
+            {/* text/secondary, not Figma's text/tertiary: tertiary on bg/subtle is 4.4:1 (TD-014). */}
+            <span className="flex-1 type-body-dense whitespace-nowrap text-text-secondary">
+              {t('searchPlaceholder')}
+            </span>
+            <kbd className="rounded-xs border border-border-default bg-bg-default px-1.5 py-0.5 type-mono-sm text-text-secondary">
+              ⌘K
+            </kbd>
+          </button>
+        }
+      >
+        <p className="type-body text-text-secondary">{t('searchSoon')}</p>
+      </Popover>
+      <NotificationsButton />
+      <UserMenu />
+    </header>
+  )
+}
+
+/** Notifications (dot = unread). The list arrives with notifications (M2). */
+export function NotificationsButton({ touch = false }: { touch?: boolean }) {
+  const t = useTranslations('shell')
+
+  return (
+    <Popover
+      label={t('notifications')}
+      align="end"
+      trigger={
+        <IconButton
+          label={t('notifications')}
+          icon={<Bell />}
+          size={touch ? 'auto' : 'md'}
+          className={touch ? 'size-11' : undefined}
+        />
+      }
+    >
+      <EmptyState
+        title={t('noNotifications')}
+        description={t('noNotificationsBody')}
+        className="py-4"
+      />
+    </Popover>
+  )
+}
+
+/** User menu: profile, and sign out once sign-in exists (M2). */
+export function UserMenu({ touch = false }: { touch?: boolean }) {
+  const t = useTranslations('shell')
+
+  return (
+    <Menu
+      trigger={
+        <button
+          type="button"
+          className={
+            touch
+              ? 'flex size-11 items-center justify-center rounded-full'
+              : 'flex items-center rounded-full'
+          }
+        >
+          <Avatar initials={DEMO_USER.initials} />
+          <span className="sr-only">{t('userMenu', { name: DEMO_USER.name })}</span>
+        </button>
+      }
+    >
+      <MenuLabel>{DEMO_USER.name}</MenuLabel>
+      <MenuItem asChild>
+        <Link href="/profile">
+          <UserRound aria-hidden="true" />
+          {t('profile')}
+        </Link>
+      </MenuItem>
+      <MenuSeparator />
+      <MenuItem icon={<LogOut />} disabled>
+        {t('signOut')}
+      </MenuItem>
+    </Menu>
+  )
+}
