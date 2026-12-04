@@ -1,0 +1,14 @@
+# Shared job setup: pnpm (version from packageManager), Node from .nvmrc with the pnpm cache,
+# and a frozen install. Used by every job in ci.yml and e2e-label.yml.
+name: Setup
+description: pnpm, Node from .nvmrc, frozen install
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v6
+    - uses: actions/setup-node@v7
+      with:
+        node-version-file: .nvmrc
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+      shell: bash
