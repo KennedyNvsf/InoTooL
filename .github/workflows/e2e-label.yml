@@ -6,8 +6,10 @@ on:
   pull_request:
     types: [labeled]
 
+# One group per label: adding another label (CHORE, FRONTEND…) must never cancel an e2e run
+# in progress. Only a repeated `e2e` event replaces an earlier one.
 concurrency:
-  group: e2e-label-${{ github.ref }}
+  group: e2e-label-${{ github.ref }}-${{ github.event.label.name }}
   cancel-in-progress: true
 
 permissions:
