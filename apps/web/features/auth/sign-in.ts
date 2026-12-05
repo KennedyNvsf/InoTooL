@@ -13,6 +13,7 @@ import type { SignInInput } from './sign-in-input'
 export type VerifyResult =
   | { outcome: 'ok'; profileId: string }
   | { outcome: 'invalid' }
+  | { outcome: 'deactivated' }
   | { outcome: 'locked'; retryAfter: string }
 
 export type OpenedSession = {
@@ -22,6 +23,8 @@ export type OpenedSession = {
 }
 
 export type SignInDeps = {
+  /** Where failures are reported (server log; Sentry from #11). Never given personal data. */
+  reportError?: (step: 'verify' | 'issue-session' | 'open-session', error: unknown) => void
   verify: (email: string, workId: string, ipHash: string) => Promise<VerifyResult>
   /** Issues the Supabase session for this email and sets its cookies. */
   issueSession: (email: string) => Promise<void>
@@ -42,12 +45,13 @@ export type SignInContext = {
 }
 
 /**
- * What the form shows. `invalid` and `unavailable` read the same to the person except that
- * `unavailable` invites a retry; neither says which field was wrong.
+ * What the form shows (Figma 166:159). `invalid` never says which field was wrong;
+ * `deactivated` only comes back when both were right; `unavailable` invites a retry.
  */
 export type SignInResult =
   | { status: 'signed-in'; session: OpenedSession }
   | { status: 'invalid' }
+  | { status: 'deactivated' }
   | { status: 'locked'; retryAfter: string }
   | { status: 'unavailable' }
 
@@ -59,15 +63,23 @@ export async function signIn(
   let verified: VerifyResult
   try {
     verified = await deps.verify(input.email, input.workId, context.ipHash)
-  } catch {
+  } catch (error) {
+    deps.reportError?.('verify', error)
     return { status: 'unavailable' }
   }
 
   if (verified.outcome === 'invalid') return { status: 'invalid' }
+  if (verified.outcome === 'deactivated') return { status: 'deactivated' }
   if (verified.outcome === 'locked') return { status: 'locked', retryAfter: verified.retryAfter }
 
   try {
     await deps.issueSession(input.email)
+  } catch (error) {
+    deps.reportError?.('issue-session', error)
+    return { status: 'unavailable' }
+  }
+
+  try {
     const session = await deps.openSession({
       profileId: verified.profileId,
       deviceKey: context.deviceKey,
@@ -76,7 +88,8 @@ export async function signIn(
       os: context.os,
     })
     return { status: 'signed-in', session }
-  } catch {
+  } catch (error) {
+    deps.reportError?.('open-session', error)
     return { status: 'unavailable' }
   }
 }

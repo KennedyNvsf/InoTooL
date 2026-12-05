@@ -36,7 +36,7 @@ test.describe('pwa', () => {
 
   test('Chromium reports the app as installable', async ({ page, context, baseURL }) => {
     await setLocale(context, baseURL, 'pt')
-    await openControlled(page, '/sectors')
+    await openControlled(page, '/sign-in')
 
     const scope = await page.evaluate(async () => (await navigator.serviceWorker.ready).scope)
     expect(new URL(scope).pathname).toBe('/')
@@ -54,7 +54,7 @@ test.describe('pwa', () => {
     baseURL,
   }) => {
     await setLocale(context, baseURL, 'pt')
-    await openControlled(page, '/sectors')
+    await openControlled(page, '/sign-in')
 
     await context.setOffline(true)
     await page.goto('/guides')
@@ -68,7 +68,7 @@ test.describe('pwa', () => {
     baseURL,
   }) => {
     await setLocale(context, baseURL, 'pt')
-    await openControlled(page, '/sectors')
+    await openControlled(page, '/sign-in')
 
     // The person changes language (profile, M2): the next page load re-caches /offline.
     await setLocale(context, baseURL, 'en')

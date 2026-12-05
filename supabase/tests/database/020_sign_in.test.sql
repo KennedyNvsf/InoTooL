@@ -5,7 +5,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(27);
+select plan(28);
 
 -- ─── Fixtures ────────────────────────────────────────────────────────────────
 insert into auth.users (id, email, aud, role) values
@@ -39,8 +39,10 @@ select is((select outcome from public.verify_sign_in('sign.in@example.test', '99
   'wrong work ID → invalid');
 select is((select outcome from public.verify_sign_in('nobody@example.test', '7001', 'ip-a')), 'invalid',
   'unknown email → the same invalid');
-select is((select outcome from public.verify_sign_in('gone@example.test', '7002', 'ip-a')), 'invalid',
-  'deactivated account with the right work ID → the same invalid');
+select is((select outcome from public.verify_sign_in('gone@example.test', '7002', 'ip-a')), 'deactivated',
+  'deactivated account with the right email and work ID → deactivated (its own message, Figma 166:159)');
+select is((select outcome from public.verify_sign_in('gone@example.test', '0000', 'ip-a')), 'invalid',
+  'deactivated account with a wrong work ID → the neutral invalid, revealing nothing');
 select is((select profile_id from public.verify_sign_in('sign.in@example.test', '9999', 'ip-a')), null,
   'a failure never returns a profile');
 select is((select outcome from public.verify_sign_in('', '7001', 'ip-a')), 'invalid', 'empty email → invalid');

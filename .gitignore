@@ -28,6 +28,8 @@ playwright-report/
 test-results/
 blob-report/
 .playwright/
+# Saved e2e sign-in sessions (local Supabase, development seed only)
+apps/web/e2e/.auth/
 
 # OS and editors
 .DS_Store

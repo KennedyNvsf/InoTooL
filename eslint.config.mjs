@@ -66,7 +66,7 @@ export default defineConfig([
 
   // Node scripts and config files.
   {
-    files: ['**/*.{mjs,cjs}', 'scripts/**'],
+    files: ['**/*.{mjs,cjs}', 'scripts/**', 'apps/web/scripts/**'],
     languageOptions: { globals: globals.node },
     rules: { 'no-console': 'off' },
   },

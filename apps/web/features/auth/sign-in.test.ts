@@ -48,6 +48,12 @@ describe('signIn', () => {
     expect(d.issueSession).not.toHaveBeenCalled()
   })
 
+  it('returns deactivated (both fields right, account off) without issuing a session', async () => {
+    const d = deps({ verify: vi.fn().mockResolvedValue({ outcome: 'deactivated' }) })
+    expect(await signIn(input, context, d)).toEqual({ status: 'deactivated' })
+    expect(d.issueSession).not.toHaveBeenCalled()
+  })
+
   it('returns locked with the time the pause lifts', async () => {
     const d = deps({
       verify: vi.fn().mockResolvedValue({ outcome: 'locked', retryAfter: '2026-12-05T10:05:00Z' }),
@@ -65,5 +71,16 @@ describe('signIn', () => {
     ['recording the session fails', { openSession: vi.fn().mockRejectedValue(new Error('rpc')) }],
   ])('returns unavailable when %s', async (_label, overrides) => {
     expect(await signIn(input, context, deps(overrides))).toEqual({ status: 'unavailable' })
+  })
+
+  it('reports which step failed, so the cause shows in the server log', async () => {
+    const reportError = vi.fn()
+    const failure = new Error('auth down')
+    await signIn(
+      input,
+      context,
+      deps({ reportError, issueSession: vi.fn().mockRejectedValue(failure) }),
+    )
+    expect(reportError).toHaveBeenCalledWith('issue-session', failure)
   })
 })

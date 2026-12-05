@@ -8,13 +8,13 @@ import { cn } from '@/lib/utils'
 
 import { Logo } from './logo'
 import { isCurrent, TAB_ITEMS } from './navigation'
-import { NotificationsButton, UserMenu } from './top-bar'
+import { NotificationsButton, UserMenu, type ShellUser } from './top-bar'
 
 /**
  * Phone app bar, 56 px below the status bar (Figma App bar 60:937, Home): logo, notifications
  * and user, each a 44 px target. Detail screens use the panel's back header instead.
  */
-export function PhoneAppBar() {
+export function PhoneAppBar({ user }: { user: ShellUser }) {
   const t = useTranslations('shell')
 
   return (
@@ -25,7 +25,7 @@ export function PhoneAppBar() {
         </Link>
         <span className="flex-1" />
         <NotificationsButton touch />
-        <UserMenu touch />
+        <UserMenu user={user} touch />
       </div>
     </header>
   )

@@ -86,7 +86,12 @@ jobs:
           name: next-build
           path: apps/web/.next
       - run: pnpm --filter @inotool/web exec playwright install --with-deps chromium
+      # Local Supabase with the development seed, so e2e can sign in (docs/guides/testing.md).
+      - run: pnpm exec supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,mailpit
+      - run: node scripts/supabase-local-env.mjs >> "$GITHUB_ENV"
       - run: pnpm test:e2e
+      - run: pnpm exec supabase stop
+        if: always()
       - if: failure()
         uses: actions/upload-artifact@v7
         with:

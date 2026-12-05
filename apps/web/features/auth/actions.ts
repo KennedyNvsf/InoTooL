@@ -21,11 +21,16 @@ import { signIn, type SignInDeps, type VerifyResult } from './sign-in'
 import { parseSignInForm, safeNextPath } from './sign-in-input'
 
 /** State returned to the sign-in form (useActionState). Success redirects instead. */
-export type SignInFormState =
+export type SignInFormState = {
+  /** Kept after an error so the person doesn't retype it (Figma 166:159). */
+  email: string
+} & (
   | { status: 'idle' }
   | { status: 'invalid' }
+  | { status: 'deactivated' }
   | { status: 'locked'; retryAfter: string }
   | { status: 'unavailable' }
+)
 
 const uuid = z.uuid()
 
@@ -33,6 +38,12 @@ function realDeps(): SignInDeps {
   const admin = createSupabaseAdminClient()
 
   return {
+    reportError(step, error) {
+      // Step and error only: no email, work ID or IP in logs.
+      const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error)
+      console.error(`[sign-in] ${step} failed — ${detail}`)
+    },
+
     async verify(email, workId, ipHash): Promise<VerifyResult> {
       const { data, error } = await admin
         .rpc('verify_sign_in', { p_email: email, p_work_id: workId, p_ip_hash: ipHash })
@@ -44,6 +55,7 @@ function realDeps(): SignInDeps {
       if (data.outcome === 'locked' && data.retry_after) {
         return { outcome: 'locked', retryAfter: data.retry_after }
       }
+      if (data.outcome === 'deactivated') return { outcome: 'deactivated' }
       return { outcome: 'invalid' }
     },
 
@@ -87,8 +99,10 @@ export async function signInAction(
   _previous: SignInFormState,
   form: FormData,
 ): Promise<SignInFormState> {
+  const rawEmail = form.get('email')
+  const typedEmail = typeof rawEmail === 'string' ? rawEmail : ''
   const parsed = parseSignInForm(form)
-  if (!parsed.success) return { status: 'invalid' }
+  if (!parsed.success) return { status: 'invalid', email: typedEmail }
 
   const requestHeaders = await headers()
   const cookieStore = await cookies()
@@ -107,7 +121,7 @@ export async function signInAction(
     realDeps(),
   )
 
-  if (result.status !== 'signed-in') return result
+  if (result.status !== 'signed-in') return { ...result, email: typedEmail }
 
   cookieStore.set(DEVICE_COOKIE, deviceKey, deviceCookieOptions)
   cookieStore.set(APP_SESSION_COOKIE, result.session.sessionId, appSessionCookieOptions)
@@ -131,6 +145,5 @@ export async function signOutAction(): Promise<void> {
   const supabase = await createSupabaseServerClient()
   await supabase.auth.signOut()
   cookieStore.delete(APP_SESSION_COOKIE)
-  // The sign-in page arrives with #23, which points this there.
-  redirect('/')
+  redirect('/sign-in')
 }

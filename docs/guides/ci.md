@@ -61,6 +61,14 @@ apps/web/features/demo.tsx:2  [removed-utility]  "text-sm" is a removed Tailwind
   launch freeze in M6. Then remove that line and add "Release guard" to the required checks on
   `main` and `release`.
 
+## E2E with local Supabase
+
+Both e2e jobs start local Supabase (without Studio and the other optional services), so tests
+can sign in with the development seed. `scripts/supabase-local-env.mjs` reads `supabase status`
+and appends `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
+`SUPABASE_SECRET_KEY` and `E2E_SUPABASE=1` to `$GITHUB_ENV`. Those are the local stack's
+well-known development keys, not secrets. Supabase is stopped afterwards, even on failure.
+
 ## E2E environment
 
 The server validates its environment at startup. Playwright's `webServer` supplies obviously

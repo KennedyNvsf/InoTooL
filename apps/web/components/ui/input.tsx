@@ -29,6 +29,7 @@ export function Input({
   label,
   helper,
   error,
+  invalid,
   size = 'auto',
   icon,
   className,
@@ -40,6 +41,7 @@ export function Input({
       label={label}
       helper={helper}
       error={error}
+      invalid={invalid}
       size={size}
       disabled={disabled}
       className={className}

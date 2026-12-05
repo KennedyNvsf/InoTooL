@@ -7,6 +7,7 @@ import { usePathname, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 
 import { EmptyState } from '@/components/states/empty-state'
+import { signOutAction } from '@/features/auth/actions'
 import { Avatar } from '@/components/ui/avatar'
 import { IconButton } from '@/components/ui/button'
 import { Menu, MenuItem, MenuLabel, MenuSeparator, Popover } from '@/components/ui/menu'
@@ -15,8 +16,8 @@ import { DEMO_SECTORS, findArea } from './demo-data'
 import { Logo } from './logo'
 import { hasSectorContext } from './navigation'
 
-/** Demo person until sign-in exists (M2). */
-export const DEMO_USER = { initials: 'JF', name: 'J. Ferreira' }
+/** The signed-in person as the shell shows them (name in the menu, initials on the avatar). */
+export type ShellUser = { name: string; initials: string }
 
 /**
  * Top bar, 48 px, tablet and up (Figma Top bar 61:985): logo · sector/area switcher · search
@@ -24,7 +25,7 @@ export const DEMO_USER = { initials: 'JF', name: 'J. Ferreira' }
  * under it and focus is never hidden by it. The switcher only shows where there is a sector
  * context. Search opens in M3; for now its trigger explains that.
  */
-export function TopBar() {
+export function TopBar({ user }: { user: ShellUser }) {
   const t = useTranslations('shell')
   const pathname = usePathname()
   const params = useSearchParams()
@@ -94,7 +95,7 @@ export function TopBar() {
         <p className="type-body text-text-secondary">{t('searchSoon')}</p>
       </Popover>
       <NotificationsButton />
-      <UserMenu />
+      <UserMenu user={user} />
     </header>
   )
 }
@@ -125,8 +126,8 @@ export function NotificationsButton({ touch = false }: { touch?: boolean }) {
   )
 }
 
-/** User menu: profile, and sign out once sign-in exists (M2). */
-export function UserMenu({ touch = false }: { touch?: boolean }) {
+/** User menu: profile and sign out. */
+export function UserMenu({ user, touch = false }: { user: ShellUser; touch?: boolean }) {
   const t = useTranslations('shell')
 
   return (
@@ -140,12 +141,12 @@ export function UserMenu({ touch = false }: { touch?: boolean }) {
               : 'flex items-center rounded-full'
           }
         >
-          <Avatar initials={DEMO_USER.initials} />
-          <span className="sr-only">{t('userMenu', { name: DEMO_USER.name })}</span>
+          <Avatar initials={user.initials} />
+          <span className="sr-only">{t('userMenu', { name: user.name })}</span>
         </button>
       }
     >
-      <MenuLabel>{DEMO_USER.name}</MenuLabel>
+      <MenuLabel>{user.name}</MenuLabel>
       <MenuItem asChild>
         <Link href="/profile">
           <UserRound aria-hidden="true" />
@@ -153,7 +154,12 @@ export function UserMenu({ touch = false }: { touch?: boolean }) {
         </Link>
       </MenuItem>
       <MenuSeparator />
-      <MenuItem icon={<LogOut />} disabled>
+      <MenuItem
+        icon={<LogOut />}
+        onSelect={() => {
+          void signOutAction()
+        }}
+      >
         {t('signOut')}
       </MenuItem>
     </Menu>

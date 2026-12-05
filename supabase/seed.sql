@@ -21,13 +21,18 @@ with people (id, email, full_name, work_id, role) as (
     ('00000000-0000-4000-8000-000000000301'::uuid,   'carla.lopes@example.test',   'Carla Lopes',   '3001', 'consulta'::public.app_role)
 ),
 users as (
+  -- The auth server reads the token columns as strings and fails on NULL, so a user created by
+  -- SQL sets them to '' as the Admin API does.
   insert into auth.users (
     instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-    raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+    raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+    confirmation_token, recovery_token, email_change_token_new, email_change,
+    email_change_token_current, phone_change, phone_change_token, reauthentication_token
   )
   select
     '00000000-0000-0000-0000-000000000000', id, 'authenticated', 'authenticated', email, '',
-    now(), '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb, now(), now()
+    now(), '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb, now(), now(),
+    '', '', '', '', '', '', '', ''
   from people
   returning id
 ),
