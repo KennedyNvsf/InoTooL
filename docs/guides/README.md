@@ -8,6 +8,7 @@ changes its topic.
 | ------------------------------------ | --------------------------------------------------------------------------- |
 | [components.md](components.md)       | Base components: buttons, form controls, tabs, tooltip, status badge        |
 | [app-shell.md](app-shell.md)         | Shell layout per screen size, URL-driven right panel, navigation, landmarks |
+| [auth.md](auth.md)                   | Email + work ID sign-in, rate limit, session issuing, cookies, proxy        |
 | [ci.md](ci.md)                       | CI jobs, the bundle secret check, e2e environment, Actions budget           |
 | [database.md](database.md)           | Access schema, roles, RLS layers, migrations, pgTAP, development seed       |
 | [deployments.md](deployments.md)     | Vercel project, preview URLs, production lock, env variables, client link   |

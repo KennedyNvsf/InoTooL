@@ -1,0 +1,69 @@
+import { describe, expect, it, vi } from 'vitest'
+
+import { signIn, type SignInDeps } from './sign-in'
+
+const input = { email: 'joao@inovafil.pt', workId: '2001', keepSignedIn: false }
+const context = { ipHash: 'ip-hash', deviceKey: 'device-1', userAgent: 'UA', os: 'iPhone' }
+
+function deps(overrides: Partial<SignInDeps> = {}): SignInDeps {
+  return {
+    verify: vi.fn().mockResolvedValue({ outcome: 'ok', profileId: 'profile-1' }),
+    issueSession: vi.fn().mockResolvedValue(undefined),
+    openSession: vi
+      .fn()
+      .mockResolvedValue({ sessionId: 'session-1', isNewDevice: true, isFirstSignIn: false }),
+    ...overrides,
+  }
+}
+
+describe('signIn', () => {
+  it('signs in: issues the session, then records it as shared when not kept signed in', async () => {
+    const d = deps()
+    const result = await signIn(input, context, d)
+
+    expect(result).toEqual({
+      status: 'signed-in',
+      session: { sessionId: 'session-1', isNewDevice: true, isFirstSignIn: false },
+    })
+    expect(d.verify).toHaveBeenCalledWith('joao@inovafil.pt', '2001', 'ip-hash')
+    expect(d.issueSession).toHaveBeenCalledWith('joao@inovafil.pt')
+    expect(d.openSession).toHaveBeenCalledWith({
+      profileId: 'profile-1',
+      deviceKey: 'device-1',
+      isShared: true,
+      userAgent: 'UA',
+      os: 'iPhone',
+    })
+  })
+
+  it('records a personal device when «Manter sessão iniciada» is checked', async () => {
+    const d = deps()
+    await signIn({ ...input, keepSignedIn: true }, context, d)
+    expect(d.openSession).toHaveBeenCalledWith(expect.objectContaining({ isShared: false }))
+  })
+
+  it('returns invalid without issuing a session', async () => {
+    const d = deps({ verify: vi.fn().mockResolvedValue({ outcome: 'invalid' }) })
+    expect(await signIn(input, context, d)).toEqual({ status: 'invalid' })
+    expect(d.issueSession).not.toHaveBeenCalled()
+  })
+
+  it('returns locked with the time the pause lifts', async () => {
+    const d = deps({
+      verify: vi.fn().mockResolvedValue({ outcome: 'locked', retryAfter: '2026-12-05T10:05:00Z' }),
+    })
+    expect(await signIn(input, context, d)).toEqual({
+      status: 'locked',
+      retryAfter: '2026-12-05T10:05:00Z',
+    })
+    expect(d.issueSession).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['the check fails', { verify: vi.fn().mockRejectedValue(new Error('db down')) }],
+    ['issuing the session fails', { issueSession: vi.fn().mockRejectedValue(new Error('auth')) }],
+    ['recording the session fails', { openSession: vi.fn().mockRejectedValue(new Error('rpc')) }],
+  ])('returns unavailable when %s', async (_label, overrides) => {
+    expect(await signIn(input, context, deps(overrides))).toEqual({ status: 'unavailable' })
+  })
+})
