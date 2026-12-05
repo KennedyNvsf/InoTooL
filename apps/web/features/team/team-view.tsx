@@ -111,7 +111,7 @@ export function TeamView({
 
   return (
     <>
-      <nav aria-label={t('filters')} className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
+      <nav aria-label={t('filters')} className="flex flex-wrap gap-1">
         {TEAM_FILTERS.map((option) => {
           const count = people.filter((person) => matchesFilter(person, option)).length
           const current = option === filter
@@ -157,7 +157,6 @@ export function TeamView({
                     scroll={false}
                     data-person-row={person.id}
                     aria-current={current ? 'true' : undefined}
-                    aria-label={t('open', { name: person.fullName })}
                     className={cn(
                       'flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 transition-colors duration-(--duration-hover) ease-standard tablet:h-15 tablet:flex-nowrap tablet:py-0',
                       current ? 'bg-bg-selected' : 'hover:bg-bg-subtle',
@@ -474,7 +473,6 @@ function AddPersonPanel({
     <PagePanel
       open
       title={t('addTitle')}
-      subtitle={t('addSubtitle')}
       onClose={onClose}
       footer={
         <>

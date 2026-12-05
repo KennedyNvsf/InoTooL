@@ -274,7 +274,9 @@ export function PagePanel({
   const slot = document.getElementById(PAGE_PANEL_SLOT)
   if (!slot) return null
   return createPortal(
-    <AnimatePresence>
+    // A panel already open when the page loads (a link, a reload) is there at once; it slides
+    // in only when opened from the page.
+    <AnimatePresence initial={false}>
       {open ? (
         <DockedPanel
           key="page-panel"

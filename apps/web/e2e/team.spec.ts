@@ -51,7 +51,7 @@ test.describe('team', () => {
     // The new person opens in the panel, with Laminadores access.
     await expect(panel.getByRole('heading', { name: newPerson.name })).toBeVisible()
     await expect(panel.getByRole('switch', { name: 'Laminadores' })).toBeChecked()
-    await expect(page.getByRole('link', { name: `Abrir ${newPerson.name}` })).toBeVisible()
+    await expect(page.getByRole('link', { name: new RegExp(newPerson.name) })).toBeVisible()
 
     // The técnico signs in on a phone and lands on first access.
     const phone = await browser.newContext({ ...devices['Pixel 7'] })
