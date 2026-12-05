@@ -1,5 +1,7 @@
 -- Access schema RLS (ticket #21, brief §3): every policy per role and sector.
--- Self-contained: fixtures are created here and rolled back, independent of seed.sql.
+-- Fixtures are created here and rolled back. The database may also hold seed.sql rows (CI
+-- applies the seed), so counts are scoped to the fixture rows: ids starting 11111111/22222222/
+-- 33333333/44444444.
 begin;
 
 create extension if not exists pgtap with schema extensions;
@@ -90,8 +92,8 @@ select results_eq('select id from public.profiles', $$values ('11111111-0000-400
   'técnico reads only their own profile');
 select throws_ok('select work_id_hash from public.profiles', '42501', null,
   'técnico cannot read the work ID hash');
-select is((select count(*)::int from public.sectors), 2, 'técnico reads all sectors');
-select is((select count(*)::int from public.working_areas), 1, 'técnico reads working areas');
+select is((select count(*)::int from public.sectors where id::text like '22222222-%'), 2, 'técnico reads all sectors');
+select is((select count(*)::int from public.working_areas where id::text like '33333333-%'), 1, 'técnico reads working areas');
 select results_eq('select sector_id from public.sector_access',
   $$values ('22222222-0000-4000-8000-000000000001'::uuid)$$, 'técnico reads only their own sector access');
 select ok((select private.has_sector_access('22222222-0000-4000-8000-000000000001')), 'has access to S1');
@@ -139,12 +141,12 @@ select throws_ok($$insert into public.notification_prefs (profile_id) values ('1
 -- ─── Team Lead ───────────────────────────────────────────────────────────────
 select pg_temp.act_as('11111111-0000-4000-8000-0000000000aa');
 
-select is((select count(*)::int from public.profiles), 5, 'Team Lead reads every profile, inactive included');
+select is((select count(*)::int from public.profiles where id::text like '11111111-%'), 5, 'Team Lead reads every profile, inactive included');
 select throws_ok('select work_id_hash from public.profiles', '42501', null,
   'Team Lead cannot read work ID hashes either');
-select is((select count(*)::int from public.sector_access), 2, 'Team Lead reads all sector access');
-select is((select count(*)::int from public.app_sessions), 2, 'Team Lead reads all sessions');
-select is((select count(*)::int from public.app_devices), 2, 'Team Lead reads all devices');
+select is((select count(*)::int from public.sector_access where profile_id::text like '11111111-%'), 2, 'Team Lead reads all sector access');
+select is((select count(*)::int from public.app_sessions where profile_id::text like '11111111-%'), 2, 'Team Lead reads all sessions');
+select is((select count(*)::int from public.app_devices where id::text like '44444444-%'), 2, 'Team Lead reads all devices');
 select lives_ok($$insert into public.sector_access (profile_id, sector_id)
   values ('11111111-0000-4000-8000-00000000000b', '22222222-0000-4000-8000-000000000002')$$,
   'Team Lead grants sector access');
@@ -159,7 +161,7 @@ select throws_ok($$update public.profiles set role = 'consulta' where id = '1111
 select pg_temp.act_as('11111111-0000-4000-8000-0000000000c0');
 
 select is((select count(*)::int from public.profiles), 1, 'Consulta reads only their own profile');
-select is((select count(*)::int from public.sectors), 3, 'Consulta reads sectors');
+select is((select count(*)::int from public.sectors where id::text like '22222222-%' or name = 'S3'), 3, 'Consulta reads sectors');
 select throws_ok($$insert into public.working_areas (name, short_code) values ('X', 'X1')$$, '42501', null,
   'Consulta cannot create working areas');
 select is((select count(*)::int from public.app_sessions), 0, 'Consulta reads no one else''s sessions');
