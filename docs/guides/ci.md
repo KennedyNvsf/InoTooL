@@ -4,12 +4,13 @@ Workflow: `.github/workflows/ci.yml`. It runs on every pull request and on pushe
 
 ## Jobs
 
-| Job               | When                                                 | Steps                                                                                                         |
-| ----------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| **checks**        | Always                                               | install (frozen lockfile) → `typecheck` → `lint` → `format:check` → `test` → `build` → `check:bundle-secrets` |
-| **release-guard** | Always; informational until M6                       | install → `check:release` (no build needed)                                                                   |
-| **e2e**           | PRs labelled `e2e`, and before each milestone closes | Reuses the build from **checks**, installs Chromium, runs Playwright at 1440, 1024 and 390                    |
-| **database**      | Only when `supabase/**` changed                      | Starts local Supabase in the runner (without Studio and the other optional services) → `pnpm db:test` (pgTAP) |
+| Job                                | When                                                          | Steps                                                                                                         |
+| ---------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| **checks**                         | Always                                                        | install (frozen lockfile) → `typecheck` → `lint` → `format:check` → `test` → `build` → `check:bundle-secrets` |
+| **release-guard**                  | Always; informational until M6                                | install → `check:release` (no build needed)                                                                   |
+| **e2e**                            | Pushes to a PR labelled `e2e`                                 | Reuses the build from **checks**, installs Chromium, runs Playwright at 1440, 1024 and 390                    |
+| **E2E on label** (`e2e-label.yml`) | When the `e2e` label is added (including a PR opened with it) | Builds, installs Chromium, runs Playwright at 1440, 1024 and 390                                              |
+| **database**                       | Only when `supabase/**` changed                               | Starts local Supabase in the runner (without Studio and the other optional services) → `pnpm db:test` (pgTAP) |
 
 WebKit (the iPhone project) runs locally only: `pnpm test:e2e` includes it outside CI.
 
@@ -85,8 +86,14 @@ commits and rebase merging disabled, and head branches deleted automatically aft
 
 **e2e** and **database** are not required checks, because they skip on most PRs. A PR that
 changes screens or flows carries the `e2e` label, and its e2e run must be green before merge.
-Adding the label starts a new run (the workflow listens for `labeled`). Re-running an old run
-does not pick up a label added later, because a re-run replays the original event.
+Adding the label runs **E2E on label** (`e2e-label.yml`); after that, every push to the PR runs
+the e2e job in `ci.yml`. `ci.yml` itself doesn't listen for `labeled`: a PR opened with labels
+fires `opened` and `labeled` together, and two runs would start, one cancelled. The label
+workflow's job has a different name from every `ci.yml` job, so a skipped label run can never
+count as the required check (GitHub treats a skipped required check as passed). Re-running an
+old run doesn't pick up a label added later, because a re-run replays the original event.
+
+All jobs share `.github/actions/setup` (pnpm, Node from `.nvmrc`, frozen install).
 The same applies to the database job on PRs that touch `supabase/**`.
 
 To check the rules from the terminal:

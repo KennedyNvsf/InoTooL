@@ -3,8 +3,9 @@ name: CI
 
 on:
   pull_request:
-    # `labeled` so adding the e2e label starts a run (the default types don't include it).
-    types: [opened, synchronize, reopened, labeled]
+    # Not `labeled`: a PR opened with labels would fire `opened` and `labeled` together and
+    # start two runs, one cancelled. Adding the e2e label is handled by e2e-label.yml.
+    types: [opened, synchronize, reopened]
   push:
     branches: [main]
 
@@ -39,12 +40,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm format:check
@@ -69,28 +65,22 @@ jobs:
     continue-on-error: true
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - run: pnpm check:release
 
   e2e:
     name: E2E (Chromium · 1440 / 1024 / 390)
     needs: checks
-    if: contains(github.event.pull_request.labels.*.name, 'e2e')
+    # Pushes to a PR labelled e2e. A PR opened with the label (or labelled later) gets its
+    # e2e run from e2e-label.yml, so the two never run for the same event.
+    if: >-
+      (github.event.action == 'synchronize' || github.event.action == 'reopened')
+      && contains(github.event.pull_request.labels.*.name, 'e2e')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - uses: actions/download-artifact@v8
         with:
           name: next-build
@@ -112,12 +102,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - run: pnpm exec supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,mailpit
       - run: pnpm db:test
       - run: pnpm exec supabase stop
