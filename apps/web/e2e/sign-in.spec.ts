@@ -22,8 +22,12 @@ test.describe('sign-in', () => {
       'Behaviour: desktop and phone Chromium are enough.',
     )
     await context.addCookies([{ name: LOCALE_COOKIE, value: 'pt', url: baseURL ?? '' }])
+    // Unique per test, project and retry: desktop and phone run in parallel, and a lockout
+    // persists in the database for 5 minutes, so nothing may be shared between runs.
     await context.setExtraHTTPHeaders({
-      'x-forwarded-for': uniqueClientIp(testInfo.titlePath.join(' ')),
+      'x-forwarded-for': uniqueClientIp(
+        `${testInfo.titlePath.join(' ')}|${testInfo.project.name}|${testInfo.retry}|${Date.now()}`,
+      ),
     })
   })
 
@@ -77,10 +81,13 @@ test.describe('sign-in', () => {
 
   test('5 failures lock sign-in and show the time it lifts, with «Entrar» disabled', async ({
     page,
-  }) => {
+  }, testInfo) => {
     test.skip(!hasLocalSupabase, NO_SUPABASE_REASON)
     await page.goto('/sign-in')
-    const person = { email: 'lockout-e2e@example.test', workId: 'x' }
+    const person = {
+      email: `lockout-${testInfo.project.name}-${testInfo.retry}-${Date.now()}@example.test`,
+      workId: 'x',
+    }
     // Each attempt shows the same message, so wait for the form's server response rather than
     // the message, or attempts would overlap.
     const submit = async () => {
