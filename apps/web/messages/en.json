@@ -245,7 +245,8 @@
     "privacy": "Privacy",
     "help": "Help",
     "helpTitle": "Need help signing in?",
-    "helpBody": "Use your company email and the number on your staff badge. If you can't sign in or have no access, talk to your Team Lead."
+    "helpBody": "Use your company email and the number on your staff badge. If you can't sign in or have no access, talk to your Team Lead.",
+    "signingIn": "Signing in…"
   },
   "privacy": {
     "title": "Privacy",
@@ -423,5 +424,11 @@
     "errorInvalid": "Check the name, email and work ID.",
     "errorGeneric": "Couldn't save. Please try again.",
     "emptyBody": "Choose another filter or add a person."
+  },
+  "loading": {
+    "preparing": "Getting your tasks ready…",
+    "slow": "This is taking longer than usual.",
+    "retry": "Try again",
+    "kept": "Logs saved on this device aren't lost."
   }
 }

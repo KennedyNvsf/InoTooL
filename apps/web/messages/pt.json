@@ -245,7 +245,8 @@
     "privacy": "Privacidade",
     "help": "Ajuda",
     "helpTitle": "Precisa de ajuda para entrar?",
-    "helpBody": "Use o email da empresa e o número do seu cartão de funcionário. Se não conseguir entrar ou não tiver acesso, fale com o seu Team Lead."
+    "helpBody": "Use o email da empresa e o número do seu cartão de funcionário. Se não conseguir entrar ou não tiver acesso, fale com o seu Team Lead.",
+    "signingIn": "A entrar…"
   },
   "privacy": {
     "title": "Privacidade",
@@ -423,5 +424,11 @@
     "errorInvalid": "Verifique o nome, o email e o nº de trabalhador.",
     "errorGeneric": "Não foi possível guardar. Tente de novo.",
     "emptyBody": "Escolha outro filtro ou adicione uma pessoa."
+  },
+  "loading": {
+    "preparing": "A preparar as suas tarefas…",
+    "slow": "Está a demorar mais do que o normal.",
+    "retry": "Tentar de novo",
+    "kept": "Os registos guardados neste dispositivo não se perdem."
   }
 }
