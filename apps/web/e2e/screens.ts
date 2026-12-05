@@ -23,6 +23,12 @@ export const screens: readonly Screen[] = [
   { name: 'sign-in', path: '/sign-in' },
   { name: 'sign-in · session ended', path: '/sign-in?reason=timeout' },
   { name: 'privacy', path: '/privacy' },
+  // «Não fui eu» (#25): the confirmation (any well-formed token shows it) and the invalid link.
+  {
+    name: 'não fui eu · confirm',
+    path: '/nao-fui-eu?token=0f8fad5b-d9cb-469f-a165-70867728950e.harness',
+  },
+  { name: 'não fui eu · invalid link', path: '/nao-fui-eu' },
   // App shell (#7), behind sign-in from #23; static demo data until M3.
   { name: 'overview', path: '/', role: 'team_lead' },
   { name: 'my tasks', path: '/my-tasks', role: 'team_lead' },

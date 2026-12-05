@@ -87,6 +87,15 @@ export async function enqueueEmail({ event, dedupeKey, recipientId, payload }: E
   })
   if (error) throw new Error(`enqueue_notification failed: ${error.message}`)
 
+  scheduleDispatch()
+  return data
+}
+
+/**
+ * Runs the dispatcher after the response is sent. For emails queued by a database function
+ * (e.g. N-06 from `use_not_me_link`); `enqueueEmail` calls it itself.
+ */
+export function scheduleDispatch(): void {
   after(async () => {
     try {
       await runDispatcher()
@@ -95,5 +104,4 @@ export async function enqueueEmail({ event, dedupeKey, recipientId, payload }: E
       console.error(`[notifications] immediate dispatch failed — ${detail}`)
     }
   })
-  return data
 }

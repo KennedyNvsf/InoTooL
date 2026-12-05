@@ -33,3 +33,16 @@ export function osFromUserAgent(userAgent: string): string {
   if (ua.includes('linux')) return 'Linux'
   return 'Other'
 }
+
+/** A short browser name for the new-device emails («Chrome», «Safari»…). Order matters: Edge
+ * and Samsung Internet also say "Chrome", and Chrome also says "Safari". */
+export function browserFromUserAgent(userAgent: string): string {
+  const ua = userAgent.toLowerCase()
+  if (ua.includes('edg/') || ua.includes('edga/') || ua.includes('edgios/')) return 'Edge'
+  if (ua.includes('samsungbrowser/')) return 'Samsung Internet'
+  if (ua.includes('opr/') || ua.includes('opera')) return 'Opera'
+  if (ua.includes('firefox/') || ua.includes('fxios/')) return 'Firefox'
+  if (ua.includes('chrome/') || ua.includes('crios/')) return 'Chrome'
+  if (ua.includes('safari/')) return 'Safari'
+  return 'Other'
+}

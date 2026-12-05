@@ -123,10 +123,55 @@ The script:
 `signOutAction` marks this browser's `app_sessions` row `revoked_reason = 'sign_out'`, ends the
 Supabase session and clears `inotool-session`. The device key stays.
 
+## New-device email and «Não fui eu» (#25)
+
+The mitigations for a guessable sign-in (ADR-005): people hear about sign-ins from new devices
+and can cut off misuse with one tap.
+
+```
+sign-in on a device not seen for this person (and not their very first sign-in)
+  └─ create_not_me_link(session, browser)        single-use link, expires in 7 days
+  └─ enqueueEmail('new_device')                  N-04 with «Não fui eu» → /nao-fui-eu?token=…
+
+/nao-fui-eu?token=…   (public page)
+  GET   → confirmation «Não foi você?»           opening the link changes nothing
+  POST  «Terminar sessões» → verify HMAC → use_not_me_link(link)
+          ├─ link spent (used_at)                second use → «Este link já foi usado»
+          ├─ every app_sessions row revoked      revoked_reason = 'not_me'
+          ├─ auth.sessions deleted               refresh tokens go too: no device can renew
+          └─ N-06 queued to each active Team Lead (not the person)
+        → N-05 «Sessões terminadas»
+```
+
+- **Token:** `<link id>.<HMAC-SHA256>` signed with `NAO_FUI_EU_TOKEN_SECRET`
+  (`features/auth/not-me-token.ts`). The signature stops forged or guessed links; the
+  `not_me_links` row makes it single-use and expiring. Nobody signed in can read that table.
+- **Why a confirm step:** mail scanners (Outlook Safe Links and others) open links in emails.
+  If opening the link signed people out, a scanner would do it. Only the button spends it. The
+  step isn't drawn in Figma yet (TD-018).
+- **Immediate effect:** `getCurrentPerson` also checks this browser's `inotool-session` row, so
+  a revoked browser is signed out on its next request, not when its access token expires.
+- **Not sent:** on the very first sign-in, and on a known device (the device key survives the
+  15-minute shared sign-out). A failure to queue N-04 is logged and never blocks sign-in.
+- **N-06 details:** the person, last 4 of the work ID, when and on what device the session
+  started, and the logs to review. Logs store their session from M4; until then the count is 0
+  and the «Rever registos» button (TL-15, M5) is left out (TD-018).
+
+| Function                                             | Does                                                                                                                                           |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `create_not_me_link(p_session_id, p_browser, p_ttl)` | Creates the link for a session; 7 days by default.                                                                                             |
+| `use_not_me_link(p_link_id)`                         | In one transaction: spends the link, revokes every session, deletes Auth sessions, queues N-06. Returns `ok` / `used` / `expired` / `invalid`. |
+
+Both are callable with the secret key only.
+
 ## Testing
 
-- **Unit:** `features/auth/*.test.ts`: input parsing and the `next` redirect guard, IP hashing
-  and OS names, and every branch of the sign-in steps.
+- **Unit:** `features/auth/*.test.ts`: input parsing and the `next` redirect guard, IP hashing,
+  OS and browser names, every branch of the sign-in steps (including when N-04 is queued), the
+  «Não fui eu» token (forged, altered, other secret) and its outcomes; `lib/auth` checks a
+  revoked session reads as signed out.
+- **pgTAP:** `050_not_me_links.test.sql`: privileges, single use, expiry, every session revoked,
+  Auth sessions deleted, other people untouched, N-06 queued once.
 - **pgTAP:** `supabase/tests/database/020_sign_in.test.sql`: outcomes, email and IP lockouts and
   the unlock time, the window and reset, attempts not recorded while locked, session recording,
   execute privileges, the purge job.
@@ -137,6 +182,9 @@ Supabase session and clears `inotool-session`. The device key stays.
   - an unknown email gets the same message;
   - 5 failures lock sign-in with the unlock time and «Entrar» disabled;
   - sign out ends the session.
+  - `e2e/not-me.spec.ts`: a second device queues N-04; opening its link only asks; confirming
+    signs both devices out, shows N-05 and queues N-06; the link then says it was used; an
+    altered link is refused. Uses Rui Costa from the seed, whom no other test signs in as.
     Each test sends its own `x-forwarded-for`, so lockouts never leak between tests.
 
 ## Local accounts

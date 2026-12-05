@@ -12,6 +12,7 @@ function deps(overrides: Partial<SignInDeps> = {}): SignInDeps {
     openSession: vi
       .fn()
       .mockResolvedValue({ sessionId: 'session-1', isNewDevice: true, isFirstSignIn: false }),
+    alertNewDevice: vi.fn().mockResolvedValue(undefined),
     ...overrides,
   }
 }
@@ -82,5 +83,38 @@ describe('signIn', () => {
       deps({ reportError, issueSession: vi.fn().mockRejectedValue(failure) }),
     )
     expect(reportError).toHaveBeenCalledWith('issue-session', failure)
+  })
+
+  it('queues the new-device email for a new device that is not the first sign-in', async () => {
+    const d = deps()
+    await signIn(input, context, d)
+    expect(d.alertNewDevice).toHaveBeenCalledWith({
+      profileId: 'profile-1',
+      sessionId: 'session-1',
+      isShared: true,
+      userAgent: 'UA',
+      os: 'iPhone',
+    })
+  })
+
+  it.each([
+    ['the very first sign-in', { isNewDevice: true, isFirstSignIn: true }],
+    [
+      'a known device (e.g. after the 15-minute timeout)',
+      { isNewDevice: false, isFirstSignIn: false },
+    ],
+  ])('sends no new-device email on %s', async (_label, flags) => {
+    const d = deps({
+      openSession: vi.fn().mockResolvedValue({ sessionId: 'session-1', ...flags }),
+    })
+    expect((await signIn(input, context, d)).status).toBe('signed-in')
+    expect(d.alertNewDevice).not.toHaveBeenCalled()
+  })
+
+  it('still signs in when the new-device email cannot be queued, and reports it', async () => {
+    const reportError = vi.fn()
+    const d = deps({ alertNewDevice: vi.fn().mockRejectedValue(new Error('db down')), reportError })
+    expect((await signIn(input, context, d)).status).toBe('signed-in')
+    expect(reportError).toHaveBeenCalledWith('new-device-alert', expect.any(Error))
   })
 })

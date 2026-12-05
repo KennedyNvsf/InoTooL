@@ -1,8 +1,16 @@
 import { render } from '@react-email/components'
+import type { ReactElement } from 'react'
+import type { z } from 'zod'
 
 import type { EmailEvent } from './index'
 import type { EmailLocale } from './messages'
+import { NewDeviceEmail, newDevicePayload, newDeviceSubject } from './templates/new-device'
 import { TestEmail, testEmailPayload, testEmailSubject } from './templates/test-email'
+import {
+  UnrecognisedSignInEmail,
+  unrecognisedSignInPayload,
+  unrecognisedSignInSubject,
+} from './templates/unrecognised-sign-in'
 
 export type RenderContext = {
   locale: EmailLocale
@@ -18,31 +26,52 @@ export class EmailTemplateError extends Error {
   override name = 'EmailTemplateError'
 }
 
+function parse<T>(event: EmailEvent, schema: z.ZodType<T>, payload: unknown): T {
+  const parsed = schema.safeParse(payload)
+  if (!parsed.success) throw new EmailTemplateError(`Invalid payload for ${event}`)
+  return parsed.data
+}
+
+async function toEmail(subject: string, element: ReactElement): Promise<RenderedEmail> {
+  return {
+    subject,
+    html: await render(element),
+    text: await render(element, { plainText: true }),
+  }
+}
+
 /**
  * Renders the email for an outbox row. The payload comes from the database as JSON, so each
- * template validates its own. Templates for task alerts (M4) and N-04/N-06 (#25) are added here.
+ * template validates its own. Task alerts (M4) are added here when they land.
  */
 export async function renderEmail(
   event: EmailEvent,
   payload: unknown,
   context: RenderContext,
 ): Promise<RenderedEmail> {
+  const { locale } = context
   switch (event) {
     case 'test_email': {
-      const parsed = testEmailPayload.safeParse(payload)
-      if (!parsed.success) throw new EmailTemplateError(`Invalid payload for ${event}`)
-      const element = <TestEmail {...context} {...parsed.data} />
-      return {
-        subject: testEmailSubject(context.locale),
-        html: await render(element),
-        text: await render(element, { plainText: true }),
-      }
+      const data = parse(event, testEmailPayload, payload)
+      return toEmail(testEmailSubject(locale), <TestEmail {...context} {...data} />)
+    }
+    case 'new_device': {
+      const data = parse(event, newDevicePayload, payload)
+      return toEmail(
+        newDeviceSubject(locale),
+        <NewDeviceEmail locale={locale} recipientName={context.recipientName} {...data} />,
+      )
+    }
+    case 'unrecognised_sign_in': {
+      const data = parse(event, unrecognisedSignInPayload, payload)
+      return toEmail(
+        unrecognisedSignInSubject(locale, data.personName),
+        <UnrecognisedSignInEmail locale={locale} recipientName={context.recipientName} {...data} />,
+      )
     }
     case 'task_assigned':
     case 'task_due_soon':
     case 'task_overdue':
-    case 'new_device':
-    case 'unrecognised_sign_in':
     case 'log_voided':
       throw new EmailTemplateError(`No email template for ${event} yet`)
   }

@@ -249,5 +249,30 @@
     "whatTitle": "What we keep",
     "what": "Your name, company email, work ID (hashed), the sessions and devices you signed in on, and the maintenance logs you make.",
     "back": "Back to sign in"
+  },
+  "notMe": {
+    "pageTitle": "It wasn't me",
+    "overline": "Security",
+    "confirmTitle": "Wasn't you?",
+    "confirmBody": "We'll sign your account out on every device and tell your Team Lead. The logs you made on your own devices don't change.",
+    "confirmAction": "End all sessions",
+    "confirmCancel": "It was me, go back",
+    "doneTitle": "Sessions ended",
+    "doneBody": "We've signed your account out on every device and told {lead}, your Team Lead.",
+    "doneBodyNoLead": "We've signed your account out on every device and told your Team Lead.",
+    "nextTitle": "What happens now",
+    "step1": "Your Team Lead reviews the logs made on that device and corrects any that weren't yours.",
+    "step2": "The logs you made on your own devices don't change.",
+    "step3": "You can sign in again whenever you like, with your email and work ID.",
+    "questions": "Questions? Talk to {lead}.",
+    "questionsNoLead": "Questions? Talk to your Team Lead.",
+    "signIn": "Sign in",
+    "usedTitle": "This link has already been used",
+    "usedBody": "Your account's sessions were already ended with this link. If you see another sign-in you don't recognise, use the link in the latest email.",
+    "expiredTitle": "This link has expired",
+    "expiredBody": "«It wasn't me» links last 7 days. If you don't recognise a sign-in, talk to your Team Lead.",
+    "invalidTitle": "Invalid link",
+    "invalidBody": "This link isn't valid. Open it from the «New sign-in» email without changing it.",
+    "errorBody": "We couldn't end the sessions. Please try again in a moment."
   }
 }

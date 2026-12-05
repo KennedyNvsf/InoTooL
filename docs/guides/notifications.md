@@ -76,6 +76,9 @@ React Email, from Figma N-01 `71:15`:
 - **Values:** colours, radii and type are in `tokens.ts`, copied from Figma because mail apps
   don't support CSS variables.
 - **Copy:** PT and EN in `messages.ts`.
+- **Templates so far:** `test_email`; `new_device` (N-04 `172:27`) and `unrecognised_sign_in`
+  (N-06 `172:74`) from #25 (flow in `docs/guides/auth.md`). N-04 can't be turned off, so its
+  footer says so instead of pointing to the notification settings.
 - **Rendering:** `renderEmail(event, payload, context)` validates the payload with the template's
   Zod schema and returns the subject, HTML and plain text.
 
