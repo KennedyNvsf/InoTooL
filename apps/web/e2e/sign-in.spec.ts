@@ -81,15 +81,23 @@ test.describe('sign-in', () => {
     test.skip(!hasLocalSupabase, NO_SUPABASE_REASON)
     await page.goto('/sign-in')
     const person = { email: 'lockout-e2e@example.test', workId: 'x' }
-    for (let attempt = 0; attempt < 5; attempt += 1) {
+    // Each attempt shows the same message, so wait for the form's server response rather than
+    // the message, or attempts would overlap.
+    const submit = async () => {
+      const answered = page.waitForResponse(
+        (response) => response.request().method() === 'POST' && response.url().includes('/sign-in'),
+      )
       await signInThroughForm(page, person)
-      await expect(page.getByRole('alert')).toBeVisible()
+      await answered
     }
-    await signInThroughForm(page, person)
+
+    for (let attempt = 0; attempt < 5; attempt += 1) await submit()
+    await expect(page.getByText('Email ou nº de trabalhador incorretos')).toBeVisible()
+
+    // The 6th attempt finds 5 failures in the window: locked, with the time it lifts.
+    await submit()
     await expect(
-      page
-        .getByRole('alert')
-        .filter({ hasText: /Demasiadas tentativas\. Pode tentar de novo às \d{2}:\d{2}\./ }),
+      page.getByText(/Demasiadas tentativas\. Pode tentar de novo às \d{2}:\d{2}\./),
     ).toBeVisible()
     await expect(page.getByRole('button', { name: 'Entrar' })).toBeDisabled()
   })
