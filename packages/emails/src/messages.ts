@@ -23,6 +23,45 @@ export const messages = {
       open: 'Abrir o InoTooL',
       note: 'Não precisa de fazer nada.',
     },
+    newDevice: {
+      subject: 'Novo início de sessão na sua conta InoTooL',
+      preview: (device: string, when: string) => `${device} · ${when}. Não foi você? Avise-nos.`,
+      overline: 'Segurança',
+      heading: 'Novo início de sessão',
+      intro: (name: string) =>
+        `Olá ${name}, a sua conta entrou no InoTooL num dispositivo que ainda não tínhamos visto. Se foi você, não precisa de fazer nada.`,
+      when: 'Quando',
+      device: 'Dispositivo',
+      workId: 'Nº de trabalhador',
+      kind: 'Tipo',
+      shared: 'Dispositivo partilhado',
+      personal: 'Dispositivo pessoal',
+      notMe: 'Não fui eu',
+      note: 'Ao carregar em "Não fui eu", terminamos a sessão em todos os dispositivos e avisamos o seu Team Lead.',
+      footer:
+        'Enviamos este aviso sempre que a sua conta entra num dispositivo novo. Este aviso não pode ser desligado.',
+    },
+    unrecognisedSignIn: {
+      subject: (person: string) => `${person} não reconhece um início de sessão`,
+      preview: (logs: number) =>
+        logs === 0
+          ? 'Sessões terminadas. Nenhum registo feito nesse dispositivo.'
+          : `Sessões terminadas. ${logs} ${logs === 1 ? 'registo feito' : 'registos feitos'} nesse dispositivo para rever.`,
+      overline: 'Segurança',
+      heading: 'Início de sessão não reconhecido',
+      intro: (lead: string, person: string) =>
+        `Olá ${lead}, ${person} carregou em "Não fui eu" num aviso de início de sessão. Terminámos a sessão da conta em todos os dispositivos.`,
+      logs: 'Registos',
+      logsValue: (logs: number) => (logs === 0 ? 'Nenhum para rever' : `${logs} para rever`),
+      worker: 'Trabalhador',
+      workerValue: (person: string, workId: string) => `${person} · Nº ${workId}`,
+      when: 'Quando',
+      device: 'Dispositivo',
+      shared: 'partilhado',
+      note: (person: string) =>
+        `Se um registo não foi feito por ${person}, corrija-o. A correção fica no histórico da máquina.`,
+      footer: (person: string) => `Recebe este email porque é Team Lead de ${person}.`,
+    },
   },
   en: {
     htmlLang: 'en-GB',
@@ -40,7 +79,71 @@ export const messages = {
       open: 'Open InoTooL',
       note: 'There is nothing you need to do.',
     },
+    newDevice: {
+      subject: 'New sign-in to your InoTooL account',
+      preview: (device: string, when: string) => `${device} · ${when}. Wasn't you? Let us know.`,
+      overline: 'Security',
+      heading: 'New sign-in',
+      intro: (name: string) =>
+        `Hello ${name}, your account signed in to InoTooL on a device we hadn't seen before. If it was you, there is nothing you need to do.`,
+      when: 'When',
+      device: 'Device',
+      workId: 'Work ID',
+      kind: 'Type',
+      shared: 'Shared device',
+      personal: 'Personal device',
+      notMe: "It wasn't me",
+      note: `If you tap "It wasn't me", we sign your account out on every device and tell your Team Lead.`,
+      footer:
+        "We send this alert whenever your account signs in on a new device. It can't be turned off.",
+    },
+    unrecognisedSignIn: {
+      subject: (person: string) => `${person} doesn't recognise a sign-in`,
+      preview: (logs: number) =>
+        logs === 0
+          ? 'Sessions ended. No logs were made on that device.'
+          : `Sessions ended. ${logs} ${logs === 1 ? 'log' : 'logs'} made on that device to review.`,
+      overline: 'Security',
+      heading: 'Unrecognised sign-in',
+      intro: (lead: string, person: string) =>
+        `Hello ${lead}, ${person} tapped "It wasn't me" on a sign-in alert. We have signed the account out on every device.`,
+      logs: 'Logs',
+      logsValue: (logs: number) => (logs === 0 ? 'None to review' : `${logs} to review`),
+      worker: 'Worker',
+      workerValue: (person: string, workId: string) => `${person} · ID ${workId}`,
+      when: 'When',
+      device: 'Device',
+      shared: 'shared',
+      note: (person: string) =>
+        `If a log wasn't made by ${person}, correct it. The correction stays in the machine's history.`,
+      footer: (person: string) =>
+        `You're receiving this email because you're ${person}'s Team Lead.`,
+    },
   },
 } as const
+
+/** «Chrome em Windows» / «Chrome on Windows». */
+export function deviceLabel(locale: EmailLocale, browser: string, os: string): string {
+  return locale === 'pt' ? `${browser} em ${os}` : `${browser} on ${os}`
+}
+
+/** «28/11/2026 · 15:20» in Lisbon time (Figma N-04, N-06). */
+export function formatWhen(locale: EmailLocale, iso: string): string {
+  const date = new Date(iso)
+  const tag = locale === 'pt' ? 'pt-PT' : 'en-GB'
+  const day = new Intl.DateTimeFormat(tag, {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    timeZone: 'Europe/Lisbon',
+  }).format(date)
+  const time = new Intl.DateTimeFormat(tag, {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone: 'Europe/Lisbon',
+  }).format(date)
+  return `${day} · ${time}`
+}
 
 export type EmailMessages = (typeof messages)[EmailLocale]

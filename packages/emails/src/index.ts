@@ -21,4 +21,6 @@ export function isEmailEvent(value: string): value is EmailEvent {
 
 export { EMAIL_LOCALES, type EmailLocale } from './messages'
 export { EmailTemplateError, renderEmail, type RenderContext, type RenderedEmail } from './render'
+export type { NewDevicePayload } from './templates/new-device'
 export type { TestEmailPayload } from './templates/test-email'
+export type { UnrecognisedSignInPayload } from './templates/unrecognised-sign-in'
