@@ -1,8 +1,10 @@
 /**
  * Notification events that send email (brief §11, ADR-007). Each event gets a React Email
- * template in PT and EN when its milestone lands (N-01, N-04 and N-06 in Figma).
+ * template in PT and EN when its milestone lands (N-01, N-04 and N-06 in Figma). Must match
+ * the `notifications.event` check in the database.
  */
 export const EMAIL_EVENTS = [
+  'test_email',
   'task_assigned',
   'task_due_soon',
   'task_overdue',
@@ -12,3 +14,11 @@ export const EMAIL_EVENTS = [
 ] as const
 
 export type EmailEvent = (typeof EMAIL_EVENTS)[number]
+
+export function isEmailEvent(value: string): value is EmailEvent {
+  return (EMAIL_EVENTS as readonly string[]).includes(value)
+}
+
+export { EMAIL_LOCALES, type EmailLocale } from './messages'
+export { EmailTemplateError, renderEmail, type RenderContext, type RenderedEmail } from './render'
+export type { TestEmailPayload } from './templates/test-email'

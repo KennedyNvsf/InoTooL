@@ -14,6 +14,7 @@ changes its topic.
 | [deployments.md](deployments.md)     | Vercel project, preview URLs, production lock, env variables, client link   |
 | [environments.md](environments.md)   | Local, staging and production Supabase; keys, ownership, migrations         |
 | [design-tokens.md](design-tokens.md) | Figma Foundations → CSS variables, Tailwind utilities and motion tokens     |
+| [notifications.md](notifications.md) | Outbox, dispatcher, retries, test-inbox rule, email templates, setup        |
 | [pwa.md](pwa.md)                     | Manifest, icons, service worker, cache rules, offline page, updates         |
 | [testing.md](testing.md)             | Unit, database and e2e layers; the shared screen and accessibility harness  |
 | [images.md](images.md)               | Image register: source, licence and alt text of every image                 |
