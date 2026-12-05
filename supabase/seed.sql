@@ -7,10 +7,11 @@
 --   Técnico     joao.ferreira@example.test 2001   access: Laminadores
 --   Técnico     sara.pinto@example.test    2002   access: Contínuos
 --   Técnico     rui.costa@example.test     2003   no sector access
+--   Técnico     tiago.mendes@example.test  2004   access: Contínuos; hasn't done first access (#27)
 --   Consulta    carla.lopes@example.test   3001
 -- example.test never receives mail; local Supabase catches it in Mailpit anyway.
 
--- Fixed ids (...101 Team Lead, ...201-203 técnicos, ...301 Consulta) so tests and docs can refer to them.
+-- Fixed ids (...101 Team Lead, ...201-204 técnicos, ...301 Consulta) so tests and docs can refer to them.
 
 with people (id, email, full_name, work_id, role) as (
   values
@@ -18,6 +19,7 @@ with people (id, email, full_name, work_id, role) as (
     ('00000000-0000-4000-8000-000000000201'::uuid, 'joao.ferreira@example.test', 'João Ferreira', '2001', 'tecnico'::public.app_role),
     ('00000000-0000-4000-8000-000000000202'::uuid, 'sara.pinto@example.test',    'Sara Pinto',    '2002', 'tecnico'::public.app_role),
     ('00000000-0000-4000-8000-000000000203'::uuid, 'rui.costa@example.test',     'Rui Costa',     '2003', 'tecnico'::public.app_role),
+    ('00000000-0000-4000-8000-000000000204'::uuid, 'tiago.mendes@example.test',  'Tiago Mendes',  '2004', 'tecnico'::public.app_role),
     ('00000000-0000-4000-8000-000000000301'::uuid,   'carla.lopes@example.test',   'Carla Lopes',   '3001', 'consulta'::public.app_role)
 ),
 users as (
@@ -53,6 +55,10 @@ join identities i on i.user_id = p.id;
 insert into public.notification_prefs (profile_id)
 select id from public.profiles;
 
+-- Everyone has done first access except Tiago, whom the first-access e2e uses (#27).
+update public.profiles set onboarded_at = now()
+where id <> '00000000-0000-4000-8000-000000000204';
+
 insert into public.sectors (id, name, position) values
   ('00000000-0000-4000-8000-000000001001', 'Laminadores', 1),
   ('00000000-0000-4000-8000-000000001002', 'Contínuos', 2);
@@ -63,4 +69,5 @@ insert into public.working_areas (id, name, short_code, position) values
 
 insert into public.sector_access (profile_id, sector_id, granted_by) values
   ('00000000-0000-4000-8000-000000000201'::uuid, '00000000-0000-4000-8000-000000001001', '00000000-0000-4000-8000-000000000101'::uuid),
-  ('00000000-0000-4000-8000-000000000202'::uuid, '00000000-0000-4000-8000-000000001002', '00000000-0000-4000-8000-000000000101'::uuid);
+  ('00000000-0000-4000-8000-000000000202'::uuid, '00000000-0000-4000-8000-000000001002', '00000000-0000-4000-8000-000000000101'::uuid),
+  ('00000000-0000-4000-8000-000000000204'::uuid, '00000000-0000-4000-8000-000000001002', '00000000-0000-4000-8000-000000000101'::uuid);
