@@ -1,9 +1,293 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: '17.1'
+  }
   public: {
     Tables: {
-      [_ in never]: never
+      app_devices: {
+        Row: {
+          device_key: string
+          first_seen_at: string
+          id: string
+          is_shared: boolean
+          last_seen_at: string
+          os: string | null
+          profile_id: string
+          user_agent: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          device_key: string
+          first_seen_at?: string
+          id?: string
+          is_shared?: boolean
+          last_seen_at?: string
+          os?: string | null
+          profile_id: string
+          user_agent?: string | null
+        }
+        Update: {
+          device_key?: string
+          first_seen_at?: string
+          id?: string
+          is_shared?: boolean
+          last_seen_at?: string
+          os?: string | null
+          profile_id?: string
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'app_devices_profile_id_fkey'
+            columns: ['profile_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      app_sessions: {
+        Row: {
+          created_at: string
+          device_id: string
+          id: string
+          is_shared: boolean
+          last_seen_at: string
+          profile_id: string
+          revoked_at: string | null
+          revoked_reason: Database['public']['Enums']['session_revoked_reason'] | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          device_id: string
+          id?: string
+          is_shared?: boolean
+          last_seen_at?: string
+          profile_id: string
+          revoked_at?: string | null
+          revoked_reason?: Database['public']['Enums']['session_revoked_reason'] | null
+        }
+        Update: {
+          created_at?: string
+          device_id?: string
+          id?: string
+          is_shared?: boolean
+          last_seen_at?: string
+          profile_id?: string
+          revoked_at?: string | null
+          revoked_reason?: Database['public']['Enums']['session_revoked_reason'] | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'app_sessions_device_id_fkey'
+            columns: ['device_id']
+            isOneToOne: false
+            referencedRelation: 'app_devices'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'app_sessions_profile_id_fkey'
+            columns: ['profile_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      notification_prefs: {
+        Row: {
+          email_enabled: boolean
+          profile_id: string
+          push_enabled: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          email_enabled?: boolean
+          profile_id: string
+          push_enabled?: boolean
+          updated_at?: string
+        }
+        Update: {
+          email_enabled?: boolean
+          profile_id?: string
+          push_enabled?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'notification_prefs_profile_id_fkey'
+            columns: ['profile_id']
+            isOneToOne: true
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          email: string
+          first_signed_in_at: string | null
+          full_name: string
+          id: string
+          is_active: boolean
+          locale: Database['public']['Enums']['app_locale']
+          role: Database['public']['Enums']['app_role']
+          updated_at: string
+          work_id_hash: string
+          work_id_last4: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          first_signed_in_at?: string | null
+          full_name: string
+          id: string
+          is_active?: boolean
+          locale?: Database['public']['Enums']['app_locale']
+          role?: Database['public']['Enums']['app_role']
+          updated_at?: string
+          work_id_hash: string
+          work_id_last4: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          first_signed_in_at?: string | null
+          full_name?: string
+          id?: string
+          is_active?: boolean
+          locale?: Database['public']['Enums']['app_locale']
+          role?: Database['public']['Enums']['app_role']
+          updated_at?: string
+          work_id_hash?: string
+          work_id_last4?: string
+        }
+        Relationships: []
+      }
+      sector_access: {
+        Row: {
+          granted_at: string
+          granted_by: string | null
+          profile_id: string
+          sector_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          granted_at?: string
+          granted_by?: string | null
+          profile_id: string
+          sector_id: string
+        }
+        Update: {
+          granted_at?: string
+          granted_by?: string | null
+          profile_id?: string
+          sector_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'sector_access_granted_by_fkey'
+            columns: ['granted_by']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'sector_access_profile_id_fkey'
+            columns: ['profile_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'sector_access_sector_id_fkey'
+            columns: ['sector_id']
+            isOneToOne: false
+            referencedRelation: 'sectors'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      sectors: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          position: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          position?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          position?: number
+        }
+        Relationships: []
+      }
+      sign_in_attempts: {
+        Row: {
+          created_at: string
+          email_normalised: string
+          id: number
+          ip_hash: string
+          succeeded: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email_normalised: string
+          id?: never
+          ip_hash: string
+          succeeded: boolean
+        }
+        Update: {
+          created_at?: string
+          email_normalised?: string
+          id?: never
+          ip_hash?: string
+          succeeded?: boolean
+        }
+        Relationships: []
+      }
+      working_areas: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          position: number
+          short_code: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          position?: number
+          short_code: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          position?: number
+          short_code?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -12,7 +296,9 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      app_locale: 'pt' | 'en'
+      app_role: 'tecnico' | 'team_lead' | 'consulta'
+      session_revoked_reason: 'sign_out' | 'timeout' | 'not_me' | 'deactivated'
     }
     CompositeTypes: {
       [_ in never]: never
@@ -34,7 +320,9 @@ export type Tables<
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
       Row: infer R
@@ -57,7 +345,9 @@ export type TablesInsert<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
       Insert: infer I
     }
@@ -79,7 +369,9 @@ export type TablesUpdate<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
       Update: infer U
     }
@@ -101,7 +393,9 @@ export type Enums<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
     : never) = never,
-> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
     ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
@@ -115,7 +409,9 @@ export type CompositeTypes<
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
     : never) = never,
-> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
     ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]
@@ -123,6 +419,10 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_locale: ['pt', 'en'],
+      app_role: ['tecnico', 'team_lead', 'consulta'],
+      session_revoked_reason: ['sign_out', 'timeout', 'not_me', 'deactivated'],
+    },
   },
 } as const
