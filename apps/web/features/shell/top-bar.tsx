@@ -8,6 +8,9 @@ import { useTranslations } from 'next-intl'
 
 import { EmptyState } from '@/components/states/empty-state'
 import { signOutAction } from '@/features/auth/actions'
+import { SharedSessionStatus } from '@/features/auth/shared-session-status'
+import { useSharedSession } from '@/features/auth/shared-session-timer'
+import { cn } from '@/lib/utils'
 import { Avatar } from '@/components/ui/avatar'
 import { IconButton } from '@/components/ui/button'
 import { Menu, MenuItem, MenuLabel, MenuSeparator, Popover } from '@/components/ui/menu'
@@ -31,6 +34,8 @@ export function TopBar({ user }: { user: ShellUser }) {
   const params = useSearchParams()
   const showSwitcher = hasSectorContext(pathname)
   const { sector, area } = findArea(params.get('area') ?? undefined)
+  // Shared device: the countdown and «Sair» take room, so search is the short 240 px version.
+  const shared = useSharedSession() !== null
 
   return (
     <header className="hidden h-topbar shrink-0 items-center gap-3 border-b border-border-default bg-bg-default px-4 tablet:flex">
@@ -73,18 +78,22 @@ export function TopBar({ user }: { user: ShellUser }) {
         </>
       ) : null}
       <span className="flex-1" />
+      <SharedSessionStatus />
       <Popover
         label={t('search')}
         align="end"
         trigger={
           <button
             type="button"
-            className="flex h-control-sm min-w-60 items-center gap-2 rounded-sm border border-border-default bg-bg-subtle pr-1.5 pl-2.5 text-left transition-colors duration-(--duration-hover) ease-standard hover:border-border-hover desktop:min-w-80"
+            className={cn(
+              'flex h-control-sm min-w-60 items-center gap-2 rounded-sm border border-border-default bg-bg-subtle pr-1.5 pl-2.5 text-left transition-colors duration-(--duration-hover) ease-standard hover:border-border-hover',
+              !shared && 'desktop:min-w-80',
+            )}
           >
             <Search aria-hidden="true" className="size-4 shrink-0 text-icon-default" />
             {/* text/secondary, not Figma's text/tertiary: tertiary on bg/subtle is 4.4:1 (TD-014). */}
             <span className="flex-1 type-body-dense whitespace-nowrap text-text-secondary">
-              {t('searchPlaceholder')}
+              {shared ? t('searchShort') : t('searchPlaceholder')}
             </span>
             <kbd className="rounded-xs border border-border-default bg-bg-default px-1.5 py-0.5 type-mono-sm text-text-secondary">
               ⌘K

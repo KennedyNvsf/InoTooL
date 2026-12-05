@@ -3,14 +3,24 @@ import { NextResponse, type NextRequest } from 'next/server'
 
 import type { Database } from '@inotool/db-types'
 
+import { APP_SESSION_COOKIE } from '@/features/auth/cookies'
 import { getPublicEnv } from '@/lib/env/public'
+
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** Why this request found its app session over: idle on a shared device, or revoked. */
+export type SessionEnded = 'timeout' | 'revoked' | null
 
 /**
  * Refreshes the Supabase session on every request so Server Components always see a valid one
  * (they can't write cookies themselves). Returns the response to continue with and the user,
  * if any. Optimistic only: real permission checks happen in server code and RLS.
+ *
+ * It is also the server's check of this browser's app session (#26): each request records the
+ * use, and a shared session idle longer than `idleMs`, or one revoked («Não fui eu», sign-out),
+ * is signed out here, so its cookies are cleared even if the browser timer never ran.
  */
-export async function refreshSession(request: NextRequest) {
+export async function refreshSession(request: NextRequest, { idleMs }: { idleMs: number }) {
   let response = NextResponse.next({ request })
   const env = getPublicEnv()
 
@@ -37,5 +47,20 @@ export async function refreshSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  return { response, user }
+  let ended: SessionEnded = null
+  const appSessionId = request.cookies.get(APP_SESSION_COOKIE)?.value
+  if (user && appSessionId && uuid.test(appSessionId)) {
+    const { data: state } = await supabase.rpc('touch_app_session', {
+      p_session_id: appSessionId,
+      p_idle: `${Math.round(idleMs / 1000)} seconds`,
+    })
+    if (state === 'expired' || state === 'revoked') {
+      ended = state === 'expired' ? 'timeout' : 'revoked'
+      // Clears the Supabase cookies through setAll (the Auth session may already be gone).
+      await supabase.auth.signOut({ scope: 'local' })
+      response.cookies.delete(APP_SESSION_COOKIE)
+    }
+  }
+
+  return { response, user: ended ? null : user, ended }
 }

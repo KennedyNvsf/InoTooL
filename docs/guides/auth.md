@@ -164,6 +164,39 @@ sign-in on a device not seen for this person (and not their very first sign-in)
 
 Both are callable with the secret key only.
 
+## Shared-device sign-out (#26)
+
+Workshop laptops and section tablets are shared. Unchecking «Manter sessão iniciada» makes the
+session **shared** (`app_sessions.is_shared`): it ends after **15 minutes without use** and
+returns to AC-03 «Sessão terminada». Personal sessions keep their refresh tokens.
+
+```
+browser (features/auth/shared-session-timer.tsx)        server (proxy.ts, every request)
+  any input in any tab → localStorage time                 touch_app_session(session, idle)
+  heartbeat ≤ 1/min while working without navigating ─►      records the use (≤ 1 write / 30 s)
+  15 min idle → signOutAfterTimeoutAction                     idle shared session → revoked 'timeout'
+     → revoked 'timeout', Supabase sign-out                   revoked or expired → Supabase sign-out,
+     → /sign-in?reason=timeout                                  cookies cleared, → ?reason=timeout
+```
+
+- **Two checks:** the browser signs out on time; the server refuses a stale shared session
+  even if the browser timer never ran (closed laptop lid, killed tab).
+- **Tabs:** the last-use time is shared in `localStorage` (`inotool-last-activity`), so a
+  forgotten tab never signs out a busy one.
+- **Long forms:** filling a log doesn't navigate, so a heartbeat (`touchSessionAction`) tells
+  the server about the use at most once a minute.
+- **Top bar** (Figma Top bar · Device=Shared `61:946`, tablet and up): «Partilhado», the
+  countdown in the last 5 minutes («Partilhado · sessão termina em 4 min»), a one-tap «Sair»,
+  and the short search. Screen readers hear the countdown when it appears and at 1 minute.
+- **Device key survives:** sign-out keeps `inotool-device`, so signing in again on the same
+  laptop isn't a new device and sends no N-04.
+- **e2e:** with `E2E_MODE` the 15 minutes are 30 seconds (`sharedIdleMs`); the database clamps
+  the window to 10 s – 15 min, so a caller can shorten it but never stretch it.
+
+| Function                                  | Does                                                                                                                                                                                   |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `touch_app_session(p_session_id, p_idle)` | Signed-in callers, own session only. Returns `active` (use recorded), `expired` (shared and idle: revoked `timeout`), `revoked` or `unknown`. pgTAP: `060_touch_app_session.test.sql`. |
+
 ## Testing
 
 - **Unit:** `features/auth/*.test.ts`: input parsing and the `next` redirect guard, IP hashing,
@@ -185,6 +218,9 @@ Both are callable with the secret key only.
   - `e2e/not-me.spec.ts`: a second device queues N-04; opening its link only asks; confirming
     signs both devices out, shows N-05 and queues N-06; the link then says it was used; an
     altered link is refused. Uses Rui Costa from the seed, whom no other test signs in as.
+  - `e2e/shared-device.spec.ts`: a shared sign-in shows «Partilhado» and «Sair», counts down
+    and signs out to «Sessão terminada»; the server ends an idle session with no browser timer
+    running; a personal device has no countdown. Uses Sara Pinto from the seed.
     Each test sends its own `x-forwarded-for`, so lockouts never leak between tests.
 
 ## Local accounts

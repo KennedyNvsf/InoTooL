@@ -14,6 +14,8 @@ export type CurrentPerson = {
   fullName: string
   initials: string
   role: Database['public']['Enums']['app_role']
+  /** Signed in without «Manter sessão iniciada»: ends after 15 minutes without use (#26). */
+  sessionShared: boolean
 }
 
 /** "Ana Ribeiro" → "AR"; one name → its first two letters. */
@@ -47,14 +49,16 @@ export const getCurrentPerson = cache(async (): Promise<CurrentPerson | null> =>
     .maybeSingle()
   if (!profile) return null
 
+  let sessionShared = false
   const appSessionId = (await cookies()).get(APP_SESSION_COOKIE)?.value
   if (appSessionId && uuid.safeParse(appSessionId).success) {
     const { data: appSession } = await supabase
       .from('app_sessions')
-      .select('revoked_at')
+      .select('revoked_at, is_shared')
       .eq('id', appSessionId)
       .maybeSingle()
     if (appSession?.revoked_at) return null
+    sessionShared = appSession?.is_shared ?? false
   }
 
   return {
@@ -62,5 +66,6 @@ export const getCurrentPerson = cache(async (): Promise<CurrentPerson | null> =>
     fullName: profile.full_name,
     initials: initialsOf(profile.full_name),
     role: profile.role,
+    sessionShared,
   }
 })

@@ -12,6 +12,9 @@ import { Select, SelectGroup, SelectItem, SelectSeparator } from '@/components/u
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Tooltip } from '@/components/ui/tooltip'
+import { SHARED_IDLE_MS } from '@/features/auth/shared-session'
+import { SharedSessionStatus } from '@/features/auth/shared-session-status'
+import { SharedSessionPreview } from '@/features/auth/shared-session-timer'
 
 /** Interactive parts of the dev gallery: things that need state to show their behaviour. */
 
@@ -149,5 +152,23 @@ export function TabsDemo() {
         </TabsContent>
       ))}
     </Tabs>
+  )
+}
+
+/** Shared-device part of the top bar (#26): calm, then the countdown in the last minutes. */
+export function SharedSessionDemo() {
+  return (
+    <div className="flex flex-col gap-3">
+      {[14 * 60_000, 4 * 60_000].map((remaining) => (
+        <div
+          key={remaining}
+          className="flex min-h-topbar flex-wrap items-center justify-end gap-3 rounded-md border border-border-default px-4 py-1.5"
+        >
+          <SharedSessionPreview idleMs={SHARED_IDLE_MS} remaining={remaining}>
+            <SharedSessionStatus />
+          </SharedSessionPreview>
+        </div>
+      ))}
+    </div>
   )
 }

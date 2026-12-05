@@ -13,6 +13,7 @@ import {
   IconButtonDemo,
   LoadingButtonDemo,
   SelectDemo,
+  SharedSessionDemo,
   StatusDemo,
   SwitchDemo,
   TabsDemo,
@@ -125,6 +126,10 @@ export default async function ComponentGalleryPage() {
         <SheetDemo />
         <MenuDemo />
         <ToastDemo />
+      </Section>
+
+      <Section title={t('sharedSession')}>
+        <SharedSessionDemo />
       </Section>
 
       <Section title={t('states')}>

@@ -163,15 +163,15 @@ export async function signInAction(
   redirect(safeNextPath(parsed.data.next))
 }
 
-/** Sign out: ends the Supabase session and marks this browser's app session as signed out. */
-export async function signOutAction(): Promise<void> {
+/** Ends this browser's app session with a reason, the Supabase session and the cookie. */
+async function endThisSession(reason: 'sign_out' | 'timeout'): Promise<void> {
   const cookieStore = await cookies()
   const sessionId = cookieStore.get(APP_SESSION_COOKIE)?.value
 
   if (sessionId && uuid.safeParse(sessionId).success) {
     await createSupabaseAdminClient()
       .from('app_sessions')
-      .update({ revoked_at: new Date().toISOString(), revoked_reason: 'sign_out' })
+      .update({ revoked_at: new Date().toISOString(), revoked_reason: reason })
       .eq('id', sessionId)
       .is('revoked_at', null)
   }
@@ -179,5 +179,32 @@ export async function signOutAction(): Promise<void> {
   const supabase = await createSupabaseServerClient()
   await supabase.auth.signOut()
   cookieStore.delete(APP_SESSION_COOKIE)
+}
+
+/** Sign out: ends the Supabase session and marks this browser's app session as signed out. */
+export async function signOutAction(): Promise<void> {
+  await endThisSession('sign_out')
   redirect('/sign-in')
+}
+
+/**
+ * The browser timer on a shared device reached 15 minutes without use (#26): sign out and show
+ * AC-03 «Sessão terminada». The device key stays, so the next sign-in isn't a new device.
+ */
+export async function signOutAfterTimeoutAction(): Promise<void> {
+  await endThisSession('timeout')
+  redirect('/sign-in?reason=timeout')
+}
+
+/**
+ * Activity heartbeat from a shared device (#26): someone is working without navigating (e.g.
+ * filling a log), so the server's idle check must not end the session. The proxy has already
+ * recorded the use on this request; this reports whether the session is still open.
+ */
+export async function touchSessionAction(): Promise<'active' | 'ended'> {
+  const sessionId = (await cookies()).get(APP_SESSION_COOKIE)?.value
+  if (!sessionId || !uuid.safeParse(sessionId).success) return 'ended'
+  const supabase = await createSupabaseServerClient()
+  const { data: state } = await supabase.rpc('touch_app_session', { p_session_id: sessionId })
+  return state === 'active' ? 'active' : 'ended'
 }

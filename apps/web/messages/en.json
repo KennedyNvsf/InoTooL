@@ -101,7 +101,8 @@
     "loadErrorBody": "Check the connection and try again.",
     "sentTitle": "Log sent",
     "sentBody": "The maintenance is now in the machine's history.",
-    "toggleBanner": "Show or hide notice"
+    "toggleBanner": "Show or hide notice",
+    "sharedSession": "Shared session"
   },
   "states": {
     "notifications": "Notifications",
@@ -200,7 +201,11 @@
         "summary": "Your details, language and alerts.",
         "coming": "The profile arrives in M2, with sign-in."
       }
-    }
+    },
+    "shared": "Shared",
+    "sharedEnding": "Shared · session ends in {minutes} min",
+    "sharedAnnounce": "Shared device: the session ends in {minutes} min without use.",
+    "searchShort": "Search"
   },
   "offline": {
     "title": "No connection",

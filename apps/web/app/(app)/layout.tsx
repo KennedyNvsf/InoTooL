@@ -1,12 +1,15 @@
 import { redirect } from 'next/navigation'
 import type { ReactNode } from 'react'
 
+import { sharedIdleMs } from '@/features/auth/shared-session'
+import { SharedSessionTimer } from '@/features/auth/shared-session-timer'
 import { BottomTabBar, PhoneAppBar } from '@/features/shell/phone-bars'
 import { Rail } from '@/features/shell/rail'
 import { RightPanel } from '@/features/shell/right-panel'
 import { SkipLink } from '@/features/shell/skip-link'
 import { TopBar } from '@/features/shell/top-bar'
 import { getCurrentPerson } from '@/lib/auth/current-person'
+import { getServerEnv } from '@/lib/env/server'
 
 /**
  * The app shell (Figma 04 — Templates: T-01 desktop, T-02 tablet, T-03/T-04 phone). Bars are
@@ -20,18 +23,22 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const person = await getCurrentPerson()
   if (!person) redirect('/sign-in')
   const user = { name: person.fullName, initials: person.initials }
+  // Shared device: signs out after 15 minutes without use (#26).
+  const idleMs = person.sessionShared ? sharedIdleMs(getServerEnv().E2E_MODE === '1') : null
 
   return (
-    <div className="flex h-dvh flex-col bg-bg-default">
-      <SkipLink />
-      <TopBar user={user} />
-      <PhoneAppBar user={user} />
-      <div className="relative flex min-h-0 flex-1 overflow-hidden">
-        <Rail />
-        {children}
-        <RightPanel />
+    <SharedSessionTimer idleMs={idleMs}>
+      <div className="flex h-dvh flex-col bg-bg-default">
+        <SkipLink />
+        <TopBar user={user} />
+        <PhoneAppBar user={user} />
+        <div className="relative flex min-h-0 flex-1 overflow-hidden">
+          <Rail />
+          {children}
+          <RightPanel />
+        </div>
+        <BottomTabBar />
       </div>
-      <BottomTabBar />
-    </div>
+    </SharedSessionTimer>
   )
 }
