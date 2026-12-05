@@ -11,8 +11,9 @@ import { openingPhase, SLOW_AFTER_MS, type OpeningPhase } from './opening-phase'
 /**
  * Opening screen (Figma AC-07 phone, AC-09 desktop): the loader, the wordmark and «A preparar as
  * suas tarefas…». After 8 s it becomes AC-08: «Está a demorar mais do que o normal», «Tentar de
- * novo» and the reassurance that logs saved on the device aren't lost. Shown by app/loading.tsx
- * while a signed-in page is on its way. `startPhase` lets the dev preview show a phase at once.
+ * novo» and the reassurance that logs saved on the device aren't lost. Not yet wired as a route
+ * fallback: a root loading.tsx streams every page and the shell flickers through it (TD-023);
+ * it is shown by the offline app start in M4. `startPhase` lets the preview show a phase at once.
  */
 export function OpeningScreen({ startPhase }: { startPhase?: OpeningPhase }) {
   const t = useTranslations('loading')
