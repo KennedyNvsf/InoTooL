@@ -16,6 +16,7 @@ changes its topic.
 | [design-tokens.md](design-tokens.md) | Figma Foundations → CSS variables, Tailwind utilities and motion tokens     |
 | [notifications.md](notifications.md) | Outbox, dispatcher, retries, test-inbox rule, email templates, setup        |
 | [pwa.md](pwa.md)                     | Manifest, icons, service worker, cache rules, offline page, updates         |
+| [security.md](security.md)           | Content-Security-Policy with nonces, report-only rollout, other headers     |
 | [team.md](team.md)                   | Team page: adding people, roles, sector access, deactivation, permissions   |
 | [testing.md](testing.md)             | Unit, database and e2e layers; the shared screen and accessibility harness  |
 | [images.md](images.md)               | Image register: source, licence and alt text of every image                 |

@@ -201,6 +201,7 @@ Public: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`sb_
 `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `NEXT_PUBLIC_APP_URL`.
 Server-only: `SUPABASE_SECRET_KEY` (`sb_secret_…`), `RESEND_API_KEY`, `EMAIL_FROM`,
 `EMAIL_TEST_INBOX`, `EMAIL_DELIVERY` (`live` only on production; docs/guides/notifications.md),
+`CSP_MODE` (`enforce` / `report-only`; docs/guides/security.md),
 `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `DISPATCHER_SECRET`, `NAO_FUI_EU_TOKEN_SECRET`,
 `SENTRY_DSN` (if confirmed). Test only: `E2E_MODE` (set by Playwright, never on
 Vercel). All validated with Zod at startup (`apps/web/lib/env/`,

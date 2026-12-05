@@ -10,6 +10,7 @@ import {
   pseudoActiveProblems,
   reducedMotionProblems,
   report,
+  watchCspViolations,
 } from './harness/checks'
 import { harnessLocales, useLocale } from './harness/locales'
 import { hasLocalSupabase, NO_SUPABASE_REASON, storageStateFor } from './harness/people'
@@ -34,6 +35,7 @@ for (const screen of screens) {
       })
 
       test('accessibility and layout', async ({ page }) => {
+        const cspViolations = await watchCspViolations(page)
         const response = await page.goto(screen.path)
         expect(response?.status(), `HTTP status of ${screen.path}`).toBe(screen.status ?? 200)
 
@@ -43,6 +45,7 @@ for (const screen of screens) {
           'one H1': await headingProblems(page),
           'horizontal overflow': await overflowProblems(page),
           'cut text': await clippedTextProblems(page),
+          'CSP violations': await cspViolations(),
           ...(locale.name === 'pseudo'
             ? { 'pseudo-locale active': await pseudoActiveProblems(page) }
             : { 'axe WCAG 2.2 AA': await axeProblems(page) }),

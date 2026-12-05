@@ -20,8 +20,24 @@ export type SessionEnded = 'timeout' | 'revoked' | null
  * use, and a shared session idle longer than `idleMs`, or one revoked («Não fui eu», sign-out),
  * is signed out here, so its cookies are cleared even if the browser timer never ran.
  */
-export async function refreshSession(request: NextRequest, { idleMs }: { idleMs: number }) {
-  let response = NextResponse.next({ request })
+export async function refreshSession(
+  request: NextRequest,
+  {
+    idleMs,
+    requestHeaders = {},
+  }: {
+    idleMs: number
+    /** Extra request headers for the page render, e.g. the CSP that carries the nonce (#30). */
+    requestHeaders?: Record<string, string>
+  },
+) {
+  // Re-read the request each time: setAll below updates its cookies.
+  const forward = () => {
+    const headers = new Headers(request.headers)
+    for (const [name, value] of Object.entries(requestHeaders)) headers.set(name, value)
+    return NextResponse.next({ request: { headers } })
+  }
+  let response = forward()
   const env = getPublicEnv()
 
   const supabase = createServerClient<Database>(
@@ -32,7 +48,7 @@ export async function refreshSession(request: NextRequest, { idleMs }: { idleMs:
         getAll: () => request.cookies.getAll(),
         setAll: (cookiesToSet, headers) => {
           for (const { name, value } of cookiesToSet) request.cookies.set(name, value)
-          response = NextResponse.next({ request })
+          response = forward()
           for (const { name, value, options } of cookiesToSet) {
             response.cookies.set(name, value, options)
           }
