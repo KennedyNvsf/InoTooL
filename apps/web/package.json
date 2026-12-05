@@ -9,11 +9,13 @@
     "start": "next start",
     "typecheck": "next typegen && tsc -p tsconfig.json && tsc -p service-worker/tsconfig.json",
     "test:e2e": "playwright test",
-    "people:create": "node scripts/create-person.ts"
+    "people:create": "node scripts/create-person.ts",
+    "email:test": "node scripts/queue-test-email.ts"
   },
   "dependencies": {
     "@inotool/db-types": "workspace:*",
     "@inotool/domain": "workspace:*",
+    "@inotool/emails": "workspace:*",
     "@inotool/validation": "workspace:*",
     "@serwist/turbopack": "9.6.0",
     "@supabase/ssr": "0.12.7",
@@ -27,6 +29,7 @@
     "radix-ui": "1.8.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "resend": "6.42.0",
     "server-only": "0.0.1",
     "serwist": "9.6.0",
     "sonner": "2.0.8",

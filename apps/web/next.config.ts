@@ -15,7 +15,12 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   typedRoutes: true,
   // Workspace packages ship TypeScript source; Next compiles them.
-  transpilePackages: ['@inotool/domain', '@inotool/validation', '@inotool/db-types'],
+  transpilePackages: [
+    '@inotool/domain',
+    '@inotool/validation',
+    '@inotool/db-types',
+    '@inotool/emails',
+  ],
   headers() {
     return Promise.resolve([
       { source: '/:path*', headers: securityHeaders },

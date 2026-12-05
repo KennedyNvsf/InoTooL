@@ -16,3 +16,4 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - lint-staged@17.6.3
   - lucide-react@1.83.0
+  - resend@6.42.0
