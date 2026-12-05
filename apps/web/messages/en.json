@@ -279,5 +279,56 @@
     "invalidTitle": "Invalid link",
     "invalidBody": "This link isn't valid. Open it from the «New sign-in» email without changing it.",
     "errorBody": "We couldn't end the sessions. Please try again in a moment."
+  },
+  "firstAccess": {
+    "pageTitle": "First access",
+    "step": "First access · {step} of 2",
+    "welcome": "Welcome, {name}",
+    "detailsLead": "Your Team Lead has already created your account. Check that these details are right.",
+    "workId": "Work ID",
+    "email": "Email",
+    "role": "Role",
+    "sectors": "Sectors",
+    "teamLead": "Team Lead",
+    "allSectors": "All sectors",
+    "noSectors": "None yet",
+    "roles": {
+      "tecnico": "Technician",
+      "team_lead": "Team Lead",
+      "consulta": "Viewer"
+    },
+    "wrongData": "Something wrong? Only the Team Lead can change it. Talk to {lead} before you continue.",
+    "wrongDataNoLead": "Something wrong? Only the Team Lead can change it. Talk to them before you continue.",
+    "canTitle": "In InoTooL you can",
+    "can": {
+      "tecnico": {
+        "one": "See and log the tasks assigned to you",
+        "two": "Open each machine's guides",
+        "three": "Correct your logs for up to 24 h"
+      },
+      "team_lead": {
+        "one": "Create machines, templates and maintenance plans",
+        "two": "Assign tasks and follow the floor",
+        "three": "Manage the team and sector access"
+      },
+      "consulta": {
+        "one": "Look up machines, plans and history",
+        "two": "Export logs as PDF",
+        "three": "Open each machine's guides"
+      }
+    },
+    "continue": "Continue",
+    "alertsTitle": "How do you want to be alerted?",
+    "alertsLead": "We let you know when a task is assigned to you and when one of your tasks is due soon or overdue.",
+    "emailChannel": "Company email",
+    "pushChannel": "Phone notifications",
+    "pushSoon": "Optional · arrives in M4",
+    "pushSoonBody": "You'll be able to get alerts on this device without installing anything. Turn it on in your profile once it's available.",
+    "on": "On",
+    "off": "Off",
+    "tip": "Tip: add InoTooL to your home screen to open it like an app.",
+    "back": "Back",
+    "start": "Get started",
+    "saveError": "Couldn't save. Check your connection and try again."
   }
 }

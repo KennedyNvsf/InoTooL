@@ -200,6 +200,28 @@ browser (features/auth/shared-session-timer.tsx)        server (proxy.ts, every 
 | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `touch_app_session(p_session_id, p_idle)` | Signed-in callers, own session only. Returns `active` (use recorded), `expired` (shared and idle: revoked `timeout`), `revoked` or `unknown`. pgTAP: `060_touch_app_session.test.sql`. |
 
+## First access (#27)
+
+The two steps on a person's first visit, before the app (Figma AC-05 `167:252`, AC-06
+`167:318`). The `(app)` layout sends anyone whose `profiles.onboarded_at` is empty to
+`/first-access`; once it's set, `/first-access` sends them home.
+
+1. **AC-05 «Bem-vindo»:** work ID (last 4), email, role, sectors and Team Lead as Detail rows
+   (`components/ui/detail-row.tsx`), «Só o Team Lead o pode alterar», and what the role can do.
+   Team Lead names come from the secret-key client, because a técnico can't read other profiles
+   through RLS; only names are read.
+2. **AC-06 «Como quer ser avisado?»:** company email alerts, on by default. The approved design
+   change turns the WhatsApp card into push; push arrives in M4, so its switch is off and
+   disabled with «chega no M4» (TD-020). «Começar» calls `complete_first_access`.
+
+- **Why `onboarded_at`:** `first_signed_in_at` is set at sign-in and decides the new-device
+  email (#25), so finishing first access needs its own column.
+- **`complete_first_access(p_email_enabled)`:** signed-in callers, own row only. Saves
+  `notification_prefs.email_enabled` and sets `onboarded_at` once (running it again keeps the
+  first date). People can change the choice later in their profile (#28).
+- **Preview:** `/dev/first-access` (and `?step=2`) renders the same view with demo data, for the
+  harness and screenshots. 404 in deployed builds.
+
 ## Testing
 
 - **Unit:** `features/auth/*.test.ts`: input parsing and the `next` redirect guard, IP hashing,
@@ -224,6 +246,9 @@ browser (features/auth/shared-session-timer.tsx)        server (proxy.ts, every 
   - `e2e/shared-device.spec.ts`: a shared sign-in shows «Partilhado» and «Sair», counts down
     and signs out to «Sessão terminada»; the server ends an idle session with no browser timer
     running; a personal device has no countdown. Uses Sara Pinto from the seed.
+  - `e2e/first-access.spec.ts`: Tiago Mendes (the only seed person without first access) is
+    sent to AC-05 after sign-in and from any app page; AC-06 saves email alerts off; first
+    access isn't shown again. pgTAP: `070_first_access.test.sql`.
     Each test sends its own `x-forwarded-for`, so lockouts never leak between tests.
 
 ## Local accounts

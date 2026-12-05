@@ -47,4 +47,7 @@ export const screens: readonly Screen[] = [
   { name: 'offline', path: '/offline' },
   // Dev-only (E2E_MODE): every base component in its states (#5).
   { name: 'component gallery', path: '/dev/components' },
+  // Dev-only: first access AC-05 and AC-06 with demo data (#27).
+  { name: 'first access · details', path: '/dev/first-access' },
+  { name: 'first access · alerts', path: '/dev/first-access?step=2' },
 ]

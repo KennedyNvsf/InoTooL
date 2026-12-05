@@ -279,5 +279,56 @@
     "invalidTitle": "Link inválido",
     "invalidBody": "Este link não é válido. Abra-o a partir do email «Novo início de sessão», sem o alterar.",
     "errorBody": "Não foi possível terminar as sessões. Tente de novo dentro de momentos."
+  },
+  "firstAccess": {
+    "pageTitle": "Primeiro acesso",
+    "step": "Primeiro acesso · {step} de 2",
+    "welcome": "Bem-vindo, {name}",
+    "detailsLead": "O seu Team Lead já criou a sua conta. Confirme que estes dados estão certos.",
+    "workId": "Nº de trabalhador",
+    "email": "Email",
+    "role": "Função",
+    "sectors": "Setores",
+    "teamLead": "Team Lead",
+    "allSectors": "Todos os setores",
+    "noSectors": "Nenhum ainda",
+    "roles": {
+      "tecnico": "Técnico",
+      "team_lead": "Team Lead",
+      "consulta": "Consulta"
+    },
+    "wrongData": "Algum dado errado? Só o Team Lead o pode alterar. Fale com {lead} antes de continuar.",
+    "wrongDataNoLead": "Algum dado errado? Só o Team Lead o pode alterar. Fale com ele antes de continuar.",
+    "canTitle": "No InoTooL pode",
+    "can": {
+      "tecnico": {
+        "one": "Ver e registar as tarefas que lhe atribuem",
+        "two": "Abrir os guias de cada máquina",
+        "three": "Corrigir os seus registos até 24 h depois"
+      },
+      "team_lead": {
+        "one": "Criar máquinas, modelos e planos de manutenção",
+        "two": "Atribuir tarefas e acompanhar o piso",
+        "three": "Gerir a equipa e o acesso aos setores"
+      },
+      "consulta": {
+        "one": "Consultar máquinas, planos e histórico",
+        "two": "Exportar registos em PDF",
+        "three": "Abrir os guias de cada máquina"
+      }
+    },
+    "continue": "Continuar",
+    "alertsTitle": "Como quer ser avisado?",
+    "alertsLead": "Avisamos quando lhe atribuem uma tarefa e quando uma tarefa sua fica a vencer ou em atraso.",
+    "emailChannel": "Email da empresa",
+    "pushChannel": "Notificações no telemóvel",
+    "pushSoon": "Opcional · chega no M4",
+    "pushSoonBody": "Vai poder receber avisos neste dispositivo, sem instalar nada. Ativa-se no seu perfil quando estiver disponível.",
+    "on": "Ativo",
+    "off": "Inativo",
+    "tip": "Dica: adicione o InoTooL ao ecrã principal para o abrir como uma app.",
+    "back": "Voltar",
+    "start": "Começar",
+    "saveError": "Não foi possível guardar. Verifique a ligação e tente de novo."
   }
 }

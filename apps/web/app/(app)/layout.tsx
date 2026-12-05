@@ -22,6 +22,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   // account's session still exists but reads no profile through RLS, so it lands here too.
   const person = await getCurrentPerson()
   if (!person) redirect('/sign-in')
+  // First access AC-05/AC-06 comes before the app, once (#27).
+  if (!person.onboarded) redirect('/first-access')
   const user = { name: person.fullName, initials: person.initials }
   // Shared device: signs out after 15 minutes without use (#26).
   const idleMs = person.sessionShared ? sharedIdleMs(getServerEnv().E2E_MODE === '1') : null
