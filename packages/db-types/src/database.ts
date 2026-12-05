@@ -442,6 +442,7 @@ export type Database = {
         }
         Returns: string
       }
+      end_other_sessions: { Args: { p_keep_session: string }; Returns: number }
       enqueue_notification: {
         Args: {
           p_channel?: Database['public']['Enums']['notification_channel']
