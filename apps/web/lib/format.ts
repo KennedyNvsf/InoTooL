@@ -18,3 +18,14 @@ export function formatShortDate(value: Date | string, locale: Locale): string {
     timeZone: BUSINESS_TIME_ZONE,
   }).format(date)
 }
+
+/** Time of day, 24-hour HH:MM, in the business time zone («09:47»). */
+export function formatTime(value: Date | string, locale: Locale): string {
+  const date = typeof value === 'string' ? new Date(value) : value
+  return new Intl.DateTimeFormat(FORMAT_LOCALE[locale], {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone: BUSINESS_TIME_ZONE,
+  }).format(date)
+}

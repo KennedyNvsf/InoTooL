@@ -11,25 +11,31 @@ export type Screen = {
   /** Expected HTTP status of the document. Defaults to 200. */
   status?: number
   /**
-   * Role the screen is opened as, once sign-in exists (M2). Screens without a role are public.
-   * The harness signs in as this role before opening the path.
+   * Role the screen is opened as. Screens without a role are public. The harness reuses the
+   * session the setup project saved for this role (e2e/auth.setup.ts); without local Supabase
+   * these screens skip.
    */
   role?: 'tecnico' | 'team_lead' | 'consulta'
 }
 
 export const screens: readonly Screen[] = [
-  // App shell (#7), static demo data until M3.
-  { name: 'overview', path: '/' },
-  { name: 'my tasks', path: '/my-tasks' },
-  { name: 'sectors', path: '/sectors?area=lam-f1' },
+  // Public: sign-in (#23) and privacy.
+  { name: 'sign-in', path: '/sign-in' },
+  { name: 'sign-in · session ended', path: '/sign-in?reason=timeout' },
+  { name: 'privacy', path: '/privacy' },
+  // App shell (#7), behind sign-in from #23; static demo data until M3.
+  { name: 'overview', path: '/', role: 'team_lead' },
+  { name: 'my tasks', path: '/my-tasks', role: 'team_lead' },
+  { name: 'sectors', path: '/sectors?area=lam-f1', role: 'team_lead' },
   {
     name: 'sectors · machine panel',
     path: '/sectors?area=lam-f1&panel=machine&machine=lam-f1-lam3',
+    role: 'team_lead',
   },
-  { name: 'tasks', path: '/tasks' },
-  { name: 'guides', path: '/guides' },
-  { name: 'team', path: '/team' },
-  { name: 'profile', path: '/profile' },
+  { name: 'tasks', path: '/tasks', role: 'team_lead' },
+  { name: 'guides', path: '/guides', role: 'team_lead' },
+  { name: 'team', path: '/team', role: 'team_lead' },
+  { name: 'profile', path: '/profile', role: 'team_lead' },
   { name: 'not found', path: '/harness-missing-page', status: 404 },
   // PWA (#9): what a page request shows offline.
   { name: 'offline', path: '/offline' },

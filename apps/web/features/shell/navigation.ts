@@ -49,3 +49,15 @@ export function isCurrent(item: NavItem, pathname: string): boolean {
 export function hasSectorContext(pathname: string): boolean {
   return pathname === '/sectors' || pathname.startsWith('/sectors/')
 }
+
+/**
+ * Paths behind sign-in (the app's own sections). Anything else (sign-in, privacy, offline, dev
+ * routes, unknown URLs that should 404) stays public. Checked by proxy.ts.
+ */
+export const SIGNED_IN_PATHS = [...new Set([...RAIL_ITEMS, ...TAB_ITEMS].map((item) => item.href))]
+
+export function requiresSignIn(pathname: string): boolean {
+  return SIGNED_IN_PATHS.some((href) =>
+    href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`),
+  )
+}

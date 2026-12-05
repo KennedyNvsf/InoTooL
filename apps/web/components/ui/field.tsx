@@ -17,6 +17,11 @@ export type FieldProps = {
   helper?: string
   /** Error message: 2 px red border, icon and text, never colour alone. Announced when set. */
   error?: string
+  /**
+   * Red border without a message of its own, when one message covers several fields (sign-in:
+   * «Email ou nº de trabalhador incorretos» under the second field, both fields red).
+   */
+  invalid?: boolean
   size?: FieldSize
   className?: string
 }
@@ -41,6 +46,7 @@ export function FieldShell({
   label,
   helper,
   error,
+  invalid = false,
   size = 'auto',
   disabled = false,
   className,
@@ -64,7 +70,7 @@ export function FieldShell({
       {children({
         id,
         'aria-describedby': message ? messageId : undefined,
-        'aria-invalid': error ? true : undefined,
+        'aria-invalid': error || invalid ? true : undefined,
       })}
       {error ? (
         <p

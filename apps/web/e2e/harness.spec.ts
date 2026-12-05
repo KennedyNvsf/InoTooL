@@ -12,6 +12,7 @@ import {
   report,
 } from './harness/checks'
 import { harnessLocales, useLocale } from './harness/locales'
+import { hasLocalSupabase, NO_SUPABASE_REASON, storageStateFor } from './harness/people'
 import { screens } from './screens'
 
 /**
@@ -21,8 +22,14 @@ import { screens } from './screens'
 for (const screen of screens) {
   for (const locale of harnessLocales) {
     test.describe(`${screen.name} · ${locale.name}`, () => {
+      const role = screen.role
+      if (role) {
+        // Signed-in screens reuse the session saved by the setup project (auth.setup.ts).
+        test.skip(!hasLocalSupabase, NO_SUPABASE_REASON)
+        test.use({ storageState: storageStateFor(role) })
+      }
+
       test.beforeEach(async ({ context, baseURL }) => {
-        test.skip(screen.role !== undefined, 'Signed-in screens need sign-in (M2).')
         await useLocale(context, baseURL ?? '', locale)
       })
 

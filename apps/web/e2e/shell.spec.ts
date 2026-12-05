@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test'
 
 import { LOCALE_COOKIE } from '@/i18n/locale'
 
+import { hasLocalSupabase, NO_SUPABASE_REASON, storageStateFor } from './harness/people'
+
 /**
  * App shell behaviour (ticket #7): the panel lives in the URL, Esc closes it and returns
  * focus, the skip link and landmarks are there. Runs on desktop (docked panel), tablet (sheet)
@@ -10,6 +12,10 @@ import { LOCALE_COOKIE } from '@/i18n/locale'
 const PANEL_URL = '/sectors?area=lam-f1&panel=machine&machine=lam-f1-lam3'
 
 test.describe('app shell', () => {
+  // The shell is behind sign-in (#23): run as the Team Lead from the setup project.
+  test.skip(!hasLocalSupabase, NO_SUPABASE_REASON)
+  test.use({ storageState: storageStateFor('team_lead') })
+
   test.beforeEach(async ({ context, baseURL }, testInfo) => {
     test.skip(testInfo.project.name === 'phone-webkit', 'Behaviour is covered by Chromium.')
     await context.addCookies([{ name: LOCALE_COOKIE, value: 'en', url: baseURL ?? '' }])

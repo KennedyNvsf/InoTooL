@@ -48,6 +48,12 @@ describe('signIn', () => {
     expect(d.issueSession).not.toHaveBeenCalled()
   })
 
+  it('returns deactivated (both fields right, account off) without issuing a session', async () => {
+    const d = deps({ verify: vi.fn().mockResolvedValue({ outcome: 'deactivated' }) })
+    expect(await signIn(input, context, d)).toEqual({ status: 'deactivated' })
+    expect(d.issueSession).not.toHaveBeenCalled()
+  })
+
   it('returns locked with the time the pause lifts', async () => {
     const d = deps({
       verify: vi.fn().mockResolvedValue({ outcome: 'locked', retryAfter: '2026-12-05T10:05:00Z' }),

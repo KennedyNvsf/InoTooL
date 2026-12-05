@@ -46,17 +46,22 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
+    // Signs in once per role through the real form and saves the session (e2e/auth.setup.ts).
+    { name: 'setup', testMatch: /auth\.setup\.ts/, use: { ...devices['Desktop Chrome'] } },
     {
       name: 'desktop-chromium',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
+      dependencies: ['setup'],
     },
     {
       name: 'tablet-chromium',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1024, height: 768 }, hasTouch: true },
+      dependencies: ['setup'],
     },
     {
       name: 'phone-chromium',
       use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } },
+      dependencies: ['setup'],
     },
     ...(isCI
       ? []
@@ -64,6 +69,7 @@ export default defineConfig({
           {
             name: 'phone-webkit',
             use: { ...devices['iPhone 15'], viewport: { width: 390, height: 844 } },
+            dependencies: ['setup'],
           },
         ]),
   ],

@@ -12,9 +12,15 @@ export const APP_SESSION_COOKIE = 'inotool-session'
 
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365
 
+/**
+ * `Secure` on HTTPS (every deployment). The e2e server runs plain HTTP on 127.0.0.1, where a
+ * Secure cookie would be dropped, so it follows NEXT_PUBLIC_APP_URL.
+ */
+const secure = (process.env.NEXT_PUBLIC_APP_URL ?? 'https://').startsWith('https://')
+
 export const deviceCookieOptions = {
   httpOnly: false,
-  secure: true,
+  secure,
   sameSite: 'lax',
   path: '/',
   maxAge: ONE_YEAR_SECONDS,
@@ -22,7 +28,7 @@ export const deviceCookieOptions = {
 
 export const appSessionCookieOptions = {
   httpOnly: true,
-  secure: true,
+  secure,
   sameSite: 'lax',
   path: '/',
 } as const

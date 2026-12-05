@@ -13,6 +13,7 @@ import type { SignInInput } from './sign-in-input'
 export type VerifyResult =
   | { outcome: 'ok'; profileId: string }
   | { outcome: 'invalid' }
+  | { outcome: 'deactivated' }
   | { outcome: 'locked'; retryAfter: string }
 
 export type OpenedSession = {
@@ -42,12 +43,13 @@ export type SignInContext = {
 }
 
 /**
- * What the form shows. `invalid` and `unavailable` read the same to the person except that
- * `unavailable` invites a retry; neither says which field was wrong.
+ * What the form shows (Figma 166:159). `invalid` never says which field was wrong;
+ * `deactivated` only comes back when both were right; `unavailable` invites a retry.
  */
 export type SignInResult =
   | { status: 'signed-in'; session: OpenedSession }
   | { status: 'invalid' }
+  | { status: 'deactivated' }
   | { status: 'locked'; retryAfter: string }
   | { status: 'unavailable' }
 
@@ -64,6 +66,7 @@ export async function signIn(
   }
 
   if (verified.outcome === 'invalid') return { status: 'invalid' }
+  if (verified.outcome === 'deactivated') return { status: 'deactivated' }
   if (verified.outcome === 'locked') return { status: 'locked', retryAfter: verified.retryAfter }
 
   try {
