@@ -15,6 +15,10 @@ insert into public.profiles (id, full_name, email, work_id_hash, work_id_last4, 
   ('55555555-0000-4000-8000-00000000000b', 'Rui Costa', 'nm_b@example.test', 'x', '3001', 'tecnico', 'pt'),
   ('55555555-0000-4000-8000-0000000000aa', 'Nuno Silva', 'nm_tl@example.test', 'x', '0001', 'team_lead', 'pt');
 
+-- Only this test's Team Lead is active (the dev seed has its own); rolled back at the end.
+update public.profiles set is_active = false
+where role = 'team_lead' and id <> '55555555-0000-4000-8000-0000000000aa';
+
 -- Two devices and sessions for A (one is the "new device"), one for B.
 select public.open_app_session('55555555-0000-4000-8000-00000000000a', '55555555-1111-4000-8000-000000000001', false, 'ua', 'Windows');
 select public.open_app_session('55555555-0000-4000-8000-00000000000a', '55555555-1111-4000-8000-000000000002', true, 'ua', 'Android');
