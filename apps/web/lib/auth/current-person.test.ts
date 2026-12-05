@@ -39,8 +39,23 @@ const profile = { id: 'person-1', full_name: 'Ana Ribeiro', role: 'tecnico' }
 
 describe('getCurrentPerson', () => {
   it('returns the active person with an open app session', async () => {
-    givenRequest({ profiles: profile, app_sessions: { revoked_at: null } }, SESSION_ID)
-    expect(await getCurrentPerson()).toMatchObject({ id: 'person-1', initials: 'AR' })
+    givenRequest(
+      { profiles: profile, app_sessions: { revoked_at: null, is_shared: false } },
+      SESSION_ID,
+    )
+    expect(await getCurrentPerson()).toMatchObject({
+      id: 'person-1',
+      initials: 'AR',
+      sessionShared: false,
+    })
+  })
+
+  it('says when the session is on a shared device (#26)', async () => {
+    givenRequest(
+      { profiles: profile, app_sessions: { revoked_at: null, is_shared: true } },
+      SESSION_ID,
+    )
+    expect(await getCurrentPerson()).toMatchObject({ sessionShared: true })
   })
 
   it("returns null once this browser's app session is revoked («Não fui eu»)", async () => {

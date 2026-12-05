@@ -464,6 +464,10 @@ export type Database = {
           session_id: string
         }[]
       }
+      touch_app_session: {
+        Args: { p_idle?: string; p_session_id: string }
+        Returns: string
+      }
       use_not_me_link: {
         Args: { p_link_id: string }
         Returns: {

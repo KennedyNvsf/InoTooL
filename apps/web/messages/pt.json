@@ -101,7 +101,8 @@
     "loadErrorBody": "Verifique a ligação e tente de novo.",
     "sentTitle": "Registo enviado",
     "sentBody": "A manutenção já está no histórico da máquina.",
-    "toggleBanner": "Mostrar ou esconder aviso"
+    "toggleBanner": "Mostrar ou esconder aviso",
+    "sharedSession": "Sessão partilhada"
   },
   "states": {
     "notifications": "Notificações",
@@ -200,7 +201,11 @@
         "summary": "Os seus dados, idioma e avisos.",
         "coming": "O perfil chega no M2, com a entrada."
       }
-    }
+    },
+    "shared": "Partilhado",
+    "sharedEnding": "Partilhado · sessão termina em {minutes} min",
+    "sharedAnnounce": "Dispositivo partilhado: a sessão termina em {minutes} min sem utilização.",
+    "searchShort": "Procurar"
   },
   "offline": {
     "title": "Sem ligação",
