@@ -5,6 +5,7 @@ import { sharedIdleMs } from '@/features/auth/shared-session'
 import { SharedSessionTimer } from '@/features/auth/shared-session-timer'
 import { BottomTabBar, PhoneAppBar } from '@/features/shell/phone-bars'
 import { Rail } from '@/features/shell/rail'
+import { PAGE_PANEL_SLOT } from '@/features/shell/panel-url'
 import { RightPanel } from '@/features/shell/right-panel'
 import { SkipLink } from '@/features/shell/skip-link'
 import { TopBar } from '@/features/shell/top-bar'
@@ -38,6 +39,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           <Rail />
           {children}
           <RightPanel />
+          {/* A page's own panel (Team, #29) renders here, beside the content. */}
+          <div id={PAGE_PANEL_SLOT} className="contents" />
         </div>
         <BottomTabBar />
       </div>

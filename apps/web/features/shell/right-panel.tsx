@@ -6,13 +6,20 @@ import type { Route } from 'next'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useId, useRef, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 
 import { IconButton } from '@/components/ui/button'
 import { Sheet, SheetBody, SheetFooter, SheetHeader } from '@/components/ui/sheet'
 import { duration, ease, reducedMotionTransition, seconds } from '@/lib/motion'
 
 import { MachinePanelBody, MachinePanelFooter, useMachinePanelHeading } from './machine-panel'
-import { panelTriggerKey, readPanel, withoutPanel, type PanelState } from './panel-url'
+import {
+  PAGE_PANEL_SLOT,
+  panelTriggerKey,
+  readPanel,
+  withoutPanel,
+  type PanelState,
+} from './panel-url'
 import { DESKTOP_QUERY, useMediaQuery } from './use-media-query'
 
 /**
@@ -215,5 +222,72 @@ function DockedPanel({
         {footer}
       </div>
     </motion.aside>
+  )
+}
+
+/**
+ * A panel owned by a page (e.g. the person on Team, #29), with the right panel's layout and
+ * motion: docked beside the content from 1440 px, floating at 1280–1439 px, a sheet below. The
+ * page drives `open` from its URL and passes its own body and footer.
+ */
+export function PagePanel({
+  open,
+  title,
+  subtitle,
+  onClose,
+  footer,
+  children,
+}: {
+  open: boolean
+  title: string
+  subtitle?: string
+  onClose: () => void
+  footer: ReactNode
+  children: ReactNode
+}) {
+  const t = useTranslations('states')
+  const isDesktop = useMediaQuery(DESKTOP_QUERY)
+
+  // The server doesn't know the screen size; the panel appears after hydration.
+  if (isDesktop === null) return null
+
+  if (!isDesktop) {
+    return (
+      <Sheet
+        open={open}
+        onOpenChange={(next) => {
+          if (!next) onClose()
+        }}
+        closeLabel={t('close')}
+      >
+        {open ? (
+          <>
+            <SheetHeader title={title} subtitle={subtitle} />
+            <SheetBody>{children}</SheetBody>
+            <SheetFooter>{footer}</SheetFooter>
+          </>
+        ) : null}
+      </Sheet>
+    )
+  }
+
+  const slot = document.getElementById(PAGE_PANEL_SLOT)
+  if (!slot) return null
+  return createPortal(
+    <AnimatePresence>
+      {open ? (
+        <DockedPanel
+          key="page-panel"
+          title={title}
+          subtitle={subtitle}
+          closeLabel={t('close')}
+          onClose={onClose}
+          footer={footer}
+        >
+          {children}
+        </DockedPanel>
+      ) : null}
+    </AnimatePresence>,
+    slot,
   )
 }

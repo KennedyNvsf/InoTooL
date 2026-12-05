@@ -8,7 +8,7 @@ changes its topic.
 | ------------------------------------ | --------------------------------------------------------------------------- |
 | [components.md](components.md)       | Base components: buttons, form controls, tabs, tooltip, status badge        |
 | [app-shell.md](app-shell.md)         | Shell layout per screen size, URL-driven right panel, navigation, landmarks |
-| [auth.md](auth.md)                   | Email + work ID sign-in, rate limit, session issuing, cookies, proxy        |
+| [auth.md](auth.md)                   | Sign-in, sessions, new device, «Não fui eu», first access, profile          |
 | [ci.md](ci.md)                       | CI jobs, the bundle secret check, e2e environment, Actions budget           |
 | [database.md](database.md)           | Access schema, roles, RLS layers, migrations, pgTAP, development seed       |
 | [deployments.md](deployments.md)     | Vercel project, preview URLs, production lock, env variables, client link   |
@@ -16,5 +16,6 @@ changes its topic.
 | [design-tokens.md](design-tokens.md) | Figma Foundations → CSS variables, Tailwind utilities and motion tokens     |
 | [notifications.md](notifications.md) | Outbox, dispatcher, retries, test-inbox rule, email templates, setup        |
 | [pwa.md](pwa.md)                     | Manifest, icons, service worker, cache rules, offline page, updates         |
+| [team.md](team.md)                   | Team page: adding people, roles, sector access, deactivation, permissions   |
 | [testing.md](testing.md)             | Unit, database and e2e layers; the shared screen and accessibility harness  |
 | [images.md](images.md)               | Image register: source, licence and alt text of every image                 |

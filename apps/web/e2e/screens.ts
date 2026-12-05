@@ -52,4 +52,8 @@ export const screens: readonly Screen[] = [
   { name: 'first access · alerts', path: '/dev/first-access?step=2' },
   // Dev-only: profile TC-13 with demo data (#28); the real page is «profile» above.
   { name: 'profile · preview', path: '/dev/profile' },
+  // Dev-only: Team TL-03 with demo people, a person open, and the add form (#29).
+  { name: 'team · preview', path: '/dev/team' },
+  { name: 'team · person', path: '/dev/team?person=p3' },
+  { name: 'team · add person', path: '/dev/team?person=new' },
 ]

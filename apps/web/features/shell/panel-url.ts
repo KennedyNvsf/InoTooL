@@ -40,3 +40,6 @@ export function withoutPanel(params: URLSearchParams): string {
 export function panelTriggerKey(panel: PanelState): string {
   return `${panel.kind}:${panel.machineId}`
 }
+
+/** Where a page's own panel renders, beside the content like the right panel (app layout). */
+export const PAGE_PANEL_SLOT = 'page-panel-slot'
