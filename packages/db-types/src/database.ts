@@ -241,6 +241,7 @@ export type Database = {
       profiles: {
         Row: {
           created_at: string
+          created_by: string | null
           email: string
           first_signed_in_at: string | null
           full_name: string
@@ -256,6 +257,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          created_by?: string | null
           email: string
           first_signed_in_at?: string | null
           full_name: string
@@ -270,6 +272,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          created_by?: string | null
           email?: string
           first_signed_in_at?: string | null
           full_name?: string
@@ -282,7 +285,15 @@ export type Database = {
           work_id_hash?: string
           work_id_last4?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: 'profiles_created_by_fkey'
+            columns: ['created_by']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
       }
       sector_access: {
         Row: {
@@ -471,6 +482,28 @@ export type Database = {
           is_new_device: boolean
           session_id: string
         }[]
+      }
+      team_create_profile: {
+        Args: {
+          p_email: string
+          p_full_name: string
+          p_id: string
+          p_role: Database['public']['Enums']['app_role']
+          p_work_id: string
+        }
+        Returns: string
+      }
+      team_set_active: {
+        Args: { p_active: boolean; p_id: string }
+        Returns: undefined
+      }
+      team_update_person: {
+        Args: {
+          p_full_name: string
+          p_id: string
+          p_role: Database['public']['Enums']['app_role']
+        }
+        Returns: undefined
       }
       touch_app_session: {
         Args: { p_idle?: string; p_session_id: string }
