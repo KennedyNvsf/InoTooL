@@ -99,6 +99,52 @@ export type Database = {
           },
         ]
       }
+      not_me_links: {
+        Row: {
+          browser: string
+          created_at: string
+          expires_at: string
+          id: string
+          profile_id: string
+          session_id: string
+          used_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          browser: string
+          created_at?: string
+          expires_at: string
+          id?: string
+          profile_id: string
+          session_id: string
+          used_at?: string | null
+        }
+        Update: {
+          browser?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          profile_id?: string
+          session_id?: string
+          used_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'not_me_links_profile_id_fkey'
+            columns: ['profile_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'not_me_links_session_id_fkey'
+            columns: ['session_id']
+            isOneToOne: false
+            referencedRelation: 'app_sessions'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       notification_prefs: {
         Row: {
           email_enabled: boolean
@@ -375,6 +421,10 @@ export type Database = {
         Args: { p_id: string; p_provider_message_id: string }
         Returns: boolean
       }
+      create_not_me_link: {
+        Args: { p_browser: string; p_session_id: string; p_ttl?: string }
+        Returns: string
+      }
       create_profile: {
         Args: {
           p_email: string
@@ -412,6 +462,15 @@ export type Database = {
           is_first_sign_in: boolean
           is_new_device: boolean
           session_id: string
+        }[]
+      }
+      use_not_me_link: {
+        Args: { p_link_id: string }
+        Returns: {
+          outcome: string
+          profile_id: string
+          revoked_sessions: number
+          team_lead_name: string
         }[]
       }
       verify_sign_in: {
