@@ -181,6 +181,9 @@ browser (features/auth/shared-session-timer.tsx)        server (proxy.ts, every 
 
 - **Two checks:** the browser signs out on time; the server refuses a stale shared session
   even if the browser timer never ran (closed laptop lid, killed tab).
+- **Server Actions aren't redirected:** both checks use the same window, so the timer's own
+  sign-out often reaches the proxy just after it ended the session. The proxy clears the
+  cookies but lets the action run, and the action navigates to «Sessão terminada» itself.
 - **Tabs:** the last-use time is shared in `localStorage` (`inotool-last-activity`), so a
   forgotten tab never signs out a busy one.
 - **Long forms:** filling a log doesn't navigate, so a heartbeat (`touchSessionAction`) tells

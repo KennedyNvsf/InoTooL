@@ -65,7 +65,10 @@ export function SharedSessionTimer({
     const signOut = () => {
       if (signingOut.current) return
       signingOut.current = true
-      void signOutAfterTimeoutAction()
+      // If the action can't reach the server (offline), still leave the app.
+      signOutAfterTimeoutAction().catch(() => {
+        router.replace('/sign-in?reason=timeout')
+      })
     }
 
     const tick = () => {

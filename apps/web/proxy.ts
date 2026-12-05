@@ -16,7 +16,11 @@ export async function proxy(request: NextRequest) {
     idleMs: sharedIdleMs(process.env['E2E_MODE'] === '1'),
   })
 
-  if (!user && requiresSignIn(request.nextUrl.pathname)) {
+  // A Server Action (e.g. the timer's own sign-out) is never answered with a redirect: the
+  // session is already cleared above, and the action finishes and navigates itself (#26).
+  const isServerAction = request.headers.has('next-action')
+
+  if (!user && !isServerAction && requiresSignIn(request.nextUrl.pathname)) {
     const signIn = new URL('/sign-in', request.url)
     signIn.searchParams.set('next', `${request.nextUrl.pathname}${request.nextUrl.search}`)
     // AC-03 «Sessão terminada» when a shared device timed out (#26).
