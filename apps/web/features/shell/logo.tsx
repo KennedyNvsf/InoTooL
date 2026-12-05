@@ -7,8 +7,9 @@ import { Bolt } from 'lucide-react'
 export function Logo() {
   return (
     <span className="flex h-6 shrink-0 items-center text-text-primary">
-      {/* Figma draws the bolt in petrol (#1B3F48, text-brand); the wordmark stays text-primary. */}
-      <Bolt aria-hidden="true" className="size-6 text-text-brand" />
+      {/* Figma draws the bolt in petrol (#1B3F48, text-brand) with a 2 px stroke, heavier than the
+          1.67 px UI icons set in globals.css; the wordmark stays text-primary. */}
+      <Bolt aria-hidden="true" className="size-6 [stroke-width:2px] text-text-brand" />
       <span className="font-logo text-[1rem] leading-none font-bold">InoTooL</span>
     </span>
   )
