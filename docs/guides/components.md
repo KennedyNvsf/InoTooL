@@ -16,7 +16,7 @@ fit fails CI.
 | -------------------------------------------------------- | ------------------------------------ | ------------------------------------------ | ------- |
 | `Button`, `IconButton`                                   | `components/ui/button.tsx`           | Actions `17:2`                             | yes     |
 | `buttonVariants`, `iconButtonVariants`                   | `components/ui/button-variants.ts`   | Actions `17:2`                             | —       |
-| `Spinner`                                                | `components/ui/spinner.tsx`          | Icon `loader-circle` (gap)                 | yes     |
+| `Loader`                                                 | `components/ui/loader.tsx`           | Loader `204:1578`                          | yes     |
 | `Input`                                                  | `components/ui/input.tsx`            | Input `18:150`                             | no      |
 | `Select`, `SelectItem`, `SelectGroup`, `SelectSeparator` | `components/ui/select.tsx`           | Select `69:1006`, Menu `69:1032`           | yes     |
 | `Checkbox`                                               | `components/ui/checkbox.tsx`         | Checkbox `18:171`                          | yes     |
@@ -172,7 +172,7 @@ Checkbox and Switch rows are at least 44 px tall below 1280 px; the whole row is
 | Focus    | The global 2 px `:focus-visible` ring (`globals.css`). Input and Select show a 2 px focus-ring border instead (1 px border + 1 px inset ring, so text doesn't shift). |
 | Disabled | `disabled:` styles from `action/disabled`; helper text stays readable (TD-013).                                                                                       |
 | Error    | `error` prop: `aria-invalid`, 2 px red border, triangle icon + message, `role="alert"` so it is announced.                                                            |
-| Loading  | `Button loading`: `aria-busy`, clicks (and form submit) ignored, label kept so the width doesn't jump, spinner after 300 ms.                                          |
+| Loading  | `Button loading`: `aria-busy`, clicks (and form submit) ignored, label kept so the width doesn't jump, the loader (Small) after 300 ms.                               |
 
 ## Motion
 

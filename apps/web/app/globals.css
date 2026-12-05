@@ -503,6 +503,33 @@
   }
 }
 
+/* Loader (Figma 204:1578): the logo nut turns 60° clockwise in 480 ms on
+ * cubic-bezier(0.77, 0, 0.175, 1), rests 240 ms (720 ms cycle). The hexagon is symmetric, so the
+ * jump back to 0° is invisible. Reduced motion: no turning, opacity 1 → 0.4 over 1.2 s. */
+@keyframes loader-turn {
+  0% {
+    rotate: 0deg;
+    animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1);
+  }
+  66.667%,
+  100% {
+    rotate: 60deg;
+  }
+}
+
+@keyframes loader-pulse {
+  to {
+    opacity: 0.4;
+  }
+}
+
+@utility animate-loader {
+  animation: loader-turn 720ms infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: loader-pulse 1.2s var(--ease-in-out) infinite alternate;
+  }
+}
+
 /* Content replacing a skeleton, an empty state entering: a 150 ms fade, no movement. */
 @utility animate-fade-in {
   animation: fade-in var(--duration-reduced) linear;

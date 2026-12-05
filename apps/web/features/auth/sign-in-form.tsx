@@ -109,6 +109,7 @@ export function SignInForm({ next, locale }: { next?: string; locale: 'pt' | 'en
         placeholder={t('emailPlaceholder')}
         defaultValue={state.email}
         invalid={state.status === 'invalid'}
+        disabled={pending}
       />
       <Input
         name="workId"
@@ -119,8 +120,9 @@ export function SignInForm({ next, locale }: { next?: string; locale: 'pt' | 'en
         helper={t('workIdHelper')}
         error={fieldMessage}
         invalid={state.status === 'invalid'}
+        disabled={pending}
       />
-      <Checkbox name="keepSignedIn" value="on" label={t('keepSignedIn')} />
+      <Checkbox name="keepSignedIn" value="on" label={t('keepSignedIn')} disabled={pending} />
 
       {/* On phones «Entrar» sits in the action bar at the bottom (Figma AC-04, Action bar 60:1044). */}
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border-default bg-bg-default px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.25rem)] tablet:static tablet:border-0 tablet:bg-transparent tablet:p-0">
@@ -131,7 +133,7 @@ export function SignInForm({ next, locale }: { next?: string; locale: 'pt' | 'en
           loading={pending}
           disabled={lockedUntil !== null || !online}
         >
-          {t('submit')}
+          {pending ? t('signingIn') : t('submit')}
         </Button>
       </div>
     </form>
