@@ -1,4 +1,61 @@
--- DEVELOPMENT ONLY. Loaded by `supabase db reset` on local and staging-parity databases.
--- Never run against production: production data is entered in the app by the Team Lead.
--- Seed rows arrive with the tables they belong to (M2 onwards).
-select 1;
+-- DEVELOPMENT ONLY. Loaded by `supabase db reset` on local databases.
+-- Never run against staging data you want to keep, and never against production: production
+-- data is entered in the app by the Team Lead (CLAUDE.md, Data model).
+--
+-- People (sign in with email + work ID):
+--   Team Lead   ana.ribeiro@example.test   1001
+--   Técnico     joao.ferreira@example.test 2001   access: Laminadores
+--   Técnico     sara.pinto@example.test    2002   access: Contínuos
+--   Técnico     rui.costa@example.test     2003   no sector access
+--   Consulta    carla.lopes@example.test   3001
+-- example.test never receives mail; local Supabase catches it in Mailpit anyway.
+
+-- Fixed ids (...101 Team Lead, ...201-203 técnicos, ...301 Consulta) so tests and docs can refer to them.
+
+with people (id, email, full_name, work_id, role) as (
+  values
+    ('00000000-0000-4000-8000-000000000101'::uuid,  'ana.ribeiro@example.test',   'Ana Ribeiro',   '1001', 'team_lead'::public.app_role),
+    ('00000000-0000-4000-8000-000000000201'::uuid, 'joao.ferreira@example.test', 'João Ferreira', '2001', 'tecnico'::public.app_role),
+    ('00000000-0000-4000-8000-000000000202'::uuid, 'sara.pinto@example.test',    'Sara Pinto',    '2002', 'tecnico'::public.app_role),
+    ('00000000-0000-4000-8000-000000000203'::uuid, 'rui.costa@example.test',     'Rui Costa',     '2003', 'tecnico'::public.app_role),
+    ('00000000-0000-4000-8000-000000000301'::uuid,   'carla.lopes@example.test',   'Carla Lopes',   '3001', 'consulta'::public.app_role)
+),
+users as (
+  insert into auth.users (
+    instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+    raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+  )
+  select
+    '00000000-0000-0000-0000-000000000000', id, 'authenticated', 'authenticated', email, '',
+    now(), '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb, now(), now()
+  from people
+  returning id
+),
+identities as (
+  insert into auth.identities (id, user_id, provider_id, provider, identity_data, created_at, updated_at)
+  select gen_random_uuid(), p.id, p.id::text, 'email',
+    jsonb_build_object('sub', p.id::text, 'email', p.email, 'email_verified', true), now(), now()
+  from people p
+  join users u on u.id = p.id
+  returning user_id
+)
+insert into public.profiles (id, full_name, email, work_id_hash, work_id_last4, role)
+select p.id, p.full_name, p.email, extensions.crypt(p.work_id, extensions.gen_salt('bf', 10)),
+  right(p.work_id, 4), p.role
+from people p
+join identities i on i.user_id = p.id;
+
+insert into public.notification_prefs (profile_id)
+select id from public.profiles;
+
+insert into public.sectors (id, name, position) values
+  ('00000000-0000-4000-8000-000000001001', 'Laminadores', 1),
+  ('00000000-0000-4000-8000-000000001002', 'Contínuos', 2);
+
+insert into public.working_areas (id, name, short_code, position) values
+  ('00000000-0000-4000-8000-000000002001', 'Fiação 1', 'F1', 1),
+  ('00000000-0000-4000-8000-000000002002', 'Fiação 2', 'F2', 2);
+
+insert into public.sector_access (profile_id, sector_id, granted_by) values
+  ('00000000-0000-4000-8000-000000000201'::uuid, '00000000-0000-4000-8000-000000001001', '00000000-0000-4000-8000-000000000101'::uuid),
+  ('00000000-0000-4000-8000-000000000202'::uuid, '00000000-0000-4000-8000-000000001002', '00000000-0000-4000-8000-000000000101'::uuid);
