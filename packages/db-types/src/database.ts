@@ -293,6 +293,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_profile: {
+        Args: {
+          p_email: string
+          p_full_name: string
+          p_id: string
+          p_role: Database['public']['Enums']['app_role']
+          p_work_id: string
+        }
+        Returns: string
+      }
       open_app_session: {
         Args: {
           p_device_key: string

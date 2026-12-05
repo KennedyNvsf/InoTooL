@@ -35,7 +35,7 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
   const next = params.next && safeNextPath(params.next) === params.next ? params.next : undefined
 
   return (
-    <main className="flex min-h-dvh flex-col bg-bg-default tablet:items-center tablet:justify-center tablet:gap-6 tablet:bg-bg-subtle tablet:p-6">
+    <main className="flex min-h-dvh flex-col bg-bg-default pb-actionbar tablet:items-center tablet:justify-center tablet:gap-6 tablet:bg-bg-subtle tablet:p-6">
       <DeviceKeySync />
       {params.reason === 'timeout' ? (
         <Banner
@@ -48,7 +48,7 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
       ) : null}
 
       <div className="flex w-full flex-1 overflow-hidden bg-bg-default tablet:max-w-120 tablet:flex-none tablet:rounded-lg tablet:border tablet:border-border-default desktop:h-160 desktop:max-w-260">
-        <div className="flex w-full flex-col gap-6 px-4 pt-6 pb-36 tablet:justify-between tablet:px-12 tablet:py-10 desktop:w-120 desktop:shrink-0">
+        <div className="flex w-full flex-col gap-6 px-4 py-6 tablet:justify-between tablet:px-12 tablet:py-10 desktop:w-120 desktop:shrink-0">
           <Logo />
           <div className="flex flex-col gap-5">
             <div className="flex flex-col gap-2">
@@ -80,7 +80,7 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
 
       <nav
         aria-label={t('help')}
-        className="mb-32 flex items-center justify-center gap-4 px-4 tablet:mb-0"
+        className="flex items-center justify-center gap-4 px-4 pb-6 tablet:pb-0"
       >
         <LanguageSwitch locale={locale} />
         <span aria-hidden="true" className="type-label-sm text-text-tertiary">
