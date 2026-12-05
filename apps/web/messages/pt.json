@@ -330,5 +330,40 @@
     "back": "Voltar",
     "start": "Começar",
     "saveError": "Não foi possível guardar. Verifique a ligação e tente de novo."
+  },
+  "profile": {
+    "meta": "Nº {workId} · {role}",
+    "yourDetails": "Os seus dados",
+    "email": "Email",
+    "sectors": "Setores",
+    "teamLead": "Team Lead",
+    "detailsHelp": "Só o Team Lead pode alterar estes dados.",
+    "alerts": "Avisos",
+    "emailTitle": "Email da empresa",
+    "emailBody": "Tarefas atribuídas, a vencer e em atraso.",
+    "pushTitle": "Notificações no telemóvel",
+    "pushBody": "Chega no M4: avisos neste dispositivo, sem instalar nada.",
+    "alertsHelp": "Os avisos de segurança, como um início de sessão num dispositivo novo, chegam sempre por email.",
+    "language": "Idioma",
+    "languages": {
+      "pt": {
+        "name": "Português",
+        "body": "Ecrãs e emails em português."
+      },
+      "en": {
+        "name": "English",
+        "body": "Screens and emails in English."
+      }
+    },
+    "sessions": "Sessões iniciadas",
+    "thisDevice": "Este dispositivo",
+    "sharedDevice": "Dispositivo partilhado",
+    "personalDevice": "Dispositivo pessoal",
+    "deviceMeta": "{browser} em {os} · {when}",
+    "now": "agora",
+    "endOthers": "Terminar as outras sessões",
+    "othersEnded": "As outras sessões foram terminadas.",
+    "signOut": "Terminar sessão",
+    "saveError": "Não foi possível guardar. Tente de novo."
   }
 }

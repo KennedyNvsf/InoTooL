@@ -222,6 +222,26 @@ The two steps on a person's first visit, before the app (Figma AC-05 `167:252`, 
 - **Preview:** `/dev/first-access` (and `?step=2`) renders the same view with demo data, for the
   harness and screenshots. 404 in deployed builds.
 
+## Profile (#28)
+
+The person's own page (Figma TC-13 `176:1390`), from the user menu and the phone's Perfil tab.
+
+- **Details** (read-only): email, sectors, Team Lead; «Só o Team Lead pode alterar estes dados».
+- **Alerts:** the company email switch saves on change to `notification_prefs.email_enabled`
+  (own row through RLS). The push row waits for M4 (TD-020). Security emails (N-04) always go out.
+- **Language:** two radio cards. Choosing one updates `profiles.locale` (the only column a
+  person may update) and the `inotool-locale` cookie, then the page re-renders. The offline page
+  re-caches in the new language (`features/pwa/offline-cache-sync.tsx`).
+- **Language follows the person:** sign-in now sets the cookie from `profiles.locale`, so the
+  choice comes back on any device after the next sign-in (ADR-012).
+- **Signed-in sessions:** the person's open sessions, «Este dispositivo» first by last use, with
+  browser and OS from the device row. «Terminar as outras sessões» calls `end_other_sessions`.
+- **Terminar sessão** signs out like the user menu.
+
+| Function                             | Does                                                                                                                                                                                                             |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `end_other_sessions(p_keep_session)` | Signed-in callers, own sessions only. Revokes every other app session (`sign_out`) and deletes every other Auth session (the current one is the token's `session_id`). pgTAP: `080_end_other_sessions.test.sql`. |
+
 ## Testing
 
 - **Unit:** `features/auth/*.test.ts`: input parsing and the `next` redirect guard, IP hashing,
@@ -249,6 +269,9 @@ The two steps on a person's first visit, before the app (Figma AC-05 `167:252`, 
   - `e2e/first-access.spec.ts`: Tiago Mendes (the only seed person without first access) is
     sent to AC-05 after sign-in and from any app page; AC-06 saves email alerts off; first
     access isn't shown again. pgTAP: `070_first_access.test.sql`.
+  - `e2e/profile.spec.ts`: Marta Sousa's profile shows her details and this device; email
+    alerts save on change; English switches the app at once and comes back after signing out
+    and in again.
     Each test sends its own `x-forwarded-for`, so lockouts never leak between tests.
 
 ## Local accounts

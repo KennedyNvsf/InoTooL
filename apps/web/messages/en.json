@@ -330,5 +330,40 @@
     "back": "Back",
     "start": "Get started",
     "saveError": "Couldn't save. Check your connection and try again."
+  },
+  "profile": {
+    "meta": "ID {workId} · {role}",
+    "yourDetails": "Your details",
+    "email": "Email",
+    "sectors": "Sectors",
+    "teamLead": "Team Lead",
+    "detailsHelp": "Only the Team Lead can change these details.",
+    "alerts": "Alerts",
+    "emailTitle": "Company email",
+    "emailBody": "Assigned, due soon and overdue tasks.",
+    "pushTitle": "Phone notifications",
+    "pushBody": "Arrives in M4: alerts on this device, nothing to install.",
+    "alertsHelp": "Security alerts, such as a sign-in on a new device, always arrive by email.",
+    "language": "Language",
+    "languages": {
+      "pt": {
+        "name": "Português",
+        "body": "Ecrãs e emails em português."
+      },
+      "en": {
+        "name": "English",
+        "body": "Screens and emails in English."
+      }
+    },
+    "sessions": "Signed-in sessions",
+    "thisDevice": "This device",
+    "sharedDevice": "Shared device",
+    "personalDevice": "Personal device",
+    "deviceMeta": "{browser} on {os} · {when}",
+    "now": "now",
+    "endOthers": "Sign out other sessions",
+    "othersEnded": "Your other sessions were signed out.",
+    "signOut": "Sign out",
+    "saveError": "Couldn't save. Please try again."
   }
 }

@@ -24,6 +24,7 @@ describe('signIn', () => {
 
     expect(result).toEqual({
       status: 'signed-in',
+      profileId: 'profile-1',
       session: { sessionId: 'session-1', isNewDevice: true, isFirstSignIn: false },
     })
     expect(d.verify).toHaveBeenCalledWith('joao@inovafil.pt', '2001', 'ip-hash')
