@@ -38,6 +38,12 @@ export const serverEnvSchema = z.object({
   NAO_FUI_EU_TOKEN_SECRET: z.string().min(32),
   // Optional: an empty value in .env counts as unset.
   SENTRY_DSN: z.preprocess((value) => (value === '' ? undefined : value), z.url().optional()),
+  // Content-Security-Policy mode (#30): report-only by default on previews, enforced elsewhere;
+  // set `enforce` on previews once they show no violations (docs/guides/security.md).
+  CSP_MODE: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.enum(['enforce', 'report-only']).optional(),
+  ),
   // Test only: enables the pseudo-locale cookie and dev-only routes such as the component
   // gallery, so the e2e harness can check them on a production build (docs/guides/testing.md).
   // Never set on Vercel.

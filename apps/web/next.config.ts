@@ -2,12 +2,22 @@ import type { NextConfig } from 'next'
 import { withSerwist } from '@serwist/turbopack'
 import createNextIntlPlugin from 'next-intl/plugin'
 
+/**
+ * Static security headers on every response (brief §8). The Content-Security-Policy needs a
+ * fresh nonce per request, so it is set in proxy.ts instead (docs/guides/security.md).
+ */
 const securityHeaders = [
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  // Legacy browsers; modern ones use the CSP's frame-ancestors 'none' (proxy.ts, #30).
   { key: 'X-Frame-Options', value: 'DENY' },
-  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+  {
+    key: 'Permissions-Policy',
+    value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+  },
+  // No other site can keep a handle on an InoTooL window it opened.
+  { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
 ]
 
 const nextConfig: NextConfig = {

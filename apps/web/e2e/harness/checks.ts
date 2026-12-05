@@ -201,3 +201,29 @@ export async function pseudoActiveProblems(page: Page): Promise<string[]> {
 export function report(check: string, problems: readonly string[]): string {
   return `${check}: ${problems.length} problem(s)\n${problems.map((problem) => `  - ${problem}`).join('\n')}`
 }
+
+/**
+ * Content-Security-Policy violations (#30). Start watching before the page loads; the returned
+ * function lists every violation the browser reported, from the console and the
+ * `securitypolicyviolation` event.
+ */
+export async function watchCspViolations(page: Page): Promise<() => Promise<string[]>> {
+  const fromConsole: string[] = []
+  page.on('console', (message) => {
+    const text = message.text()
+    if (text.includes('Content Security Policy')) fromConsole.push(text.slice(0, 300))
+  })
+  await page.addInitScript(() => {
+    const seen: string[] = []
+    ;(window as unknown as { __cspViolations: string[] }).__cspViolations = seen
+    document.addEventListener('securitypolicyviolation', (event) => {
+      seen.push(`${event.violatedDirective} blocked ${event.blockedURI || 'inline'}`)
+    })
+  })
+  return async () => {
+    const fromEvents = await page.evaluate(
+      () => (window as unknown as { __cspViolations?: string[] }).__cspViolations ?? [],
+    )
+    return [...new Set([...fromEvents, ...fromConsole])]
+  }
+}
