@@ -87,6 +87,25 @@ like Safari) and checks every element that receives focus:
    (WCAG 2.4.11). When the app shell adds fixed layers (#7), this is what catches focus
    hidden under them; the usual fix is `scroll-padding` on the scroll container.
 
+## Signed-in screens
+
+The app is behind sign-in (#23), so e2e needs a real database:
+
+- **CI** starts local Supabase in the e2e jobs, which also loads `supabase/seed.sql`.
+  `scripts/supabase-local-env.mjs` passes its URL and keys to the app and sets `E2E_SUPABASE=1`.
+- **`e2e/auth.setup.ts`** (the Playwright `setup` project, a dependency of every other project)
+  signs in through the real form as Team Lead, técnico and Consulta, and saves each session to
+  `e2e/.auth/<role>.json` (gitignored).
+- **A screen with `role`** in `screens.ts` reuses that session; specs do the same with
+  `test.use({ storageState: storageStateFor('team_lead') })`.
+- **Without local Supabase** (no Docker), signed-in tests skip with a clear message. Run
+  `pnpm db:start`, export the values `node scripts/supabase-local-env.mjs` prints, then
+  `pnpm test:e2e`.
+- **Client IP:** the sign-in rate limit counts per IP, and every request comes from 127.0.0.1,
+  so each sign-in test sends a unique `x-forwarded-for` (`uniqueClientIp`). It's unique per
+  test, project, retry and run, because desktop and phone run in parallel and a lockout lasts
+  5 minutes.
+
 ## Adding a screen
 
 Add one line to `screens.ts` in the PR that builds the screen:

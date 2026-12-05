@@ -3,8 +3,8 @@
 InoTooL signs people in with **company email + work ID, no password or code** (ADR-005, a client
 decision). Supabase Auth has no such method, so a server-side check issues a normal Supabase
 session. RLS and `auth.uid()` then work as usual (`docs/guides/database.md`). Ticket #22 built
-the server flow; the screens (#23), shared-device sign-out (#26), the new-device email and
-«Não fui eu» (#25) build on it.
+the server flow and #23 the screens and route protection; shared-device sign-out (#26), the
+new-device email and «Não fui eu» (#25) build on them.
 
 **Accepted risk:** email + work ID is guessable by colleagues. The mitigations are the rate
 limit, neutral errors, the 15-minute shared-device sign-out, the new-device email, «Não fui eu»
@@ -19,7 +19,8 @@ form (email, work ID, «Manter sessão iniciada»)
       2. hashIp(client IP)                    keyed SHA-256, never the address itself
       3. verify_sign_in(email, work ID, ip)   database: rate limit → lookup → bcrypt → attempt row
             locked  → { status: 'locked', retryAfter }
-            invalid → { status: 'invalid' }   unknown email, wrong work ID, deactivated: identical
+            invalid → { status: 'invalid' }   unknown email or wrong work ID: identical
+            deactivated → { status: 'deactivated' }   only when email AND work ID are right (#23)
             ok      → profile id
       4. issue the session                    admin.generateLink(magiclink) + verifyOtp(token_hash)
                                               → @supabase/ssr sets the session cookies; nothing is emailed
@@ -64,8 +65,58 @@ device and trigger the email.
 `proxy.ts` (Next.js 16's middleware) refreshes the session on every request, because Server
 Components can't write cookies. It uses `getUser()`, which checks the token with Supabase,
 rather than `getSession()`, which trusts the cookie. It's an optimistic layer only: real checks
-are in server code and RLS. **Redirecting signed-out people to sign-in arrives with the screens
-(#23)**, so the app is never locked without a way in.
+are in server code and RLS.
+
+## Route protection (#23)
+
+- **`proxy.ts`** sends signed-out people from the app's sections (`SIGNED_IN_PATHS` in
+  `features/shell/navigation.ts`: the rail and tab items) to `/sign-in?next=<path>`. Everything
+  else stays public: sign-in, privacy, offline, dev routes, and unknown URLs, which still get
+  the 404 page.
+- **`app/(app)/layout.tsx`** checks the person on the server (`getCurrentPerson`). No active
+  profile means a redirect to sign-in. A deactivated account's session cookie may still be
+  valid, but RLS returns no profile, so it lands there too.
+- `/sign-in` sends an already signed-in, active person straight on to `next` (or `/my-tasks`).
+
+## Sign-in screens (#23)
+
+`app/sign-in/page.tsx` and `features/auth/sign-in-form.tsx` (Figma AC-01 `28:4`, AC-02,
+AC-03 `166:190`, AC-04 `167:172`, errors `166:159`).
+
+- **Layout:** the split card with the floor-photo placeholder from 1280 px; the form card on
+  tablets; full screen on phones, with «Entrar» in the action bar.
+- **Errors** follow `166:159`:
+  - wrong details turn both fields red, with one neutral message under the work ID;
+  - a deactivated account gets its own message (both fields right);
+  - a lockout shows the time it lifts, with «Entrar» disabled until then;
+  - no connection and a server failure show as banners (the latter with «Tentar de novo»).
+  - Focus moves to the email field and the typed email is kept. Messages use `role="alert"`.
+- `?reason=timeout` shows «Sessão terminada» (AC-03), used by the shared-device sign-out (#26).
+- **Footer:** language (sets the cookie and refreshes; the offline page re-caches), Privacy
+  (placeholder until INOVAFIL's text, TD-016) and Help.
+- `DeviceKeySync` mirrors the device key in localStorage and restores the cookie if it was
+  cleared.
+- The form posts to the Server Action with `useActionState`, so it works before JavaScript
+  loads. React Hook Form isn't used: two fields don't need it, and its Zod resolver isn't an
+  approved dependency. It stays for the log form (M4).
+
+## Creating the first Team Lead (staging)
+
+Until Team (#29) exists, people are created with a script **the lead runs**, never CI:
+
+```bash
+INOTOOL_SUPABASE_URL=https://abowprjjiqcaopyeclnd.supabase.co \
+INOTOOL_SUPABASE_SECRET_KEY=sb_secret_...   # from the password manager \
+pnpm --filter @inotool/web people:create --name "Nome Apelido" --email nome@inovafil.pt --role team_lead
+```
+
+The script:
+
+- asks you to type the target host to confirm;
+- asks for the work ID at a prompt, so it never lands in shell history;
+- creates the auth user with the Admin API, then the profile with `create_profile`, which hashes
+  the work ID;
+- removes the user again if the profile can't be created.
 
 ## Sign out
 
@@ -79,7 +130,14 @@ Supabase session and clears `inotool-session`. The device key stays.
 - **pgTAP:** `supabase/tests/database/020_sign_in.test.sql`: outcomes, email and IP lockouts and
   the unlock time, the window and reset, attempts not recorded while locked, session recording,
   execute privileges, the purge job.
-- **End to end** (sign in through the form against local Supabase) arrives with the screens (#23).
+- **End to end:** `e2e/sign-in.spec.ts` against local Supabase:
+  - signed out → redirected to sign-in with `next`; unknown URLs still 404;
+  - sign in lands on `next`;
+  - wrong details give the neutral message, both fields red, email kept and focused;
+  - an unknown email gets the same message;
+  - 5 failures lock sign-in with the unlock time and «Entrar» disabled;
+  - sign out ends the session.
+    Each test sends its own `x-forwarded-for`, so lockouts never leak between tests.
 
 ## Local accounts
 
