@@ -247,6 +247,7 @@ export type Database = {
           id: string
           is_active: boolean
           locale: Database['public']['Enums']['app_locale']
+          onboarded_at: string | null
           role: Database['public']['Enums']['app_role']
           updated_at: string
           work_id_hash: string
@@ -261,6 +262,7 @@ export type Database = {
           id: string
           is_active?: boolean
           locale?: Database['public']['Enums']['app_locale']
+          onboarded_at?: string | null
           role?: Database['public']['Enums']['app_role']
           updated_at?: string
           work_id_hash: string
@@ -274,6 +276,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           locale?: Database['public']['Enums']['app_locale']
+          onboarded_at?: string | null
           role?: Database['public']['Enums']['app_role']
           updated_at?: string
           work_id_hash?: string
@@ -416,6 +419,10 @@ export type Database = {
           recipient_locale: Database['public']['Enums']['app_locale']
           recipient_name: string
         }[]
+      }
+      complete_first_access: {
+        Args: { p_email_enabled: boolean }
+        Returns: undefined
       }
       complete_notification: {
         Args: { p_id: string; p_provider_message_id: string }

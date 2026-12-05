@@ -35,7 +35,12 @@ function givenRequest(rows: Record<string, unknown>, sessionCookie?: string) {
   } as unknown as Awaited<ReturnType<typeof cookies>>)
 }
 
-const profile = { id: 'person-1', full_name: 'Ana Ribeiro', role: 'tecnico' }
+const profile = {
+  id: 'person-1',
+  full_name: 'Ana Ribeiro',
+  role: 'tecnico',
+  onboarded_at: '2026-12-01T10:00:00Z',
+}
 
 describe('getCurrentPerson', () => {
   it('returns the active person with an open app session', async () => {
@@ -48,6 +53,11 @@ describe('getCurrentPerson', () => {
       initials: 'AR',
       sessionShared: false,
     })
+  })
+
+  it('says whether first access is done (#27)', async () => {
+    givenRequest({ profiles: { ...profile, onboarded_at: null } })
+    expect(await getCurrentPerson()).toMatchObject({ onboarded: false })
   })
 
   it('says when the session is on a shared device (#26)', async () => {

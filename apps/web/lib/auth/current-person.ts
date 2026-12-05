@@ -16,6 +16,8 @@ export type CurrentPerson = {
   role: Database['public']['Enums']['app_role']
   /** Signed in without «Manter sessão iniciada»: ends after 15 minutes without use (#26). */
   sessionShared: boolean
+  /** Finished first access AC-05/AC-06 (#27); until then the app shows it instead. */
+  onboarded: boolean
 }
 
 /** "Ana Ribeiro" → "AR"; one name → its first two letters. */
@@ -44,7 +46,7 @@ export const getCurrentPerson = cache(async (): Promise<CurrentPerson | null> =>
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('id, full_name, role')
+    .select('id, full_name, role, onboarded_at')
     .eq('id', user.id)
     .maybeSingle()
   if (!profile) return null
@@ -67,5 +69,6 @@ export const getCurrentPerson = cache(async (): Promise<CurrentPerson | null> =>
     initials: initialsOf(profile.full_name),
     role: profile.role,
     sessionShared,
+    onboarded: profile.onboarded_at !== null,
   }
 })

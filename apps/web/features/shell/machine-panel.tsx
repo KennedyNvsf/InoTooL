@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { StatusBadge } from '@/components/status/status-badge'
 import { Button } from '@/components/ui/button'
 import { formatShortDate } from '@/lib/format'
-import { cn } from '@/lib/utils'
+import { DetailRow } from '@/components/ui/detail-row'
 
 import { findMachine } from './demo-data'
 
@@ -20,28 +20,6 @@ export function useMachinePanelHeading(
     title: `${found.area.prefix} · ${found.machine.name}`,
     subtitle: `${found.sector.name} · ${found.area.name}`,
   }
-}
-
-/** Key/value line in panels (Figma Detail row 35:651): mono values for IDs, dates and hours. */
-function DetailRow({
-  label,
-  value,
-  mono = false,
-}: {
-  label: string
-  value: string
-  mono?: boolean
-}) {
-  return (
-    <div className="flex items-start gap-3 border-b border-border-default py-2">
-      <dt className="w-28 shrink-0 type-body-dense text-text-secondary">{label}</dt>
-      <dd
-        className={cn('min-w-0 flex-1 text-text-primary', mono ? 'type-mono' : 'type-body-dense')}
-      >
-        {value}
-      </dd>
-    </div>
-  )
 }
 
 /**
