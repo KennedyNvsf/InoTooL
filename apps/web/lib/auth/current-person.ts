@@ -1,9 +1,12 @@
 import 'server-only'
 
+import { cookies } from 'next/headers'
 import { cache } from 'react'
+import { z } from 'zod'
 
 import type { Database } from '@inotool/db-types'
 
+import { APP_SESSION_COOKIE } from '@/features/auth/cookies'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 
 export type CurrentPerson = {
@@ -22,9 +25,13 @@ export function initialsOf(fullName: string): string {
   return letters.toUpperCase()
 }
 
+const uuid = z.uuid()
+
 /**
  * The signed-in, active person, or null. Reads through RLS with the person's own session, so a
- * deactivated account gets null even while its session cookie is still valid. Cached per request.
+ * deactivated account gets null even while its session cookie is still valid. A browser whose
+ * app session was revoked («Não fui eu», sign-out) also gets null at once, without waiting for
+ * its access token to expire. Cached per request.
  */
 export const getCurrentPerson = cache(async (): Promise<CurrentPerson | null> => {
   const supabase = await createSupabaseServerClient()
@@ -39,6 +46,16 @@ export const getCurrentPerson = cache(async (): Promise<CurrentPerson | null> =>
     .eq('id', user.id)
     .maybeSingle()
   if (!profile) return null
+
+  const appSessionId = (await cookies()).get(APP_SESSION_COOKIE)?.value
+  if (appSessionId && uuid.safeParse(appSessionId).success) {
+    const { data: appSession } = await supabase
+      .from('app_sessions')
+      .select('revoked_at')
+      .eq('id', appSessionId)
+      .maybeSingle()
+    if (appSession?.revoked_at) return null
+  }
 
   return {
     id: profile.id,

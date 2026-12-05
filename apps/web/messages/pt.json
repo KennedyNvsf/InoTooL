@@ -249,5 +249,30 @@
     "whatTitle": "Que dados guardamos",
     "what": "Nome, email da empresa, número de trabalhador (cifrado), as sessões e os dispositivos onde entrou, e os registos de manutenção que faz.",
     "back": "Voltar a entrar"
+  },
+  "notMe": {
+    "pageTitle": "Não fui eu",
+    "overline": "Segurança",
+    "confirmTitle": "Não foi você?",
+    "confirmBody": "Vamos terminar a sessão da sua conta em todos os dispositivos e avisar o seu Team Lead. Os registos que fez nos seus dispositivos não mudam.",
+    "confirmAction": "Terminar sessões",
+    "confirmCancel": "Fui eu, voltar",
+    "doneTitle": "Sessões terminadas",
+    "doneBody": "Terminámos a sessão da sua conta em todos os dispositivos e avisámos {lead}, o seu Team Lead.",
+    "doneBodyNoLead": "Terminámos a sessão da sua conta em todos os dispositivos e avisámos o seu Team Lead.",
+    "nextTitle": "O que acontece agora",
+    "step1": "O Team Lead revê os registos feitos nesse dispositivo e corrige os que não foram seus.",
+    "step2": "Os registos que fez nos seus dispositivos não mudam.",
+    "step3": "Pode voltar a entrar quando quiser, com o seu email e nº de trabalhador.",
+    "questions": "Dúvidas? Fale com {lead}.",
+    "questionsNoLead": "Dúvidas? Fale com o seu Team Lead.",
+    "signIn": "Entrar",
+    "usedTitle": "Este link já foi usado",
+    "usedBody": "As sessões da sua conta já foram terminadas com este link. Se voltar a ver um início de sessão que não reconhece, use o link do email mais recente.",
+    "expiredTitle": "Este link expirou",
+    "expiredBody": "Os links «Não fui eu» valem 7 dias. Se não reconhece um início de sessão, fale com o seu Team Lead.",
+    "invalidTitle": "Link inválido",
+    "invalidBody": "Este link não é válido. Abra-o a partir do email «Novo início de sessão», sem o alterar.",
+    "errorBody": "Não foi possível terminar as sessões. Tente de novo dentro de momentos."
   }
 }

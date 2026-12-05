@@ -6,6 +6,8 @@ import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 
+import { enqueueEmail } from '@/features/notifications/server'
+import { getPublicEnv } from '@/lib/env/public'
 import { getServerEnv } from '@/lib/env/server'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
@@ -16,7 +18,8 @@ import {
   DEVICE_COOKIE,
   deviceCookieOptions,
 } from './cookies'
-import { clientIp, hashIp, osFromUserAgent } from './request-meta'
+import { notMeUrl, signNotMeToken } from './not-me-token'
+import { browserFromUserAgent, clientIp, hashIp, osFromUserAgent } from './request-meta'
 import { signIn, type SignInDeps, type VerifyResult } from './sign-in'
 import { parseSignInForm, safeNextPath } from './sign-in-input'
 
@@ -87,6 +90,37 @@ function realDeps(): SignInDeps {
         isNewDevice: data.is_new_device,
         isFirstSignIn: data.is_first_sign_in,
       }
+    },
+
+    async alertNewDevice({ profileId, sessionId, isShared, userAgent, os }) {
+      const browser = browserFromUserAgent(userAgent)
+      const { data: linkId, error } = await admin.rpc('create_not_me_link', {
+        p_session_id: sessionId,
+        p_browser: browser,
+      })
+      if (error) throw error
+
+      const { data: profile, error: profileError } = await admin
+        .from('profiles')
+        .select('work_id_last4')
+        .eq('id', profileId)
+        .single()
+      if (profileError) throw profileError
+
+      const token = signNotMeToken(linkId, getServerEnv().NAO_FUI_EU_TOKEN_SECRET)
+      await enqueueEmail({
+        event: 'new_device',
+        dedupeKey: `new_device:${sessionId}`,
+        recipientId: profileId,
+        payload: {
+          signedInAt: new Date().toISOString(),
+          browser,
+          os,
+          workIdLast4: profile.work_id_last4,
+          isShared,
+          notMeUrl: notMeUrl(getPublicEnv().NEXT_PUBLIC_APP_URL, token),
+        },
+      })
     },
   }
 }
