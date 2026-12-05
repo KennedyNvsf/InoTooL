@@ -63,7 +63,7 @@ export type SignInContext = {
  * `deactivated` only comes back when both were right; `unavailable` invites a retry.
  */
 export type SignInResult =
-  | { status: 'signed-in'; session: OpenedSession }
+  | { status: 'signed-in'; profileId: string; session: OpenedSession }
   | { status: 'invalid' }
   | { status: 'deactivated' }
   | { status: 'locked'; retryAfter: string }
@@ -122,5 +122,5 @@ export async function signIn(
     }
   }
 
-  return { status: 'signed-in', session }
+  return { status: 'signed-in', profileId: verified.profileId, session }
 }

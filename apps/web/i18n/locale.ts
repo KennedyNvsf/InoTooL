@@ -7,6 +7,15 @@ import { DEFAULT_LOCALE, localeSchema, type Locale } from '@inotool/validation'
  */
 export const LOCALE_COOKIE = 'inotool-locale'
 
+/** Readable by the client (offline page sync, sign-in switch); one year. */
+export const localeCookieOptions = {
+  httpOnly: false,
+  secure: (process.env.NEXT_PUBLIC_APP_URL ?? 'https://').startsWith('https://'),
+  sameSite: 'lax',
+  path: '/',
+  maxAge: 60 * 60 * 24 * 365,
+} as const
+
 /**
  * Test only: with `E2E_MODE=1` on the server, this cookie shows English text
  * pseudo-localised (`i18n/pseudo.ts`). Without the server flag the cookie does nothing.

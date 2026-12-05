@@ -8,6 +8,7 @@ import { z } from 'zod'
 
 import { enqueueEmail } from '@/features/notifications/server'
 import { getPublicEnv } from '@/lib/env/public'
+import { LOCALE_COOKIE, localeCookieOptions } from '@/i18n/locale'
 import { getServerEnv } from '@/lib/env/server'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
@@ -159,6 +160,13 @@ export async function signInAction(
 
   cookieStore.set(DEVICE_COOKIE, deviceKey, deviceCookieOptions)
   cookieStore.set(APP_SESSION_COOKIE, result.session.sessionId, appSessionCookieOptions)
+  // The language saved in the profile (TC-13) follows the person to every device (ADR-012).
+  const { data: profile } = await createSupabaseAdminClient()
+    .from('profiles')
+    .select('locale')
+    .eq('id', result.profileId)
+    .maybeSingle()
+  if (profile) cookieStore.set(LOCALE_COOKIE, profile.locale, localeCookieOptions)
 
   redirect(safeNextPath(parsed.data.next))
 }

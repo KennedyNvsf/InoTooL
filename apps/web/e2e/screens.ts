@@ -50,4 +50,6 @@ export const screens: readonly Screen[] = [
   // Dev-only: first access AC-05 and AC-06 with demo data (#27).
   { name: 'first access · details', path: '/dev/first-access' },
   { name: 'first access · alerts', path: '/dev/first-access?step=2' },
+  // Dev-only: profile TC-13 with demo data (#28); the real page is «profile» above.
+  { name: 'profile · preview', path: '/dev/profile' },
 ]
