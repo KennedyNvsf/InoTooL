@@ -1,0 +1,135 @@
+'use server'
+
+import { randomUUID } from 'node:crypto'
+
+import { cookies, headers } from 'next/headers'
+import { redirect } from 'next/navigation'
+import { z } from 'zod'
+
+import { getServerEnv } from '@/lib/env/server'
+import { createSupabaseAdminClient } from '@/lib/supabase/admin'
+import { createSupabaseServerClient } from '@/lib/supabase/server'
+
+import {
+  APP_SESSION_COOKIE,
+  appSessionCookieOptions,
+  DEVICE_COOKIE,
+  deviceCookieOptions,
+} from './cookies'
+import { clientIp, hashIp, osFromUserAgent } from './request-meta'
+import { signIn, type SignInDeps, type VerifyResult } from './sign-in'
+import { parseSignInForm, safeNextPath } from './sign-in-input'
+
+/** State returned to the sign-in form (useActionState). Success redirects instead. */
+export type SignInFormState =
+  | { status: 'idle' }
+  | { status: 'invalid' }
+  | { status: 'locked'; retryAfter: string }
+  | { status: 'unavailable' }
+
+const uuid = z.uuid()
+
+function realDeps(): SignInDeps {
+  const admin = createSupabaseAdminClient()
+
+  return {
+    async verify(email, workId, ipHash): Promise<VerifyResult> {
+      const { data, error } = await admin
+        .rpc('verify_sign_in', { p_email: email, p_work_id: workId, p_ip_hash: ipHash })
+        .single()
+      if (error) throw error
+      if (data.outcome === 'ok' && data.profile_id) {
+        return { outcome: 'ok', profileId: data.profile_id }
+      }
+      if (data.outcome === 'locked' && data.retry_after) {
+        return { outcome: 'locked', retryAfter: data.retry_after }
+      }
+      return { outcome: 'invalid' }
+    },
+
+    async issueSession(email) {
+      // A magic-link token, generated and verified here; Supabase never emails it.
+      const { data, error } = await admin.auth.admin.generateLink({ type: 'magiclink', email })
+      if (error) throw error
+      const supabase = await createSupabaseServerClient()
+      const { error: verifyError } = await supabase.auth.verifyOtp({
+        type: 'magiclink',
+        token_hash: data.properties.hashed_token,
+      })
+      if (verifyError) throw verifyError
+    },
+
+    async openSession({ profileId, deviceKey, isShared, userAgent, os }) {
+      const { data, error } = await admin
+        .rpc('open_app_session', {
+          p_profile_id: profileId,
+          p_device_key: deviceKey,
+          p_is_shared: isShared,
+          p_user_agent: userAgent,
+          p_os: os,
+        })
+        .single()
+      if (error) throw error
+      return {
+        sessionId: data.session_id,
+        isNewDevice: data.is_new_device,
+        isFirstSignIn: data.is_first_sign_in,
+      }
+    },
+  }
+}
+
+/**
+ * Sign in with company email + work ID (ADR-005). Any invalid input, unknown email, wrong work
+ * ID or deactivated account returns the same `invalid` state (Figma 166:159).
+ */
+export async function signInAction(
+  _previous: SignInFormState,
+  form: FormData,
+): Promise<SignInFormState> {
+  const parsed = parseSignInForm(form)
+  if (!parsed.success) return { status: 'invalid' }
+
+  const requestHeaders = await headers()
+  const cookieStore = await cookies()
+  const existingKey = cookieStore.get(DEVICE_COOKIE)?.value
+  const deviceKey = existingKey && uuid.safeParse(existingKey).success ? existingKey : randomUUID()
+  const userAgent = requestHeaders.get('user-agent') ?? ''
+
+  const result = await signIn(
+    parsed.data,
+    {
+      ipHash: hashIp(clientIp(requestHeaders), getServerEnv().SUPABASE_SECRET_KEY),
+      deviceKey,
+      userAgent,
+      os: osFromUserAgent(userAgent),
+    },
+    realDeps(),
+  )
+
+  if (result.status !== 'signed-in') return result
+
+  cookieStore.set(DEVICE_COOKIE, deviceKey, deviceCookieOptions)
+  cookieStore.set(APP_SESSION_COOKIE, result.session.sessionId, appSessionCookieOptions)
+
+  redirect(safeNextPath(parsed.data.next))
+}
+
+/** Sign out: ends the Supabase session and marks this browser's app session as signed out. */
+export async function signOutAction(): Promise<void> {
+  const cookieStore = await cookies()
+  const sessionId = cookieStore.get(APP_SESSION_COOKIE)?.value
+
+  if (sessionId && uuid.safeParse(sessionId).success) {
+    await createSupabaseAdminClient()
+      .from('app_sessions')
+      .update({ revoked_at: new Date().toISOString(), revoked_reason: 'sign_out' })
+      .eq('id', sessionId)
+      .is('revoked_at', null)
+  }
+
+  const supabase = await createSupabaseServerClient()
+  await supabase.auth.signOut()
+  cookieStore.delete(APP_SESSION_COOKIE)
+  redirect('/sign-in')
+}

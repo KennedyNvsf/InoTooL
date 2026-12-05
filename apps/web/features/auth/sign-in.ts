@@ -1,0 +1,82 @@
+import type { SignInInput } from './sign-in-input'
+
+/**
+ * Sign-in steps (brief §8, ADR-005), independent of Next.js and Supabase so every branch is
+ * unit-tested with fakes (`sign-in.test.ts`). `actions.ts` wires in the real dependencies.
+ *
+ * 1. The database checks the rate limit, the active profile and the work ID (`verify_sign_in`).
+ * 2. On success the server issues a normal Supabase session (magic-link token generated and
+ *    verified server-side, never emailed), which sets the session cookies.
+ * 3. The device and session are recorded (`open_app_session`).
+ */
+
+export type VerifyResult =
+  | { outcome: 'ok'; profileId: string }
+  | { outcome: 'invalid' }
+  | { outcome: 'locked'; retryAfter: string }
+
+export type OpenedSession = {
+  sessionId: string
+  isNewDevice: boolean
+  isFirstSignIn: boolean
+}
+
+export type SignInDeps = {
+  verify: (email: string, workId: string, ipHash: string) => Promise<VerifyResult>
+  /** Issues the Supabase session for this email and sets its cookies. */
+  issueSession: (email: string) => Promise<void>
+  openSession: (args: {
+    profileId: string
+    deviceKey: string
+    isShared: boolean
+    userAgent: string
+    os: string
+  }) => Promise<OpenedSession>
+}
+
+export type SignInContext = {
+  ipHash: string
+  deviceKey: string
+  userAgent: string
+  os: string
+}
+
+/**
+ * What the form shows. `invalid` and `unavailable` read the same to the person except that
+ * `unavailable` invites a retry; neither says which field was wrong.
+ */
+export type SignInResult =
+  | { status: 'signed-in'; session: OpenedSession }
+  | { status: 'invalid' }
+  | { status: 'locked'; retryAfter: string }
+  | { status: 'unavailable' }
+
+export async function signIn(
+  input: SignInInput,
+  context: SignInContext,
+  deps: SignInDeps,
+): Promise<SignInResult> {
+  let verified: VerifyResult
+  try {
+    verified = await deps.verify(input.email, input.workId, context.ipHash)
+  } catch {
+    return { status: 'unavailable' }
+  }
+
+  if (verified.outcome === 'invalid') return { status: 'invalid' }
+  if (verified.outcome === 'locked') return { status: 'locked', retryAfter: verified.retryAfter }
+
+  try {
+    await deps.issueSession(input.email)
+    const session = await deps.openSession({
+      profileId: verified.profileId,
+      deviceKey: context.deviceKey,
+      isShared: !input.keepSignedIn,
+      userAgent: context.userAgent,
+      os: context.os,
+    })
+    return { status: 'signed-in', session }
+  } catch {
+    return { status: 'unavailable' }
+  }
+}
