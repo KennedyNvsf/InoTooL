@@ -64,7 +64,7 @@ test.describe('profile', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Marta Sousa' })).toBeVisible()
     await expect(page.getByText('Nº 2005 · Técnico')).toBeVisible()
     await expect(page.getByRole('definition').filter({ hasText: 'Laminadores' })).toBeVisible()
-    await expect(page.getByText('Este dispositivo')).toBeVisible()
+    await expect(page.getByText('Este dispositivo', { exact: true })).toBeVisible()
 
     // Email alerts: saved on change.
     const email = page.getByRole('switch', { name: 'Email da empresa' })
