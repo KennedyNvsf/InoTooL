@@ -5,8 +5,12 @@ import { createHmac } from 'node:crypto'
  * client); `x-real-ip` is the fallback. Never stored in clear: see `hashIp`.
  */
 export function clientIp(headers: Headers): string {
+  // An empty header value counts as missing, so these check for content, not only null.
   const forwarded = headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-  return forwarded || headers.get('x-real-ip')?.trim() || 'unknown'
+  if (forwarded) return forwarded
+  const realIp = headers.get('x-real-ip')?.trim()
+  if (realIp) return realIp
+  return 'unknown'
 }
 
 /**

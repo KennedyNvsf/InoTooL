@@ -131,5 +131,6 @@ export async function signOutAction(): Promise<void> {
   const supabase = await createSupabaseServerClient()
   await supabase.auth.signOut()
   cookieStore.delete(APP_SESSION_COOKIE)
-  redirect('/sign-in')
+  // The sign-in page arrives with #23, which points this there.
+  redirect('/')
 }

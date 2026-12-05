@@ -1,3 +1,4 @@
+import type { Route } from 'next'
 import { z } from 'zod'
 
 /**
@@ -24,8 +25,9 @@ export function parseSignInForm(form: FormData) {
 }
 
 /** Where to go after signing in: only same-site paths, never another origin. */
-export function safeNextPath(next: string | undefined, fallback = '/my-tasks'): string {
+export function safeNextPath(next: string | undefined, fallback: Route = '/my-tasks'): Route {
   // "//host" and "/\host" are protocol-relative URLs that browsers send to another origin.
   if (!next?.startsWith('/') || next.startsWith('//') || next.startsWith('/\\')) return fallback
-  return next
+  // A same-site path, checked above; Next resolves unknown paths to the 404 page.
+  return next as Route
 }

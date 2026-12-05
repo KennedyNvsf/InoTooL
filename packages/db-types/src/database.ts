@@ -293,7 +293,29 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      open_app_session: {
+        Args: {
+          p_device_key: string
+          p_is_shared: boolean
+          p_os: string
+          p_profile_id: string
+          p_user_agent: string
+        }
+        Returns: {
+          device_id: string
+          is_first_sign_in: boolean
+          is_new_device: boolean
+          session_id: string
+        }[]
+      }
+      verify_sign_in: {
+        Args: { p_email: string; p_ip_hash: string; p_work_id: string }
+        Returns: {
+          outcome: string
+          profile_id: string
+          retry_after: string
+        }[]
+      }
     }
     Enums: {
       app_locale: 'pt' | 'en'
