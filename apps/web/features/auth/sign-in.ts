@@ -23,6 +23,8 @@ export type OpenedSession = {
 }
 
 export type SignInDeps = {
+  /** Where failures are reported (server log; Sentry from #11). Never given personal data. */
+  reportError?: (step: 'verify' | 'issue-session' | 'open-session', error: unknown) => void
   verify: (email: string, workId: string, ipHash: string) => Promise<VerifyResult>
   /** Issues the Supabase session for this email and sets its cookies. */
   issueSession: (email: string) => Promise<void>
@@ -61,7 +63,8 @@ export async function signIn(
   let verified: VerifyResult
   try {
     verified = await deps.verify(input.email, input.workId, context.ipHash)
-  } catch {
+  } catch (error) {
+    deps.reportError?.('verify', error)
     return { status: 'unavailable' }
   }
 
@@ -71,6 +74,12 @@ export async function signIn(
 
   try {
     await deps.issueSession(input.email)
+  } catch (error) {
+    deps.reportError?.('issue-session', error)
+    return { status: 'unavailable' }
+  }
+
+  try {
     const session = await deps.openSession({
       profileId: verified.profileId,
       deviceKey: context.deviceKey,
@@ -79,7 +88,8 @@ export async function signIn(
       os: context.os,
     })
     return { status: 'signed-in', session }
-  } catch {
+  } catch (error) {
+    deps.reportError?.('open-session', error)
     return { status: 'unavailable' }
   }
 }

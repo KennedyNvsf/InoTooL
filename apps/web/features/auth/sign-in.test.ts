@@ -72,4 +72,15 @@ describe('signIn', () => {
   ])('returns unavailable when %s', async (_label, overrides) => {
     expect(await signIn(input, context, deps(overrides))).toEqual({ status: 'unavailable' })
   })
+
+  it('reports which step failed, so the cause shows in the server log', async () => {
+    const reportError = vi.fn()
+    const failure = new Error('auth down')
+    await signIn(
+      input,
+      context,
+      deps({ reportError, issueSession: vi.fn().mockRejectedValue(failure) }),
+    )
+    expect(reportError).toHaveBeenCalledWith('issue-session', failure)
+  })
 })

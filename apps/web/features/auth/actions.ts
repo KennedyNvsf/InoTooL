@@ -38,6 +38,12 @@ function realDeps(): SignInDeps {
   const admin = createSupabaseAdminClient()
 
   return {
+    reportError(step, error) {
+      // Step and error only: no email, work ID or IP in logs.
+      const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error)
+      console.error(`[sign-in] ${step} failed — ${detail}`)
+    },
+
     async verify(email, workId, ipHash): Promise<VerifyResult> {
       const { data, error } = await admin
         .rpc('verify_sign_in', { p_email: email, p_work_id: workId, p_ip_hash: ipHash })
