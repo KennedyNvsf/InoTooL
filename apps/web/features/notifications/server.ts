@@ -1,0 +1,99 @@
+import 'server-only'
+
+import { after } from 'next/server'
+
+import type { Json } from '@inotool/db-types'
+import type { EmailEvent } from '@inotool/emails'
+
+import { getPublicEnv } from '@/lib/env/public'
+import { getServerEnv } from '@/lib/env/server'
+import { createSupabaseAdminClient } from '@/lib/supabase/admin'
+
+import { deliveryPolicy } from './delivery'
+import { dispatchPending, type DispatchSummary, type OutboxStore } from './dispatch'
+import { createResendProvider } from './resend-provider'
+
+/** The outbox through the secret-key client: the functions are callable by service_role only. */
+function createOutboxStore(): OutboxStore {
+  const db = createSupabaseAdminClient()
+  return {
+    async claim(limit) {
+      const { data, error } = await db.rpc('claim_notifications', { p_limit: limit })
+      if (error) throw new Error(`claim_notifications failed: ${error.message}`)
+      return data.map((row) => ({
+        id: row.id,
+        event: row.event,
+        channel: row.channel,
+        payload: row.payload,
+        attempts: row.attempts,
+        recipientEmail: row.recipient_email,
+        recipientName: row.recipient_name,
+        recipientLocale: row.recipient_locale,
+        recipientActive: row.recipient_active,
+      }))
+    },
+    async complete(id, providerMessageId) {
+      const { error } = await db.rpc('complete_notification', {
+        p_id: id,
+        p_provider_message_id: providerMessageId,
+      })
+      if (error) throw new Error(`complete_notification failed: ${error.message}`)
+    },
+    async fail(id, message, retryAt) {
+      const { error } = await db.rpc('fail_notification', {
+        p_id: id,
+        p_error: message,
+        ...(retryAt ? { p_retry_at: retryAt.toISOString() } : {}),
+      })
+      if (error) throw new Error(`fail_notification failed: ${error.message}`)
+    },
+  }
+}
+
+/** Sends what's due now. Used by the dispatcher route and right after enqueueing. */
+export async function runDispatcher(): Promise<DispatchSummary> {
+  const env = getServerEnv()
+  return dispatchPending({
+    store: createOutboxStore(),
+    provider: createResendProvider(env.RESEND_API_KEY),
+    policy: deliveryPolicy(env),
+    from: env.EMAIL_FROM,
+    appUrl: getPublicEnv().NEXT_PUBLIC_APP_URL,
+    now: () => new Date(),
+  })
+}
+
+export type EnqueueEmail = {
+  event: EmailEvent
+  /** Identifies the domain event, e.g. `new_device:<session id>`: never sent twice. */
+  dedupeKey: string
+  recipientId: string
+  /** JSON object; validated by the event's template when it renders. */
+  payload: Record<string, Json | undefined>
+}
+
+/**
+ * Puts an email in the outbox and dispatches it after the response is sent, so the person
+ * never waits for the provider. If that run fails, the pg_cron backstop sends it within
+ * 5 minutes. Returns the notification id.
+ */
+export async function enqueueEmail({ event, dedupeKey, recipientId, payload }: EnqueueEmail) {
+  const { data, error } = await createSupabaseAdminClient().rpc('enqueue_notification', {
+    p_event: event,
+    p_dedupe_key: dedupeKey,
+    p_recipient_id: recipientId,
+    p_channel: 'email',
+    p_payload: payload,
+  })
+  if (error) throw new Error(`enqueue_notification failed: ${error.message}`)
+
+  after(async () => {
+    try {
+      await runDispatcher()
+    } catch (dispatchError) {
+      const detail = dispatchError instanceof Error ? dispatchError.message : String(dispatchError)
+      console.error(`[notifications] immediate dispatch failed — ${detail}`)
+    }
+  })
+  return data
+}

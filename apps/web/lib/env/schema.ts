@@ -16,6 +16,22 @@ export const serverEnvSchema = z.object({
   SUPABASE_SECRET_KEY: z.string().startsWith('sb_secret_'),
   RESEND_API_KEY: z.string().startsWith('re_'),
   EMAIL_FROM: z.string().min(3),
+  // Outside production every email goes to this inbox instead of the real recipient (until the
+  // inovafil.pt DNS is ready, the NortBrand test inbox). Without it, nothing is sent.
+  EMAIL_TEST_INBOX: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.email().optional(),
+  ),
+  // 'live' sends to real recipients, and only takes effect when VERCEL_ENV is 'production'.
+  EMAIL_DELIVERY: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.enum(['test-inbox', 'live']).optional(),
+  ),
+  // Set by Vercel on every deployment; unset locally and in CI.
+  VERCEL_ENV: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.enum(['production', 'preview', 'development']).optional(),
+  ),
   VAPID_PRIVATE_KEY: z.string().min(1),
   VAPID_SUBJECT: z.string().regex(/^(mailto:|https:\/\/)/, 'mailto: or https:// URL'),
   DISPATCHER_SECRET: z.string().min(32),

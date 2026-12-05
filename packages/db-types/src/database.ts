@@ -129,6 +129,69 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          attempts: number
+          channel: Database['public']['Enums']['notification_channel']
+          claimed_at: string | null
+          created_at: string
+          dedupe_key: string
+          event: string
+          id: string
+          last_error: string | null
+          next_attempt_at: string
+          payload: NonNullable<Json>
+          provider_message_id: string | null
+          recipient_id: string
+          sent_at: string | null
+          status: Database['public']['Enums']['notification_status']
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          channel?: Database['public']['Enums']['notification_channel']
+          claimed_at?: string | null
+          created_at?: string
+          dedupe_key: string
+          event: string
+          id?: string
+          last_error?: string | null
+          next_attempt_at?: string
+          payload?: NonNullable<Json>
+          provider_message_id?: string | null
+          recipient_id: string
+          sent_at?: string | null
+          status?: Database['public']['Enums']['notification_status']
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          channel?: Database['public']['Enums']['notification_channel']
+          claimed_at?: string | null
+          created_at?: string
+          dedupe_key?: string
+          event?: string
+          id?: string
+          last_error?: string | null
+          next_attempt_at?: string
+          payload?: NonNullable<Json>
+          provider_message_id?: string | null
+          recipient_id?: string
+          sent_at?: string | null
+          status?: Database['public']['Enums']['notification_status']
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'notifications_recipient_id_fkey'
+            columns: ['recipient_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -293,6 +356,25 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_notifications: {
+        Args: { p_lease?: string; p_limit?: number; p_max_attempts?: number }
+        Returns: {
+          attempts: number
+          channel: Database['public']['Enums']['notification_channel']
+          event: string
+          id: string
+          payload: Json
+          recipient_active: boolean
+          recipient_email: string
+          recipient_id: string
+          recipient_locale: Database['public']['Enums']['app_locale']
+          recipient_name: string
+        }[]
+      }
+      complete_notification: {
+        Args: { p_id: string; p_provider_message_id: string }
+        Returns: boolean
+      }
       create_profile: {
         Args: {
           p_email: string
@@ -302,6 +384,20 @@ export type Database = {
           p_work_id: string
         }
         Returns: string
+      }
+      enqueue_notification: {
+        Args: {
+          p_channel?: Database['public']['Enums']['notification_channel']
+          p_dedupe_key: string
+          p_event: string
+          p_payload?: Json
+          p_recipient_id: string
+        }
+        Returns: string
+      }
+      fail_notification: {
+        Args: { p_error: string; p_id: string; p_retry_at?: string }
+        Returns: boolean
       }
       open_app_session: {
         Args: {
@@ -330,6 +426,8 @@ export type Database = {
     Enums: {
       app_locale: 'pt' | 'en'
       app_role: 'tecnico' | 'team_lead' | 'consulta'
+      notification_channel: 'email' | 'push'
+      notification_status: 'queued' | 'sending' | 'sent' | 'failed'
       session_revoked_reason: 'sign_out' | 'timeout' | 'not_me' | 'deactivated'
     }
     CompositeTypes: {
@@ -454,6 +552,8 @@ export const Constants = {
     Enums: {
       app_locale: ['pt', 'en'],
       app_role: ['tecnico', 'team_lead', 'consulta'],
+      notification_channel: ['email', 'push'],
+      notification_status: ['queued', 'sending', 'sent', 'failed'],
       session_revoked_reason: ['sign_out', 'timeout', 'not_me', 'deactivated'],
     },
   },
