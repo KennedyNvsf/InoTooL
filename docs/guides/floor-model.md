@@ -1,7 +1,7 @@
 # Floor model: templates, versioned fields and plans
 
 How InoTooL describes the spinning floor's machines before any maintenance is logged. Built
-across M3; this guide grows with each ticket (#55 templates and plans first).
+across M3; this guide grows with each ticket (#55 templates and plans, #56 machines and guides).
 
 ## The pieces
 
@@ -61,10 +61,35 @@ next number, so two saves at once can't both become version 3.
 - `is_active` and `position` let the Team Lead pause and order plans. Removing a plan cancels its
   open tasks; that rule lives with the scheduling engine (#57).
 
+## Machines (#56)
+
+- One row per physical machine: sector, working area, template, `is_active`, `position`.
+- **Names repeat across areas** («Lam1» in F1 and in F2): `unique (working_area_id, name)`. Every
+  list, email, push and PDF shows the area prefix, «F1 · Lam1». Never assume number sequences.
+- **Template from the same sector:** `machine_templates` has `unique (id, sector_id)` and machines
+  reference `(template_id, sector_id)`, so the database refuses a Contínuos template on a
+  Laminadores machine.
+- **`external_key`:** a stable, lowercase ID (generated as `m-` plus 12 hex characters when not
+  given) for future MQTT topics (ADR-010). It doesn't change when a machine is renamed or moved.
+
+## Guides and the `guides` bucket (#56)
+
+- A guide belongs to a machine and has a PDF, a YouTube link, or both (`num_nonnulls >= 1`).
+- **PDF:** stored in the private Storage bucket `guides` (PDF only, 25 MB, set on the bucket), at
+  `{machine_id}/{uuid}.pdf`. The `storage_path` CHECK makes sure the file sits in its own
+  machine's folder. Files are never public: the app creates short-lived signed URLs on the server
+  (#63).
+- **YouTube:** only `youtube.com/watch?v=` and `youtu.be/` links; the player uses
+  `youtube-nocookie.com`, the only video host the CSP allows.
+- **Storage policies:** everyone active can read guide files; only the Team Lead uploads,
+  replaces or deletes, and uploads must go under an existing machine's folder.
+
 ## Tests
 
 - `supabase/tests/database/100_templates_and_plans.test.sql`: reads and writes per role, version
   numbering and immutability, plan interval rules.
+- `supabase/tests/database/110_machines_and_guides.test.sql`: names per area, template sector
+  rule, generated key, guide content rules, bucket settings and Storage policies per role.
 - `packages/validation/src/template-fields.test.ts`: every field type and each rule above.
 
 ## Extending
