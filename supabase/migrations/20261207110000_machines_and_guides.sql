@@ -104,14 +104,15 @@ create policy guides_objects_select_active on storage.objects
 for select to authenticated
 using (bucket_id = 'guides' and (select private.is_active_user()));
 
--- Uploads go under an existing machine's folder.
+-- Uploads go under an existing machine's folder. `objects.name` is qualified: inside the
+-- subquery a bare `name` would be the machine's name.
 create policy guides_objects_insert_team_lead on storage.objects
 for insert to authenticated
 with check (
   bucket_id = 'guides'
   and (select private.is_team_lead())
   and exists (
-    select 1 from public.machines m where m.id::text = (storage.foldername(name))[1]
+    select 1 from public.machines m where m.id::text = (storage.foldername(objects.name))[1]
   )
 );
 
