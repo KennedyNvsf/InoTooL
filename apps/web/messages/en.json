@@ -205,7 +205,8 @@
     "shared": "Shared",
     "sharedEnding": "Shared · session ends in {minutes} min",
     "sharedAnnounce": "Shared device: the session ends in {minutes} min without use.",
-    "searchShort": "Search"
+    "searchShort": "Search",
+    "toggleArea": "Show or hide the machines in {name}"
   },
   "offline": {
     "title": "No connection",

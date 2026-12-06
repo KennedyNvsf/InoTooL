@@ -10,7 +10,7 @@ import { useState, type ReactNode } from 'react'
 import { HealthMark } from '@/components/status/status-badge'
 import { cn } from '@/lib/utils'
 
-import { DEMO_SECTORS, findMachine, machineCount, type DemoMachine } from './demo-data'
+import { DEMO_SECTORS, findArea, findMachine, machineCount, type DemoMachine } from './demo-data'
 import { panelTriggerKey, readPanel, withPanel } from './panel-url'
 
 /**
@@ -26,6 +26,14 @@ export function MachineTree() {
   const params = useSearchParams()
   const panel = readPanel(params)
   const selected = findMachine(panel?.machineId)
+  const current = findArea(params.get('area') ?? undefined)
+
+  /** The middle view follows the URL's area (#53): a machine link moves it to its own area. */
+  const areaHref = (areaId: string) => {
+    const next = new URLSearchParams(params)
+    next.set('area', areaId)
+    return next
+  }
 
   return (
     <nav
@@ -48,12 +56,14 @@ export function MachineTree() {
                 count={area.machines.length}
                 level="area"
                 defaultOpen={selected?.area.id === area.id}
+                href={`?${new URLSearchParams({ area: area.id }).toString()}`}
+                current={current.area.id === area.id}
               >
                 {area.machines.map((machine) => (
                   <MachineLeaf
                     key={machine.id}
                     machine={machine}
-                    href={withPanel(params, { kind: 'machine', machineId: machine.id })}
+                    href={withPanel(areaHref(area.id), { kind: 'machine', machineId: machine.id })}
                     selected={selected?.machine.id === machine.id}
                   />
                 ))}
@@ -74,6 +84,8 @@ function Branch({
   count,
   level,
   defaultOpen,
+  href,
+  current = false,
   children,
 }: {
   label: string
@@ -81,31 +93,75 @@ function Branch({
   level: 'sector' | 'area'
   /** Closed unless it holds the machine selected in the URL. */
   defaultOpen: boolean
+  /** Areas: the name shows that area in the middle view; the chevron only folds (#53). */
+  href?: string
+  current?: boolean
   children: ReactNode
 }) {
+  const t = useTranslations('shell')
   const [open, setOpen] = useState(defaultOpen)
+  const chevron = (
+    <ChevronDown
+      aria-hidden="true"
+      className={cn('size-4 shrink-0 text-icon-default', !open && '-rotate-90')}
+    />
+  )
+  // On the current (bg/selected) row tertiary drops below 4.5:1, so it steps up (TD-014).
+  const countLabel = (
+    <span className={cn('type-mono-sm', current ? 'text-text-secondary' : 'text-text-tertiary')}>
+      {count}
+    </span>
+  )
 
   return (
     <li>
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => {
-          setOpen((value) => !value)
-        }}
-        className={cn(
-          rowClasses,
-          level === 'sector' ? 'pl-2 type-label-sm' : 'pl-6 type-body-dense',
-          'text-text-primary hover:bg-bg-muted',
-        )}
-      >
-        <ChevronDown
-          aria-hidden="true"
-          className={cn('size-4 shrink-0 text-icon-default', !open && '-rotate-90')}
-        />
-        <span className="min-w-0 flex-1 truncate">{label}</span>
-        <span className="type-mono-sm text-text-tertiary">{count}</span>
-      </button>
+      {href ? (
+        <div className={cn(rowClasses, 'gap-0 pr-0 pl-4')}>
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-label={t('toggleArea', { name: label })}
+            onClick={() => {
+              setOpen((value) => !value)
+            }}
+            className="flex size-control-sm shrink-0 items-center justify-center rounded-sm hover:bg-bg-muted"
+          >
+            {chevron}
+          </button>
+          <Link
+            href={href as Route}
+            scroll={false}
+            aria-current={current ? 'page' : undefined}
+            onClick={() => {
+              setOpen(true)
+            }}
+            className={cn(
+              'flex h-full min-w-0 flex-1 items-center gap-2 rounded-sm pr-2 pl-1 type-body-dense',
+              current ? 'bg-bg-selected text-text-brand' : 'text-text-primary hover:bg-bg-muted',
+            )}
+          >
+            <span className="min-w-0 flex-1 truncate">{label}</span>
+            {countLabel}
+          </Link>
+        </div>
+      ) : (
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => {
+            setOpen((value) => !value)
+          }}
+          className={cn(
+            rowClasses,
+            level === 'sector' ? 'pl-2 type-label-sm' : 'pl-6 type-body-dense',
+            'text-text-primary hover:bg-bg-muted',
+          )}
+        >
+          {chevron}
+          <span className="min-w-0 flex-1 truncate">{label}</span>
+          {countLabel}
+        </button>
+      )}
       {open ? <ul className="flex flex-col gap-0.5 pt-0.5">{children}</ul> : null}
     </li>
   )
