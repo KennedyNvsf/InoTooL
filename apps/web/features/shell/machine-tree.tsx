@@ -15,7 +15,8 @@ import { panelTriggerKey, readPanel, withPanel } from './panel-url'
 
 /**
  * Sidebar tree (Figma Tree item 19:100): Sector → Working area → Machine, desktop only
- * (1280 px and up). Sectors and areas fold open and closed and show a count; a machine shows
+ * (1280 px and up). Sectors and areas start closed and fold open on click, with a count; only
+ * the path to a machine selected through the URL starts open (#50). A machine shows
  * its health mark and the time to its next maintenance, and opens its panel. The area prefix
  * is implied by the tree, so machines show only their name here. Indents of 24 and 44 px are
  * the drawn values.
@@ -33,9 +34,21 @@ export function MachineTree() {
     >
       <ul className="flex flex-col gap-0.5">
         {DEMO_SECTORS.map((sector) => (
-          <Branch key={sector.id} label={sector.name} count={machineCount(sector)} level="sector">
+          <Branch
+            key={sector.id}
+            label={sector.name}
+            count={machineCount(sector)}
+            level="sector"
+            defaultOpen={selected?.sector.id === sector.id}
+          >
             {sector.areas.map((area) => (
-              <Branch key={area.id} label={area.name} count={area.machines.length} level="area">
+              <Branch
+                key={area.id}
+                label={area.name}
+                count={area.machines.length}
+                level="area"
+                defaultOpen={selected?.area.id === area.id}
+              >
                 {area.machines.map((machine) => (
                   <MachineLeaf
                     key={machine.id}
@@ -60,14 +73,17 @@ function Branch({
   label,
   count,
   level,
+  defaultOpen,
   children,
 }: {
   label: string
   count: number
   level: 'sector' | 'area'
+  /** Closed unless it holds the machine selected in the URL. */
+  defaultOpen: boolean
   children: ReactNode
 }) {
-  const [open, setOpen] = useState(true)
+  const [open, setOpen] = useState(defaultOpen)
 
   return (
     <li>
