@@ -205,7 +205,8 @@
     "shared": "Partilhado",
     "sharedEnding": "Partilhado · sessão termina em {minutes} min",
     "sharedAnnounce": "Dispositivo partilhado: a sessão termina em {minutes} min sem utilização.",
-    "searchShort": "Procurar"
+    "searchShort": "Procurar",
+    "toggleArea": "Mostrar ou esconder as máquinas de {name}"
   },
   "offline": {
     "title": "Sem ligação",

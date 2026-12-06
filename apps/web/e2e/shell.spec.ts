@@ -79,6 +79,43 @@ test.describe('app shell', () => {
     await expect(tree.getByRole('link', { name: /Lam3/ })).toBeVisible()
   })
 
+  test('a machine from another area moves the middle view to its area (#53)', async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop-chromium', 'The tree shows from 1280 px.')
+    await page.goto('/sectors?area=lam-f1')
+    await expect(page.getByRole('heading', { level: 1, name: 'Fiação 1' })).toBeVisible()
+    const tree = page.getByRole('navigation', { name: 'Machines' })
+    await tree.getByRole('button', { name: /Contínuos/ }).click()
+    await tree.getByRole('button', { name: 'Show or hide the machines in Fiação 2' }).click()
+    await tree.getByRole('link', { name: /Cont4/ }).click()
+
+    await expect(page).toHaveURL(/area=cont-f2/)
+    await expect(page).toHaveURL(/machine=cont-f2-cont4/)
+    await expect(page.getByRole('heading', { level: 1, name: 'Fiação 2' })).toBeVisible()
+    await expect(page.getByRole('main').getByText('Contínuos', { exact: true })).toBeVisible()
+    await expect(page.getByRole('main').getByRole('link', { name: /F2 · Cont4/ })).toHaveAttribute(
+      'aria-current',
+      'true',
+    )
+  })
+
+  test('clicking an area in the tree shows it and marks it current (#53)', async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop-chromium', 'The tree shows from 1280 px.')
+    await page.goto('/sectors?area=lam-f1')
+    const tree = page.getByRole('navigation', { name: 'Machines' })
+    await tree.getByRole('button', { name: /Laminadores/ }).click()
+    const area = tree.getByRole('link', { name: /Fiação 2/ })
+    await area.click()
+
+    await expect(page).toHaveURL(/area=lam-f2/)
+    await expect(page.getByRole('heading', { level: 1, name: 'Fiação 2' })).toBeVisible()
+    await expect(area).toHaveAttribute('aria-current', 'page')
+    await expect(tree.getByRole('link', { name: /Lam1/ })).toBeVisible()
+  })
+
   test('the skip link is the first stop and moves focus to the main content', async ({ page }) => {
     await page.goto('/sectors?area=lam-f1')
     await page.keyboard.press('Tab')
