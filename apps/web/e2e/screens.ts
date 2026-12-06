@@ -56,4 +56,7 @@ export const screens: readonly Screen[] = [
   { name: 'team · preview', path: '/dev/team' },
   { name: 'team · person', path: '/dev/team?person=p3' },
   { name: 'team · add person', path: '/dev/team?person=new' },
+  // Dev-only: the opening screen AC-07/09 and its slow state AC-08 (#40).
+  { name: 'opening', path: '/dev/loading' },
+  { name: 'opening · slow', path: '/dev/loading?phase=slow' },
 ]

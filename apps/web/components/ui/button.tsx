@@ -11,7 +11,7 @@ import {
   type ButtonVariantProps,
   type IconButtonVariantProps,
 } from './button-variants'
-import { Spinner } from './spinner'
+import { Loader } from './loader'
 
 type ButtonProps = ComponentProps<'button'> &
   ButtonVariantProps & {
@@ -19,7 +19,7 @@ type ButtonProps = ComponentProps<'button'> &
     icon?: ReactNode
     /**
      * Work in progress: the button is busy and ignores clicks, keeps its label (so its width
-     * doesn't jump) and shows a spinner after 300 ms in place of the icon.
+     * doesn't jump) and shows the loader after 300 ms in place of the icon.
      */
     loading?: boolean
     /** Render the child element (e.g. a `Link`) with button styles instead of a `<button>`. */
@@ -69,7 +69,14 @@ export function Button({
           : props.onClick
       }
     >
-      {loading ? <Spinner /> : icon}
+      {loading ? (
+        <Loader
+          size="sm"
+          tone={variant === 'secondary' || variant === 'ghost' ? 'brand' : 'inverse'}
+        />
+      ) : (
+        icon
+      )}
       {children}
     </button>
   )
