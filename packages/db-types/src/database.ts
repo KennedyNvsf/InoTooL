@@ -99,6 +99,49 @@ export type Database = {
           },
         ]
       }
+      machine_templates: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          model_name: string
+          sector_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          model_name: string
+          sector_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          model_name?: string
+          sector_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'machine_templates_created_by_fkey'
+            columns: ['created_by']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'machine_templates_sector_id_fkey'
+            columns: ['sector_id']
+            isOneToOne: false
+            referencedRelation: 'sectors'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       not_me_links: {
         Row: {
           browser: string
@@ -234,6 +277,57 @@ export type Database = {
             columns: ['recipient_id']
             isOneToOne: false
             referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      plans: {
+        Row: {
+          created_at: string
+          id: string
+          interval_days: number | null
+          interval_hours: number | null
+          is_active: boolean
+          name: string
+          position: number
+          template_id: string
+          updated_at: string
+          warn_days: number | null
+          warn_hours: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          interval_days?: number | null
+          interval_hours?: number | null
+          is_active?: boolean
+          name: string
+          position?: number
+          template_id: string
+          updated_at?: string
+          warn_days?: number | null
+          warn_hours?: number | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          interval_days?: number | null
+          interval_hours?: number | null
+          is_active?: boolean
+          name?: string
+          position?: number
+          template_id?: string
+          updated_at?: string
+          warn_days?: number | null
+          warn_hours?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'plans_template_id_fkey'
+            columns: ['template_id']
+            isOneToOne: false
+            referencedRelation: 'machine_templates'
             referencedColumns: ['id']
           },
         ]
@@ -386,6 +480,49 @@ export type Database = {
         }
         Relationships: []
       }
+      template_versions: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          fields: NonNullable<Json>
+          id: string
+          template_id: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          fields: NonNullable<Json>
+          id?: string
+          template_id: string
+          version: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          fields?: NonNullable<Json>
+          id?: string
+          template_id?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'template_versions_created_by_fkey'
+            columns: ['created_by']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'template_versions_template_id_fkey'
+            columns: ['template_id']
+            isOneToOne: false
+            referencedRelation: 'machine_templates'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       working_areas: {
         Row: {
           created_at: string
@@ -481,6 +618,13 @@ export type Database = {
           is_first_sign_in: boolean
           is_new_device: boolean
           session_id: string
+        }[]
+      }
+      publish_template_version: {
+        Args: { p_fields: Json; p_template_id: string }
+        Returns: {
+          version: number
+          version_id: string
         }[]
       }
       team_create_profile: {
