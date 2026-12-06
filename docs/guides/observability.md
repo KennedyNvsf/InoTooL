@@ -52,6 +52,12 @@ when a DSN is set (`lib/security/csp.ts`, docs/guides/security.md).
 
 ## Checking it
 
-On a preview with the DSN set, throw a test error from a page and from a Server Action. Both
-appear in Sentry under `preview`, with a readable stack trace (source maps) and no email, work
-ID or IP address on the event.
+On a preview with the DSN set:
+
+- **Server:** signed in as a Team Lead, open `/api/sentry-check`. It throws on purpose (anyone
+  else gets a 404), and `onRequestError` reports it.
+- **Browser:** on any page, run `setTimeout(() => { throw new Error('Sentry browser check') })`
+  in the console; Sentry's global error handler reports it.
+
+Both appear under `preview` with a readable stack trace (source maps) and no email, work ID or
+IP address on the event.
