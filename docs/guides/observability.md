@@ -27,7 +27,7 @@ is optional: with no DSN the SDK stays off, so local development and CI run with
 
 ## Privacy
 
-Two layers:
+Three layers:
 
 1. **Collect nothing personal** (`dataCollection`): no user info, cookies, headers, request
    bodies, query strings or local variables. People are identified by profile UUID only.
@@ -36,6 +36,16 @@ Two layers:
    in URLs and query strings; values under sensitive keys (email, work ID, password, token,
    secret, cookie, authorization, session); request cookies, bodies and auth headers; any user
    field but the id. No IP address is kept.
+
+3. **Sentry's own server-side settings** (Organization → Security & Privacy): _Require Data
+   Scrubber_, _Require Using Default Scrubbers_ and _Prevent Storing of IP Addresses_ are on, so
+   Sentry also scrubs on its side and doesn't store the IP or derive a location from it.
+
+## Known noise on previews
+
+Vercel previews are behind Vercel's login, so `/serwist/sw.js` answers with a redirect and the
+service worker can't register there (`SecurityError: … behind a redirect`). It doesn't happen in
+production; mark that issue «Ignore» in Sentry if it gets noisy.
 
 ## CSP
 
