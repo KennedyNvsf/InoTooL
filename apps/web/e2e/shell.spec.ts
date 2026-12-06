@@ -56,6 +56,29 @@ test.describe('app shell', () => {
     await expect(page).not.toHaveURL(/panel=/)
   })
 
+  test('the sectors tree starts closed and opens on click (#50)', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop-chromium', 'The tree shows from 1280 px.')
+    await page.goto('/sectors?area=lam-f1')
+    const tree = page.getByRole('navigation', { name: 'Machines' })
+    const sector = tree.getByRole('button', { name: /Laminadores/ })
+    await expect(sector).toHaveAttribute('aria-expanded', 'false')
+    await expect(tree.getByRole('button', { name: /Fiação 1/ })).toHaveCount(0)
+    await sector.click()
+    await expect(sector).toHaveAttribute('aria-expanded', 'true')
+    await expect(tree.getByRole('button', { name: /Fiação 1/ }).first()).toBeVisible()
+  })
+
+  test('a link to a machine opens its path in the tree (#50)', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop-chromium', 'The tree shows from 1280 px.')
+    await page.goto(PANEL_URL)
+    const tree = page.getByRole('navigation', { name: 'Machines' })
+    await expect(tree.getByRole('button', { name: /Laminadores/ })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
+    await expect(tree.getByRole('link', { name: /Lam3/ })).toBeVisible()
+  })
+
   test('the skip link is the first stop and moves focus to the main content', async ({ page }) => {
     await page.goto('/sectors?area=lam-f1')
     await page.keyboard.press('Tab')
