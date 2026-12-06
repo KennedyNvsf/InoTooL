@@ -99,6 +99,58 @@ export type Database = {
           },
         ]
       }
+      guides: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          machine_id: string
+          position: number
+          storage_path: string | null
+          title: string
+          updated_at: string
+          youtube_url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          machine_id: string
+          position?: number
+          storage_path?: string | null
+          title: string
+          updated_at?: string
+          youtube_url?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          machine_id?: string
+          position?: number
+          storage_path?: string | null
+          title?: string
+          updated_at?: string
+          youtube_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'guides_created_by_fkey'
+            columns: ['created_by']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'guides_machine_id_fkey'
+            columns: ['machine_id']
+            isOneToOne: false
+            referencedRelation: 'machines'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       machine_templates: {
         Row: {
           created_at: string
@@ -138,6 +190,78 @@ export type Database = {
             columns: ['sector_id']
             isOneToOne: false
             referencedRelation: 'sectors'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      machines: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          external_key: string
+          id: string
+          is_active: boolean
+          name: string
+          position: number
+          sector_id: string
+          template_id: string
+          updated_at: string
+          working_area_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          external_key?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          position?: number
+          sector_id: string
+          template_id: string
+          updated_at?: string
+          working_area_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          external_key?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          position?: number
+          sector_id?: string
+          template_id?: string
+          updated_at?: string
+          working_area_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'machines_created_by_fkey'
+            columns: ['created_by']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'machines_sector_id_fkey'
+            columns: ['sector_id']
+            isOneToOne: false
+            referencedRelation: 'sectors'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'machines_template_in_sector_fkey'
+            columns: ['template_id', 'sector_id']
+            isOneToOne: false
+            referencedRelation: 'machine_templates'
+            referencedColumns: ['id', 'sector_id']
+          },
+          {
+            foreignKeyName: 'machines_working_area_id_fkey'
+            columns: ['working_area_id']
+            isOneToOne: false
+            referencedRelation: 'working_areas'
             referencedColumns: ['id']
           },
         ]
