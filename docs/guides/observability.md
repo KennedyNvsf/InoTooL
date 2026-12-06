@@ -40,6 +40,7 @@ Three layers:
 3. **Sentry's own server-side settings** (Organization → Security & Privacy): _Require Data
    Scrubber_, _Require Using Default Scrubbers_ and _Prevent Storing of IP Addresses_ are on, so
    Sentry also scrubs on its side and doesn't store the IP or derive a location from it.
+   _Allow Shared Issues_ is off, so nobody can make a public link to an error's details.
 
 ## Known noise on previews
 
