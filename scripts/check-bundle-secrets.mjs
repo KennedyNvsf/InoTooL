@@ -19,6 +19,7 @@ const SERVER_ONLY_NAMES = [
   'VAPID_PRIVATE_KEY',
   'DISPATCHER_SECRET',
   'NAO_FUI_EU_TOKEN_SECRET',
+  'SENTRY_AUTH_TOKEN',
 ]
 
 const patterns = [
@@ -29,6 +30,8 @@ const patterns = [
 
 const secretValue = process.env.SUPABASE_SECRET_KEY
 if (secretValue) patterns.push({ label: 'SUPABASE_SECRET_KEY value', test: secretValue })
+const sentryToken = process.env.SENTRY_AUTH_TOKEN
+if (sentryToken) patterns.push({ label: 'SENTRY_AUTH_TOKEN value', test: sentryToken })
 
 async function* files(dir) {
   let entries

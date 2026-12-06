@@ -11,7 +11,7 @@ or in this repository.
 | Supabase staging + production | Database, auth, storage      | INOVAFIL org in a dedicated InoTooL account, held by NortBrand | INOVAFIL (account handed over)        | Free → review 15 Jan 2027 | Monthly if paid | NortBrand team as Developer members           |
 | Resend                        | Transactional email          | NortBrand                                                      | INOVAFIL                              | Free                      | —               | NortBrand                                     |
 | VAPID key pair                | Web push                     | Generated in the app's env                                     | Stays with the production project     | —                         | —               | Server env only                               |
-| Sentry (if confirmed)         | Error tracking               | NortBrand                                                      | INOVAFIL                              | Free                      | —               | NortBrand                                     |
+| Sentry (EU region)            | Error tracking               | NortBrand, via the InoTooL Gmail                               | INOVAFIL                              | Free                      | —               | NortBrand                                     |
 | DNS `inovafil.pt`             | App subdomain, email records | INOVAFIL                                                       | INOVAFIL                              | INOVAFIL                  | INOVAFIL        | INOVAFIL contact (to be named)                |
 
 Transfer steps are part of `docs/guides/go-live.md`.

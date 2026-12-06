@@ -24,6 +24,16 @@ describe('buildCsp', () => {
     expect(directive(policy, 'frame-src')).toBe('frame-src https://www.youtube-nocookie.com')
   })
 
+  it('adds the Sentry ingest host only when a DSN is set', () => {
+    const policy = buildCsp({
+      ...base,
+      sentryDsn: 'https://key@o123.ingest.de.sentry.io/456',
+    })
+    expect(directive(policy, 'connect-src')).toBe(
+      "connect-src 'self' https://ref.supabase.co https://o123.ingest.de.sentry.io",
+    )
+  })
+
   it('blocks framing, plugins and foreign forms and base URLs', () => {
     const policy = buildCsp(base)
     expect(directive(policy, 'frame-ancestors')).toBe("frame-ancestors 'none'")

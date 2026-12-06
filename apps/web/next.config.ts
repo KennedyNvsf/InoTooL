@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next'
+import { withSentryConfig } from '@sentry/nextjs/config'
 import { withSerwist } from '@serwist/turbopack'
 import createNextIntlPlugin from 'next-intl/plugin'
 
@@ -46,4 +47,17 @@ const nextConfig: NextConfig = {
 
 const withNextIntl = createNextIntlPlugin('./i18n/request.ts')
 
-export default withSerwist(withNextIntl(nextConfig))
+/**
+ * Sentry (#11): uploads source maps from the production build when SENTRY_AUTH_TOKEN, SENTRY_ORG
+ * and SENTRY_PROJECT are set (Vercel), then deletes the client maps so they are never served.
+ * Without them the build runs as before. docs/guides/observability.md
+ */
+export default withSentryConfig(withSerwist(withNextIntl(nextConfig)), {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: !process.env.CI,
+  widenClientFileUpload: true,
+  sourcemaps: { upload: Boolean(process.env.SENTRY_AUTH_TOKEN), delete: true },
+  telemetry: false,
+})

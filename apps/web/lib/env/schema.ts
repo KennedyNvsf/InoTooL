@@ -10,6 +10,12 @@ export const publicEnvSchema = z.object({
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().startsWith('sb_publishable_'),
   NEXT_PUBLIC_VAPID_PUBLIC_KEY: z.string().min(1),
   NEXT_PUBLIC_APP_URL: z.url(),
+  // Sentry (#11): the browser SDK needs the DSN, which is public by design. Optional: without
+  // it Sentry stays off (docs/guides/observability.md).
+  NEXT_PUBLIC_SENTRY_DSN: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.url().optional(),
+  ),
 })
 
 export const serverEnvSchema = z.object({
@@ -37,7 +43,16 @@ export const serverEnvSchema = z.object({
   DISPATCHER_SECRET: z.string().min(32),
   NAO_FUI_EU_TOKEN_SECRET: z.string().min(32),
   // Optional: an empty value in .env counts as unset.
-  SENTRY_DSN: z.preprocess((value) => (value === '' ? undefined : value), z.url().optional()),
+  // Build-time only (source map upload); never read at runtime or bundled.
+  SENTRY_AUTH_TOKEN: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.string().optional(),
+  ),
+  SENTRY_ORG: z.preprocess((value) => (value === '' ? undefined : value), z.string().optional()),
+  SENTRY_PROJECT: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.string().optional(),
+  ),
   // Content-Security-Policy mode (#30): report-only by default on previews, enforced elsewhere;
   // set `enforce` on previews once they show no violations (docs/guides/security.md).
   CSP_MODE: z.preprocess(
