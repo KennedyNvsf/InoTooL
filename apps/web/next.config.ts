@@ -59,5 +59,11 @@ export default withSentryConfig(withSerwist(withNextIntl(nextConfig)), {
   silent: !process.env.CI,
   widenClientFileUpload: true,
   sourcemaps: { upload: Boolean(process.env.SENTRY_AUTH_TOKEN), delete: true },
+  // No tunnel through our own domain (out of scope, #11): the SDK would otherwise add a
+  // /sentry-tunnel route on Vercel builds. The browser reports straight to the EU ingest host,
+  // which the CSP allows when a DSN is set. `false` is the SDK's only switch for this; its
+  // replacement (`tunnel: true`) turns a tunnel on, not off.
+  // eslint-disable-next-line @typescript-eslint/no-deprecated
+  tunnelRoute: false,
   telemetry: false,
 })
