@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { sharedIdleMs } from '@/features/auth/shared-session'
 import { SharedSessionTimer } from '@/features/auth/shared-session-timer'
 import { BottomTabBar, PhoneAppBar } from '@/features/shell/phone-bars'
+import { SentryUser } from '@/features/shell/sentry-user'
 import { Rail } from '@/features/shell/rail'
 import { PAGE_PANEL_SLOT } from '@/features/shell/panel-url'
 import { RightPanel } from '@/features/shell/right-panel'
@@ -32,6 +33,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   return (
     <SharedSessionTimer idleMs={idleMs}>
       <div className="flex h-dvh flex-col bg-bg-default">
+        <SentryUser id={person.id} />
         <SkipLink />
         <TopBar user={user} />
         <PhoneAppBar user={user} />

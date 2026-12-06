@@ -19,11 +19,12 @@ export async function proxy(request: NextRequest) {
   const csp = buildCsp({
     nonce: createNonce(),
     supabaseUrl: getPublicEnv().NEXT_PUBLIC_SUPABASE_URL,
+    sentryDsn: getPublicEnv().NEXT_PUBLIC_SENTRY_DSN,
     dev: process.env.NODE_ENV === 'development',
     https: request.nextUrl.protocol === 'https:',
   })
   const cspHeader = cspHeaderName(
-    cspMode({ VERCEL_ENV: process.env['VERCEL_ENV'], CSP_MODE: process.env['CSP_MODE'] }),
+    cspMode({ VERCEL_ENV: process.env.VERCEL_ENV, CSP_MODE: process.env['CSP_MODE'] }),
   )
 
   const { response, user, ended } = await refreshSession(request, {

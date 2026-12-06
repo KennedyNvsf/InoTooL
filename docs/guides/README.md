@@ -15,6 +15,7 @@ changes its topic.
 | [environments.md](environments.md)   | Local, staging and production Supabase; keys, ownership, migrations         |
 | [design-tokens.md](design-tokens.md) | Figma Foundations → CSS variables, Tailwind utilities and motion tokens     |
 | [notifications.md](notifications.md) | Outbox, dispatcher, retries, test-inbox rule, email templates, setup        |
+| [observability.md](observability.md) | Sentry error tracking, PII scrubbing, source maps, environment              |
 | [pwa.md](pwa.md)                     | Manifest, icons, service worker, cache rules, offline page, updates         |
 | [security.md](security.md)           | Content-Security-Policy with nonces, report-only rollout, other headers     |
 | [team.md](team.md)                   | Team page: adding people, roles, sector access, deactivation, permissions   |

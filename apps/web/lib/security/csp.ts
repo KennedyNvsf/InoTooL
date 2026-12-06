@@ -12,10 +12,13 @@ export type CspOptions = {
   dev: boolean
   /** Served over HTTPS: upgrade any stray http:// subresource. Off on the local e2e server. */
   https: boolean
+  /** NEXT_PUBLIC_SENTRY_DSN: the browser sends error reports to its ingest host (#11). */
+  sentryDsn?: string
 }
 
-export function buildCsp({ nonce, supabaseUrl, dev, https }: CspOptions): string {
+export function buildCsp({ nonce, supabaseUrl, dev, https, sentryDsn }: CspOptions): string {
   const supabase = new URL(supabaseUrl).origin
+  const sentry = sentryDsn ? new URL(sentryDsn).origin : null
   const directives: Record<string, string[]> = {
     'default-src': ["'self'"],
     // Only scripts carrying this request's nonce, and what they load ('strict-dynamic').
@@ -30,7 +33,7 @@ export function buildCsp({ nonce, supabaseUrl, dev, https }: CspOptions): string
     'style-src': ["'self'", "'unsafe-inline'"],
     'img-src': ["'self'", 'blob:', 'data:'],
     'font-src': ["'self'"],
-    'connect-src': ["'self'", supabase],
+    'connect-src': ["'self'", supabase, ...(sentry ? [sentry] : [])],
     // Guide videos from the company YouTube channel, privacy-enhanced mode (M3).
     'frame-src': ['https://www.youtube-nocookie.com'],
     'worker-src': ["'self'"],

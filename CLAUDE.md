@@ -198,12 +198,14 @@ docs/                  technical-architecture-brief.md, design-direction-brief.m
 ## Environment variables
 
 Public: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_…`),
-`NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `NEXT_PUBLIC_APP_URL`.
+`NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SENTRY_DSN` (optional; a DSN is
+public by design).
 Server-only: `SUPABASE_SECRET_KEY` (`sb_secret_…`), `RESEND_API_KEY`, `EMAIL_FROM`,
 `EMAIL_TEST_INBOX`, `EMAIL_DELIVERY` (`live` only on production; docs/guides/notifications.md),
 `CSP_MODE` (`enforce` / `report-only`; docs/guides/security.md),
 `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `DISPATCHER_SECRET`, `NAO_FUI_EU_TOKEN_SECRET`,
-`SENTRY_DSN` (if confirmed). Test only: `E2E_MODE` (set by Playwright, never on
+`SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT` (build-time, source maps;
+docs/guides/observability.md). Test only: `E2E_MODE` (set by Playwright, never on
 Vercel). All validated with Zod at startup (`apps/web/lib/env/`,
 `instrumentation.ts`). Supabase's legacy anon/service_role keys are retired (ADR-003).
 
@@ -227,6 +229,7 @@ Vercel). All validated with Zod at startup (`apps/web/lib/env/`,
 | Vercel | Pro (NortBrand team, existing) | Project added to NortBrand's team; no extra seat | 15 Jan 2027 |
 | Supabase | Free (staging + production) | Build phase; free projects pause when idle and have no daily backups | 15 Jan 2027 |
 | Resend | Free (3,000/month, 100/day) | About 20 técnicos: a busy day can approach 100 (brief §24) | 15 Jan 2027, then monthly |
+| Sentry | Developer (free), EU region, under the InoTooL Gmail | Errors only (no tracing, no Replay); 5,000 errors/month | 15 Jan 2027 |
 | GitHub | Free, private repo | 2,000 Actions min/month | At 70 % usage |
 
 Free tiers are logged here and in `docs/tech-debt.md` with a review date. Accounts are held by
