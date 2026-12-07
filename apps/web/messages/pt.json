@@ -435,10 +435,10 @@
   "floor": {
     "overline": "Piso",
     "title": "Setores",
-    "summary": "{sectors, plural, one {# setor} other {# setores}} · {areas, plural, one {# área} other {# áreas}} · {machines, plural, one {# máquina} other {# máquinas}}",
+    "summary": "{sectors, plural, =0 {0 setores} one {# setor} other {# setores}} · {areas, plural, =0 {0 áreas} one {# área} other {# áreas}} · {machines, plural, =0 {0 máquinas} one {# máquina} other {# máquinas}}",
     "addArea": "Adicionar área",
     "addSector": "Adicionar setor",
-    "machines": "{count, plural, one {# máquina} other {# máquinas}}",
+    "machines": "{count, plural, =0 {0 máquinas} one {# máquina} other {# máquinas}}",
     "models": "{count, plural, one {Modelo} other {Modelos}} · {names}",
     "noModel": "Sem modelo de máquina ainda",
     "countOk": "{count} em dia",

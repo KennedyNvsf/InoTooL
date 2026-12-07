@@ -32,6 +32,26 @@ export const screens: readonly Screen[] = [
   // App shell (#7), behind sign-in from #23; static demo data until M3.
   { name: 'overview', path: '/', role: 'team_lead' },
   { name: 'my tasks', path: '/my-tasks', role: 'team_lead' },
+  // Setores TL-08 / TL-09 and the Team Lead's forms from the database (#59).
+  { name: 'sectors · overview', path: '/sectors', role: 'team_lead' },
+  { name: 'sectors · overview (técnico)', path: '/sectors', role: 'tecnico' },
+  {
+    name: 'sectors · sector',
+    path: '/sectors?sector=00000000-0000-4000-8000-000000001002',
+    role: 'team_lead',
+  },
+  { name: 'sectors · add sector', path: '/sectors?edit=new-sector', role: 'team_lead' },
+  { name: 'sectors · add area', path: '/sectors?edit=new-area', role: 'team_lead' },
+  {
+    name: 'sectors · edit sector',
+    path: '/sectors?sector=00000000-0000-4000-8000-000000001001&edit=sector:00000000-0000-4000-8000-000000001001',
+    role: 'team_lead',
+  },
+  {
+    name: 'sectors · edit area',
+    path: '/sectors?edit=area:00000000-0000-4000-8000-000000002002',
+    role: 'team_lead',
+  },
   { name: 'sectors', path: '/sectors?area=lam-f1', role: 'team_lead' },
   {
     name: 'sectors · machine panel',
@@ -56,6 +76,16 @@ export const screens: readonly Screen[] = [
   { name: 'team · preview', path: '/dev/team' },
   { name: 'team · person', path: '/dev/team?person=p3' },
   { name: 'team · add person', path: '/dev/team?person=new' },
+  // Dev-only: Setores TL-08 / TL-09 with the Figma example data (#59).
+  { name: 'sectors · preview', path: '/dev/sectors' },
+  {
+    name: 'sectors · preview sector',
+    path: '/dev/sectors?sector=00000000-0000-4000-8000-0000000d1001',
+  },
+  {
+    name: 'sectors · preview empty',
+    path: '/dev/sectors?sector=00000000-0000-4000-8000-0000000d1003',
+  },
   // Dev-only: the opening screen AC-07/09 and its slow state AC-08 (#40).
   { name: 'opening', path: '/dev/loading' },
   { name: 'opening · slow', path: '/dev/loading?phase=slow' },

@@ -42,8 +42,8 @@ describe('floor counts', () => {
     })
   })
 
-  it('counts a shared area once in the totals', () => {
-    expect(floorTotals([laminadores, penteadeiras])).toEqual({ sectors: 2, areas: 2, machines: 3 })
+  it('counts an area once per sector that has it, as Figma does', () => {
+    expect(floorTotals([laminadores, penteadeiras])).toEqual({ sectors: 2, areas: 3, machines: 3 })
   })
 })
 

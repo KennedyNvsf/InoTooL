@@ -40,12 +40,14 @@ export function healthCounts(machines: readonly FloorMachine[]): Record<HealthSt
   return counts
 }
 
-/** «3 setores · 5 áreas · 30 máquinas»: areas count once even when several sectors share one. */
+/**
+ * «3 setores · 5 áreas · 30 máquinas» (Figma 161:2915): an area counts once per sector that has
+ * it, as the cards list it (Fiação 1 in Laminadores and in Contínuos is two).
+ */
 export function floorTotals(sectors: readonly FloorSector[]) {
-  const areaIds = new Set(sectors.flatMap((sector) => sector.areas.map((area) => area.id)))
   return {
     sectors: sectors.length,
-    areas: areaIds.size,
+    areas: sectors.reduce((sum, sector) => sum + sector.areas.length, 0),
     machines: sectors.reduce((sum, sector) => sum + sectorMachines(sector).length, 0),
   }
 }
