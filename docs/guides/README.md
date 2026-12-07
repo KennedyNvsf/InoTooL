@@ -18,6 +18,7 @@ changes its topic.
 | [notifications.md](notifications.md) | Outbox, dispatcher, retries, test-inbox rule, email templates, setup        |
 | [observability.md](observability.md) | Sentry error tracking, PII scrubbing, source maps, environment              |
 | [pwa.md](pwa.md)                     | Manifest, icons, service worker, cache rules, offline page, updates         |
+| [scheduling.md](scheduling.md)       | Tasks, due and warning points, statuses, overdue sweep, machine health      |
 | [security.md](security.md)           | Content-Security-Policy with nonces, report-only rollout, other headers     |
 | [team.md](team.md)                   | Team page: adding people, roles, sector access, deactivation, permissions   |
 | [testing.md](testing.md)             | Unit, database and e2e layers; the shared screen and accessibility harness  |
