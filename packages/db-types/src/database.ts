@@ -289,6 +289,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: 'machines_area_in_sector_fkey'
+            columns: ['sector_id', 'working_area_id']
+            isOneToOne: false
+            referencedRelation: 'sector_areas'
+            referencedColumns: ['sector_id', 'working_area_id']
+          },
+          {
             foreignKeyName: 'machines_created_by_fkey'
             columns: ['created_by']
             isOneToOne: false
@@ -609,9 +616,47 @@ export type Database = {
           },
         ]
       }
+      sector_areas: {
+        Row: {
+          created_at: string
+          position: number
+          sector_id: string
+          working_area_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          position?: number
+          sector_id: string
+          working_area_id: string
+        }
+        Update: {
+          created_at?: string
+          position?: number
+          sector_id?: string
+          working_area_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'sector_areas_sector_id_fkey'
+            columns: ['sector_id']
+            isOneToOne: false
+            referencedRelation: 'sectors'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'sector_areas_working_area_id_fkey'
+            columns: ['working_area_id']
+            isOneToOne: false
+            referencedRelation: 'working_areas'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       sectors: {
         Row: {
           created_at: string
+          created_by: string | null
           id: string
           name: string
           position: number
@@ -619,17 +664,27 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          created_by?: string | null
           id?: string
           name: string
           position?: number
         }
         Update: {
           created_at?: string
+          created_by?: string | null
           id?: string
           name?: string
           position?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: 'sectors_created_by_fkey'
+            columns: ['created_by']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
       }
       sign_in_attempts: {
         Row: {

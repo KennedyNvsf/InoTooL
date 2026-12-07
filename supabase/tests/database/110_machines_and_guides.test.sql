@@ -24,6 +24,9 @@ insert into public.sectors (id, name, position) values
 insert into public.working_areas (id, name, short_code, position) values
   ('bbbbbbbb-5555-4000-8000-000000000001', 'Área MG 1', 'MGA', 91),
   ('bbbbbbbb-5555-4000-8000-000000000002', 'Área MG 2', 'MGB', 92);
+insert into public.sector_areas (sector_id, working_area_id) values
+  ('bbbbbbbb-3333-4000-8000-000000000001', 'bbbbbbbb-5555-4000-8000-000000000001'),
+  ('bbbbbbbb-3333-4000-8000-000000000001', 'bbbbbbbb-5555-4000-8000-000000000002');
 insert into public.machine_templates (id, sector_id, model_name) values
   ('bbbbbbbb-4444-4000-8000-000000000001', 'bbbbbbbb-3333-4000-8000-000000000001', 'Modelo MG 1'),
   ('bbbbbbbb-4444-4000-8000-000000000002', 'bbbbbbbb-3333-4000-8000-000000000002', 'Modelo MG 2');

@@ -25,6 +25,8 @@ insert into public.sector_access (profile_id, sector_id)
 values ('cccccccc-0000-4000-8000-00000000000a', 'cccccccc-3333-4000-8000-000000000001');
 insert into public.working_areas (id, name, short_code, position)
 values ('cccccccc-5555-4000-8000-000000000001', 'Área SC', 'SCA', 93);
+insert into public.sector_areas (sector_id, working_area_id)
+values ('cccccccc-3333-4000-8000-000000000001', 'cccccccc-5555-4000-8000-000000000001');
 insert into public.machine_templates (id, sector_id, model_name) values
   ('cccccccc-4444-4000-8000-000000000001', 'cccccccc-3333-4000-8000-000000000001', 'Modelo SC'),
   ('cccccccc-4444-4000-8000-000000000002', 'cccccccc-3333-4000-8000-000000000001', 'Modelo SC sem planos');

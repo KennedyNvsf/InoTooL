@@ -1,7 +1,7 @@
 # Floor model: templates, versioned fields and plans
 
 How InoTooL describes the spinning floor's machines before any maintenance is logged. Built
-across M3; this guide grows with each ticket (#55 templates and plans, #56 machines and guides).
+across M3; this guide grows with each ticket (#55 templates and plans, #56 machines and guides, #59 sectors and areas).
 
 ## The pieces
 
@@ -61,6 +61,34 @@ next number, so two saves at once can't both become version 3.
 - `is_active` and `position` let the Team Lead pause and order plans. Removing a plan cancels its
   open tasks; that rule lives with the scheduling engine (#57).
 
+## Sectors and areas (#59)
+
+- **Working areas are shared:** «Fiação 1» (short code F1) is one row in `working_areas`. The code
+  is unique and appears before machine names everywhere outside the tree («F1 · Lam1»).
+- **`sector_areas`** lists which areas each sector has, in order, even before any machine exists
+  («Penteadeiras · Fiação 1 · sem máquinas»). A machine's `(sector_id, working_area_id)` must be
+  one of these pairs (foreign key), and an area with machines can't be unlinked from its sector.
+- **`sectors.created_by`** feeds TL-09's «Criado hoje por N. Silva».
+
+### Screens
+
+| URL                                                                          | Screen                                                                                               |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `/sectors`                                                                   | TL-08: a card per sector with its health bar, counts, areas (one mark per machine) and «Abrir setor» |
+| `/sectors?sector=<id>`                                                       | TL-09: one sector; an empty state until its first machine                                            |
+| `?edit=new-sector`, `?edit=new-area`, `?edit=sector:<id>`, `?edit=area:<id>` | The Team Lead's forms in the right panel (a sheet below 1280 px)                                     |
+| `/sectors?area=<id>`                                                         | The area's machines: still demo data until #64 (TD-026)                                              |
+
+- **Data:** `features/floor/queries.ts` reads sectors, links, areas, active machines, templates and
+  `machine_health()` in parallel with the person's own session, and joins them into
+  `FloorSector[]` (`features/floor/types.ts`).
+- **Writes:** `features/floor/actions.ts` (server actions) validate with Zod and write with the Team
+  Lead's session; RLS refuses anyone else. Reordering swaps a row with its neighbour and renumbers
+  positions 1…n. Renaming an area renames it in every sector that has it (the panel says so).
+- **Who sees what:** everyone active sees TL-08/TL-09; only the Team Lead sees the actions and
+  the panels (an `?edit=` link opened by anyone else shows nothing).
+- **Not drawn yet:** the forms use the Team page's panel pattern (TD-025).
+
 ## Machines (#56)
 
 - One row per physical machine: sector, working area, template, `is_active`, `position`.
@@ -88,6 +116,10 @@ next number, so two saves at once can't both become version 3.
 
 - `supabase/tests/database/100_templates_and_plans.test.sql`: reads and writes per role, version
   numbering and immutability, plan interval rules.
+- `supabase/tests/database/140_sector_areas.test.sql`: linking per role, machines only in linked
+  areas, no unlinking an area with machines.
+- `apps/web/features/floor/types.test.ts` and `apps/web/e2e/floor.spec.ts`: counts, the `edit`
+  parameter, and a Team Lead adding, renaming and reordering a sector and its area.
 - `supabase/tests/database/110_machines_and_guides.test.sql`: names per area, template sector
   rule, generated key, guide content rules, bucket settings and Storage policies per role.
 - `packages/validation/src/template-fields.test.ts`: every field type and each rule above.
