@@ -94,7 +94,7 @@ select lives_ok($$select public.record_hours_reading('dddddddd-6666-4000-8000-00
 select throws_ok($$update public.hour_readings set reading = 1 where machine_id = 'dddddddd-6666-4000-8000-000000000001'$$,
   '42501', null, 'readings cannot be changed');
 
-execute 'reset role';
+reset role;
 select is(private.current_machine_hours('dddddddd-6666-4000-8000-000000000001'), 33300.0::numeric,
   'current hours are the latest reading');
 select throws_ok($$delete from public.hour_readings where machine_id = 'dddddddd-6666-4000-8000-000000000001'$$,
