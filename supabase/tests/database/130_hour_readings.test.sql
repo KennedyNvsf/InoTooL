@@ -31,6 +31,10 @@ insert into public.machines (id, name, sector_id, working_area_id, template_id) 
   ('dddddddd-6666-4000-8000-000000000001', 'Cont1', 'dddddddd-3333-4000-8000-000000000001',
    'dddddddd-5555-4000-8000-000000000001', 'dddddddd-4444-4000-8000-000000000001');
 
+-- The machine was added yesterday: its cycle starts before the readings below.
+update public.tasks set cycle_start_at = now() - interval '1 day'
+where machine_id = 'dddddddd-6666-4000-8000-000000000001';
+
 create function pg_temp.act_as(person uuid) returns void language plpgsql as $$
 begin
   execute 'reset role';
@@ -82,8 +86,6 @@ select is((select hours_reached_at from public.tasks where machine_id = 'ddddddd
   'hours reached is dated from the reading itself');
 select is((select health from public.machine_health(array['dddddddd-6666-4000-8000-000000000001']::uuid[])), 'due_soon',
   'machine health shows A vencer for a due task');
-select is(private.current_machine_hours('dddddddd-6666-4000-8000-000000000001'), 33260.0::numeric,
-  'current hours are the latest reading');
 
 -- Team Lead, append-only, MQTT dedupe.
 select pg_temp.act_as('dddddddd-0000-4000-8000-0000000000aa');
@@ -93,6 +95,8 @@ select throws_ok($$update public.hour_readings set reading = 1 where machine_id 
   '42501', null, 'readings cannot be changed');
 
 execute 'reset role';
+select is(private.current_machine_hours('dddddddd-6666-4000-8000-000000000001'), 33300.0::numeric,
+  'current hours are the latest reading');
 select throws_ok($$delete from public.hour_readings where machine_id = 'dddddddd-6666-4000-8000-000000000001'$$,
   '42501', null, 'readings cannot be deleted, even by the owner role');
 insert into public.hour_readings (machine_id, reading, read_at, source, external_id)
