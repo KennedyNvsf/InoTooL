@@ -31,7 +31,7 @@ A partial unique index (`tasks_one_open_per_machine_plan`) guarantees one open t
 - Day maths uses the **Lisbon date**, not UTC: a cycle started at 23:30 UTC on 1 July is
   already 2 July in Lisbon. Postgres (`at time zone 'Europe/Lisbon'`) and `Intl` in the domain
   package both handle DST.
-- Hour-based tasks need the machine's hours. Until the first reading (#58) `due_hours` stays
+- Hour-based tasks need the machine's hours. Until the machine's first reading `due_hours` stays
   empty; the first reading after a cycle starts becomes its starting hours.
 
 ## Statuses
@@ -69,6 +69,23 @@ deactivating, so history stays.
 Due-soon and overdue **notifications** are added in M4 with their email templates; tasks get
 assignees with TL-04.
 
+## Operating-hour readings (#58)
+
+`hour_readings` is **append-only** (a trigger refuses update and delete, even for the owner role).
+The machine's current hours are its latest reading by `read_at`.
+
+- **Recording:** `public.record_hours_reading(machine_id, reading, read_at default now())`. The
+  Team Lead on any machine; a técnico on machines in granted sectors or with a task assigned to
+  them; Consulta never (brief §3). `read_at` can't be more than 5 minutes in the future.
+- **Lower readings:** a manual reading below the latest reading at or before its `read_at` is
+  rejected with `hours_below_previous`. The same value again is fine.
+- **MQTT (phase 2):** `source = 'mqtt'` rows carry the message's `external_id`, unique, so a
+  repeated message counts once. The machine's stable `external_key` names the topic.
+- **Deadlines move:** every new reading recalculates the machine's open tasks. «Hours reached» is
+  dated from the earliest reading in the cycle at or above the target, so an offline reading that
+  arrives late still starts the overdue clock at the right moment.
+- The log form (M4) records its hours through the same table, with `log_id` set.
+
 ## Machine health
 
 `public.machine_health(machine_ids uuid[] default null)` returns per machine the worst open
@@ -90,3 +107,5 @@ Nobody writes tasks directly: only the functions and triggers above do.
 - `packages/domain/src/scheduling.test.ts`: Lisbon dates and DST, days, hours, both.
 - `supabase/tests/database/120_scheduling.test.sql`: the same rules in SQL, cycles, plan and
   machine changes, RLS and health.
+- `supabase/tests/database/130_hour_readings.test.sql`: who records, lower and future readings,
+  append-only, MQTT dedupe, and hour-based tasks moving with readings.
