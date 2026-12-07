@@ -61,7 +61,7 @@ test.describe('sectors and areas', () => {
     await panel.getByRole('button', { name: 'Guardar alterações' }).click()
     await expect(page.getByRole('heading', { level: 1, name: renamed })).toBeVisible()
     // Up until it's first (earlier local runs may have left other sectors behind).
-    const up = panel.getByRole('button', { name: 'Subir' })
+    const up = panel.getByRole('button', { name: 'Subir', exact: true })
     await expect(up).toBeEnabled()
     for (let step = 0; step < 50 && (await up.isEnabled()); step += 1) {
       await up.click()

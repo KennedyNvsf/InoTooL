@@ -116,8 +116,8 @@ function SectorCard({ sector, t }: { sector: FloorSector; t: Translate }) {
   const machines = sectorMachines(sector).length
   return (
     <article className="flex flex-col gap-3.5 rounded-md border border-border-default bg-bg-default p-5">
-      <div className="flex items-center gap-2">
-        <h2 className="min-w-0 flex-1 truncate type-heading text-text-primary">{sector.name}</h2>
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+        <h2 className="min-w-0 flex-1 type-heading break-words text-text-primary">{sector.name}</h2>
         <span className="type-mono-sm whitespace-nowrap text-text-secondary">
           {t('machines', { count: machines })}
         </span>
