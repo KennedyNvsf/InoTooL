@@ -151,6 +151,58 @@ export type Database = {
           },
         ]
       }
+      hour_readings: {
+        Row: {
+          created_at: string
+          external_id: string | null
+          id: string
+          log_id: string | null
+          machine_id: string
+          read_at: string
+          reading: number
+          recorded_by: string | null
+          source: Database['public']['Enums']['hour_reading_source']
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          external_id?: string | null
+          id?: string
+          log_id?: string | null
+          machine_id: string
+          read_at: string
+          reading: number
+          recorded_by?: string | null
+          source?: Database['public']['Enums']['hour_reading_source']
+        }
+        Update: {
+          created_at?: string
+          external_id?: string | null
+          id?: string
+          log_id?: string | null
+          machine_id?: string
+          read_at?: string
+          reading?: number
+          recorded_by?: string | null
+          source?: Database['public']['Enums']['hour_reading_source']
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'hour_readings_machine_id_fkey'
+            columns: ['machine_id']
+            isOneToOne: false
+            referencedRelation: 'machines'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'hour_readings_recorded_by_fkey'
+            columns: ['recorded_by']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       machine_templates: {
         Row: {
           created_at: string
@@ -840,6 +892,10 @@ export type Database = {
           version_id: string
         }[]
       }
+      record_hours_reading: {
+        Args: { p_machine_id: string; p_read_at?: string; p_reading: number }
+        Returns: string
+      }
       team_create_profile: {
         Args: {
           p_email: string
@@ -887,6 +943,7 @@ export type Database = {
     Enums: {
       app_locale: 'pt' | 'en'
       app_role: 'tecnico' | 'team_lead' | 'consulta'
+      hour_reading_source: 'manual' | 'mqtt'
       notification_channel: 'email' | 'push'
       notification_status: 'queued' | 'sending' | 'sent' | 'failed'
       session_revoked_reason: 'sign_out' | 'timeout' | 'not_me' | 'deactivated'
@@ -1014,6 +1071,7 @@ export const Constants = {
     Enums: {
       app_locale: ['pt', 'en'],
       app_role: ['tecnico', 'team_lead', 'consulta'],
+      hour_reading_source: ['manual', 'mqtt'],
       notification_channel: ['email', 'push'],
       notification_status: ['queued', 'sending', 'sent', 'failed'],
       session_revoked_reason: ['sign_out', 'timeout', 'not_me', 'deactivated'],
