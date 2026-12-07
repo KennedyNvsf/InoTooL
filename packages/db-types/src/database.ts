@@ -604,6 +604,86 @@ export type Database = {
         }
         Relationships: []
       }
+      tasks: {
+        Row: {
+          assigned_to: string | null
+          closed_at: string | null
+          created_at: string
+          cycle_start_at: string
+          cycle_start_hours: number | null
+          done_log_id: string | null
+          due_at: string | null
+          due_hours: number | null
+          hours_reached_at: string | null
+          id: string
+          machine_id: string
+          plan_id: string
+          status: Database['public']['Enums']['task_status']
+          updated_at: string
+          warn_at: string | null
+          warn_hours: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_to?: string | null
+          closed_at?: string | null
+          created_at?: string
+          cycle_start_at: string
+          cycle_start_hours?: number | null
+          done_log_id?: string | null
+          due_at?: string | null
+          due_hours?: number | null
+          hours_reached_at?: string | null
+          id?: string
+          machine_id: string
+          plan_id: string
+          status?: Database['public']['Enums']['task_status']
+          updated_at?: string
+          warn_at?: string | null
+          warn_hours?: number | null
+        }
+        Update: {
+          assigned_to?: string | null
+          closed_at?: string | null
+          created_at?: string
+          cycle_start_at?: string
+          cycle_start_hours?: number | null
+          done_log_id?: string | null
+          due_at?: string | null
+          due_hours?: number | null
+          hours_reached_at?: string | null
+          id?: string
+          machine_id?: string
+          plan_id?: string
+          status?: Database['public']['Enums']['task_status']
+          updated_at?: string
+          warn_at?: string | null
+          warn_hours?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'tasks_assigned_to_fkey'
+            columns: ['assigned_to']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'tasks_machine_id_fkey'
+            columns: ['machine_id']
+            isOneToOne: false
+            referencedRelation: 'machines'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'tasks_plan_id_fkey'
+            columns: ['plan_id']
+            isOneToOne: false
+            referencedRelation: 'plans'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       template_versions: {
         Row: {
           created_at: string
@@ -729,6 +809,15 @@ export type Database = {
         Args: { p_error: string; p_id: string; p_retry_at?: string }
         Returns: boolean
       }
+      machine_health: {
+        Args: { p_machine_ids?: string[] }
+        Returns: {
+          health: string
+          machine_id: string
+          next_due_at: string
+          open_tasks: number
+        }[]
+      }
       open_app_session: {
         Args: {
           p_device_key: string
@@ -801,6 +890,7 @@ export type Database = {
       notification_channel: 'email' | 'push'
       notification_status: 'queued' | 'sending' | 'sent' | 'failed'
       session_revoked_reason: 'sign_out' | 'timeout' | 'not_me' | 'deactivated'
+      task_status: 'scheduled' | 'due_soon' | 'due' | 'overdue' | 'done' | 'cancelled'
     }
     CompositeTypes: {
       [_ in never]: never
@@ -927,6 +1017,7 @@ export const Constants = {
       notification_channel: ['email', 'push'],
       notification_status: ['queued', 'sending', 'sent', 'failed'],
       session_revoked_reason: ['sign_out', 'timeout', 'not_me', 'deactivated'],
+      task_status: ['scheduled', 'due_soon', 'due', 'overdue', 'done', 'cancelled'],
     },
   },
 } as const
