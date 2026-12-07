@@ -23,6 +23,8 @@ insert into public.sector_access (profile_id, sector_id)
 values ('dddddddd-0000-4000-8000-00000000000a', 'dddddddd-3333-4000-8000-000000000001');
 insert into public.working_areas (id, name, short_code, position)
 values ('dddddddd-5555-4000-8000-000000000001', 'Área HR', 'HRA', 94);
+insert into public.sector_areas (sector_id, working_area_id)
+values ('dddddddd-3333-4000-8000-000000000001', 'dddddddd-5555-4000-8000-000000000001');
 insert into public.machine_templates (id, sector_id, model_name)
 values ('dddddddd-4444-4000-8000-000000000001', 'dddddddd-3333-4000-8000-000000000001', 'Modelo HR');
 insert into public.plans (id, template_id, name, interval_hours, warn_hours)
