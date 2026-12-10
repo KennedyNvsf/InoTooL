@@ -5,6 +5,7 @@ import {
   IdCard,
   LayoutDashboard,
   ListChecks,
+  Settings,
   Users,
   type LucideIcon,
 } from 'lucide-react'
@@ -16,7 +17,7 @@ import type { Route } from 'next'
  * person sees will follow their role once sign-in exists (M2).
  */
 export type NavItem = {
-  key: 'overview' | 'myTasks' | 'sectors' | 'tasks' | 'guides' | 'team' | 'profile'
+  key: 'overview' | 'myTasks' | 'sectors' | 'tasks' | 'guides' | 'team' | 'profile' | 'settings'
   href: Route
   icon: LucideIcon
   /** Shorter label for the phone tab bar, where the rail's name doesn't fit («Tarefas»). */
@@ -30,6 +31,11 @@ export const RAIL_ITEMS: readonly NavItem[] = [
   { key: 'tasks', href: '/tasks', icon: ListChecks },
   { key: 'guides', href: '/guides', icon: BookOpen },
   { key: 'team', href: '/team', icon: Users },
+]
+
+/** At the bottom of the rail, after the spacer (Figma T-01 Rail 88:1722): Definições. */
+export const RAIL_FOOTER_ITEMS: readonly NavItem[] = [
+  { key: 'settings', href: '/settings', icon: Settings },
 ]
 
 export const TAB_ITEMS: readonly NavItem[] = [
@@ -54,7 +60,9 @@ export function hasSectorContext(pathname: string): boolean {
  * Paths behind sign-in (the app's own sections). Anything else (sign-in, privacy, offline, dev
  * routes, unknown URLs that should 404) stays public. Checked by proxy.ts.
  */
-export const SIGNED_IN_PATHS = [...new Set([...RAIL_ITEMS, ...TAB_ITEMS].map((item) => item.href))]
+export const SIGNED_IN_PATHS = [
+  ...new Set([...RAIL_ITEMS, ...RAIL_FOOTER_ITEMS, ...TAB_ITEMS].map((item) => item.href)),
+]
 
 export function requiresSignIn(pathname: string): boolean {
   return SIGNED_IN_PATHS.some((href) =>

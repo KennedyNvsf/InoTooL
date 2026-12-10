@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { FIELD_TYPES, type FieldType } from './field-types'
+
 /**
  * The log fields of a machine template (ticket #55, ADR-009). The Team Lead builds them; each
  * saved change publishes a new template version, and a log keeps the version it was written
@@ -7,8 +9,7 @@ import { z } from 'zod'
  * form (M4), so all three agree on what a field is.
  */
 
-export const FIELD_TYPES = ['check', 'number', 'text', 'date', 'duration'] as const
-export type FieldType = (typeof FIELD_TYPES)[number]
+export { FIELD_TYPES, type FieldType }
 
 const base = {
   /** Stable key: the same field keeps its id across versions, so history can line up. */
@@ -25,13 +26,24 @@ const base = {
 const checkField = z.object({ ...base, type: z.literal('check') })
 const textField = z.object({ ...base, type: z.literal('text') })
 const dateField = z.object({ ...base, type: z.literal('date') })
-/** Minutes worked, entered as hours and minutes. */
-const durationField = z.object({ ...base, type: z.literal('duration') })
+/** One answer from a short list the Team Lead writes («Escolha»). */
+const choiceField = z
+  .object({
+    ...base,
+    type: z.literal('choice'),
+    options: z.array(z.string().trim().min(1).max(60)).min(2).max(20),
+  })
+  .refine((field) => new Set(field.options).size === field.options.length, {
+    error: 'options must be unique',
+    path: ['options'],
+  })
 const numberField = z
   .object({
     ...base,
     type: z.literal('number'),
     unit: z.string().trim().max(16).optional(),
+    /** «Casas decimais»: how many decimals the técnico may enter. */
+    decimals: z.number().int().min(0).max(3).optional(),
     min: z.number().optional(),
     max: z.number().optional(),
     /** The value is the machine's operating hours: saving the log records a reading (ADR-010). */
@@ -46,8 +58,8 @@ export const templateFieldSchema = z.discriminatedUnion('type', [
   checkField,
   numberField,
   textField,
+  choiceField,
   dateField,
-  durationField,
 ])
 export type TemplateField = z.infer<typeof templateFieldSchema>
 
