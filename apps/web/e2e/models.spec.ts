@@ -54,6 +54,8 @@ test.describe('machine models', () => {
 
     // Edit the first field: it stops being required.
     await main.getByRole('link', { name: /Correias verificadas/ }).click()
+    // Wait for the panel to swap to the clicked field before touching its controls.
+    await expect(panel.getByLabel('Nome do campo')).toHaveValue('Correias verificadas')
     await panel.getByRole('switch', { name: 'Obrigatório' }).click()
     await panel.getByRole('button', { name: 'Guardar campo' }).click()
     await expect(
@@ -62,6 +64,7 @@ test.describe('machine models', () => {
 
     // TL-11: removing asks first and says saved logs keep the field.
     await main.getByRole('link', { name: /Leitura do contador/ }).click()
+    await expect(panel.getByLabel('Nome do campo')).toHaveValue('Leitura do contador')
     await panel.getByRole('button', { name: 'Remover campo' }).click()
     const dialog = page.getByRole('dialog')
     await expect(
