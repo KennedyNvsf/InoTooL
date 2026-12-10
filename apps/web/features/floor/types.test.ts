@@ -4,6 +4,9 @@ import {
   floorEditParam,
   floorTotals,
   healthCounts,
+  isUuid,
+  machineLabel,
+  planHealth,
   readFloorEdit,
   sectorMachines,
   type FloorSector,
@@ -20,15 +23,17 @@ const sector = (id: string, areas: FloorSector['areas']): FloorSector => ({
   areas,
 })
 
+const extra = { model: 'Laminador · Rieter', nextDueAt: null }
+
 const laminadores = sector('lam', [
   {
     ...f1,
     machines: [
-      { id: 'm1', name: 'Lam1', health: 'ok' },
-      { id: 'm2', name: 'Lam2', health: 'overdue' },
+      { id: 'm1', name: 'Lam1', health: 'ok', ...extra },
+      { id: 'm2', name: 'Lam2', health: 'overdue', ...extra },
     ],
   },
-  { ...f2, machines: [{ id: 'm3', name: 'Lam1', health: 'due_soon' }] },
+  { ...f2, machines: [{ id: 'm3', name: 'Lam1', health: 'due_soon', ...extra }] },
 ])
 const penteadeiras = sector('pent', [{ ...f1, machines: [] }])
 
@@ -59,5 +64,26 @@ describe('the edit parameter', () => {
     expect(readFloorEdit(null)).toBeNull()
     expect(readFloorEdit('sector:not-a-uuid')).toBeNull()
     expect(readFloorEdit('machine:0f8fad5b-d9cb-469f-a165-70867728950e')).toBeNull()
+  })
+})
+
+describe('machine labels and plan health', () => {
+  it('puts the area code before the name', () => {
+    expect(machineLabel('F1', 'Lam3')).toBe('F1 · Lam3')
+  })
+
+  it('maps a plan task to health, and no task to «Sem plano»', () => {
+    const task = { dueAt: null, dueHours: null, progress: null }
+    expect(planHealth(null)).toBe('no_plan')
+    expect(planHealth({ ...task, status: 'scheduled' })).toBe('ok')
+    expect(planHealth({ ...task, status: 'due' })).toBe('due_soon')
+    expect(planHealth({ ...task, status: 'due_soon' })).toBe('due_soon')
+    expect(planHealth({ ...task, status: 'overdue' })).toBe('overdue')
+  })
+
+  it('checks ids before they reach a query', () => {
+    expect(isUuid('00000000-0000-4000-8000-000000004001')).toBe(true)
+    expect(isUuid('lam-f1-lam3')).toBe(false)
+    expect(isUuid(null)).toBe(false)
   })
 })

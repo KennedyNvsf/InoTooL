@@ -10,12 +10,12 @@ import { EmptyState } from '@/components/states/empty-state'
 import { signOutAction } from '@/features/auth/actions'
 import { SharedSessionStatus } from '@/features/auth/shared-session-status'
 import { useSharedSession } from '@/features/auth/shared-session-timer'
+import type { FloorNavSector } from '@/features/floor/types'
 import { cn } from '@/lib/utils'
 import { Avatar } from '@/components/ui/avatar'
 import { IconButton } from '@/components/ui/button'
 import { Menu, MenuItem, MenuLabel, MenuSeparator, Popover } from '@/components/ui/menu'
 
-import { DEMO_SECTORS, findArea } from './demo-data'
 import { Logo } from './logo'
 import { hasSectorContext } from './navigation'
 
@@ -28,12 +28,13 @@ export type ShellUser = { name: string; initials: string }
  * under it and focus is never hidden by it. The switcher only shows where there is a sector
  * context. Search opens in M3; for now its trigger explains that.
  */
-export function TopBar({ user }: { user: ShellUser }) {
+export function TopBar({ user, floor }: { user: ShellUser; floor: readonly FloorNavSector[] }) {
   const t = useTranslations('shell')
   const pathname = usePathname()
   const params = useSearchParams()
   const showSwitcher = hasSectorContext(pathname)
-  const { sector, area } = findArea(params.get('area') ?? undefined)
+  const sector = floor.find((candidate) => candidate.id === params.get('sector'))
+  const area = sector?.areas.find((candidate) => candidate.id === params.get('area'))
   // Shared device: the countdown and «Sair» take room, so search is the short 240 px version.
   const shared = useSharedSession() !== null
 
@@ -54,22 +55,32 @@ export function TopBar({ user }: { user: ShellUser }) {
               >
                 {/* Spoken name keeps the visible words in it, for speech-input users. */}
                 <span className="sr-only">{t('switchArea')}</span>
-                <span>{sector.name}</span>
-                <span aria-hidden="true" className="text-text-tertiary">
-                  /
-                </span>
-                <span>{area.name}</span>
+                <span>{sector?.name ?? t('allSectors')}</span>
+                {area ? (
+                  <>
+                    <span aria-hidden="true" className="text-text-tertiary">
+                      /
+                    </span>
+                    <span>{area.name}</span>
+                  </>
+                ) : null}
                 <ChevronDown aria-hidden="true" className="size-4 text-icon-default" />
               </button>
             }
           >
-            {DEMO_SECTORS.map((candidate, index) => (
+            {floor.map((candidate, index) => (
               <div key={candidate.id}>
                 {index > 0 ? <MenuSeparator /> : null}
                 <MenuLabel>{candidate.name}</MenuLabel>
                 {candidate.areas.map((option) => (
                   <MenuItem key={option.id} asChild>
-                    <Link href={`/sectors?area=${option.id}` as Route}>{option.name}</Link>
+                    <Link
+                      href={
+                        `/sectors?${new URLSearchParams({ sector: candidate.id, area: option.id }).toString()}` as Route
+                      }
+                    >
+                      {option.name}
+                    </Link>
                   </MenuItem>
                 ))}
               </div>

@@ -25,6 +25,8 @@ function area(base: WorkingArea, prefix: string, healths: HealthState[]): FloorA
       id: `${prefix}-${base.shortCode}-${String(index + 1)}`,
       name: `${prefix}${String(index + 1)}`,
       health,
+      model: `${prefix === 'Lam' ? 'Laminador' : 'Contínuo'} · Rieter`,
+      nextDueAt: null,
     })),
   }
 }

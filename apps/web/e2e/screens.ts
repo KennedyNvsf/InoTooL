@@ -52,26 +52,27 @@ export const screens: readonly Screen[] = [
     path: '/sectors?edit=area:00000000-0000-4000-8000-000000002002',
     role: 'team_lead',
   },
-  { name: 'sectors', path: '/sectors?area=lam-f1', role: 'team_lead' },
+  // An area's machines and a machine's panel from the database (#64), seed ids.
+  {
+    name: 'sectors · area',
+    path: '/sectors?sector=00000000-0000-4000-8000-000000001001&area=00000000-0000-4000-8000-000000002001',
+    role: 'team_lead',
+  },
   {
     name: 'sectors · machine panel',
-    path: '/sectors?area=lam-f1&panel=machine&machine=lam-f1-lam3',
-    role: 'team_lead',
-  },
-  // Definições › Modelos de máquina TL-05 / TL-11 from the database (#60).
-  { name: 'models', path: '/settings/models', role: 'team_lead' },
-  { name: 'models (técnico)', path: '/settings/models', role: 'tecnico' },
-  {
-    name: 'models · field',
-    path: '/settings/models?model=00000000-0000-4000-8000-000000003001&field=leitura-do-contador',
+    path: '/sectors?sector=00000000-0000-4000-8000-000000001002&area=00000000-0000-4000-8000-000000002002&panel=machine&machine=00000000-0000-4000-8000-000000004006',
     role: 'team_lead',
   },
   {
-    name: 'models · new field',
-    path: '/settings/models?model=00000000-0000-4000-8000-000000003001&field=new',
+    name: 'sectors · machine panel (técnico, other sector)',
+    path: '/sectors?sector=00000000-0000-4000-8000-000000001002&area=00000000-0000-4000-8000-000000002002&panel=machine&machine=00000000-0000-4000-8000-000000004006',
+    role: 'tecnico',
+  },
+  {
+    name: 'sectors · machine panel (no plan)',
+    path: '/sectors?sector=00000000-0000-4000-8000-000000001001&area=00000000-0000-4000-8000-000000002001&panel=machine&machine=00000000-0000-4000-8000-000000004003',
     role: 'team_lead',
   },
-  { name: 'models · add model', path: '/settings/models?edit=new-model', role: 'team_lead' },
   { name: 'tasks', path: '/tasks', role: 'team_lead' },
   { name: 'guides', path: '/guides', role: 'team_lead' },
   { name: 'team', path: '/team', role: 'team_lead' },
@@ -107,6 +108,16 @@ export const screens: readonly Screen[] = [
     path: '/dev/models?model=00000000-0000-4000-8000-0000000d3002&field=leitura-do-contador',
   },
   { name: 'models · preview técnico', path: '/dev/models?as=tecnico' },
+  // Dev-only: an area's machines and the machine panel with the Figma example data (#64).
+  { name: 'machines · preview', path: '/dev/machines' },
+  {
+    name: 'machines · preview panel',
+    path: '/dev/machines?panel=machine&machine=00000000-0000-4000-8000-0000000d4004',
+  },
+  {
+    name: 'machines · preview panel (técnico)',
+    path: '/dev/machines?panel=machine&machine=00000000-0000-4000-8000-0000000d4004&as=tecnico',
+  },
   { name: 'opening', path: '/dev/loading' },
   { name: 'opening · slow', path: '/dev/loading?phase=slow' },
 ]

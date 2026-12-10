@@ -3,14 +3,22 @@ import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 
+import { EmptyState } from '@/components/states/empty-state'
 import { Button } from '@/components/ui/button'
 import { FloorPanels } from '@/features/floor/floor-panels'
 import { SectorDetail, SectorsOverview } from '@/features/floor/floor-views'
+import { getAreaMachines, getMachineDetail } from '@/features/floor/machine-queries'
 import { getFloor } from '@/features/floor/queries'
-import { findArea } from '@/features/shell/demo-data'
+import { isUuid, type FloorSector } from '@/features/floor/types'
 import { MachineList } from '@/features/shell/machine-list'
+import {
+  MachinePanelBody,
+  MachinePanelFooter,
+  machinePanelHeading,
+} from '@/features/shell/machine-panel'
 import { PageHeader } from '@/features/shell/page-header'
 import { readPanel } from '@/features/shell/panel-url'
+import { RightPanel } from '@/features/shell/right-panel'
 import { getCurrentPerson } from '@/lib/auth/current-person'
 
 type SectorsPageProps = { searchParams: Promise<Record<string, string | string[] | undefined>> }
@@ -23,43 +31,106 @@ function toParams(raw: Record<string, string | string[] | undefined>): URLSearch
   return params
 }
 
+/**
+ * The sector and area the URL points at. Areas are shared between sectors (Fiação 2 is in
+ * Laminadores and in Contínuos), so an area needs its sector; an old link with only `?area=`
+ * falls back to the first sector that has it.
+ */
+function resolvePlace(sectors: readonly FloorSector[], params: URLSearchParams) {
+  const sectorId = params.get('sector')
+  const areaId = params.get('area')
+  const sector =
+    sectors.find((candidate) => candidate.id === sectorId) ??
+    (areaId && !sectorId
+      ? sectors.find((candidate) => candidate.areas.some((area) => area.id === areaId))
+      : undefined)
+  const area = areaId ? sector?.areas.find((candidate) => candidate.id === areaId) : undefined
+  return { sectorId, areaId, sector, area }
+}
+
 export async function generateMetadata({ searchParams }: SectorsPageProps): Promise<Metadata> {
   const params = toParams(await searchParams)
-  if (params.has('area')) {
-    const { area } = findArea(params.get('area') ?? undefined)
-    return { title: area.name }
-  }
-  const sectorId = params.get('sector')
-  if (sectorId) {
-    const { sectors } = await getFloor()
-    const sector = sectors.find((candidate) => candidate.id === sectorId)
-    if (sector) return { title: sector.name }
-  }
+  const { sectors } = await getFloor()
+  const { sector, area } = resolvePlace(sectors, params)
+  if (area) return { title: area.name }
+  if (sector) return { title: sector.name }
   const t = await getTranslations('floor')
   return { title: t('title') }
 }
 
 /**
- * Setores (#59). With no area: TL-08, every sector (Figma 161:2797), or TL-09, one sector
- * (`?sector=<id>`, Figma 161:3090), from the database, with the Team Lead's forms in the panel
- * (`?edit=…`). With `?area=`: the working area's machines (Figma T-01 62:4), still static demo
- * data until #64 puts machines and their panel on real data.
+ * Setores. TL-08, every sector (Figma 161:2797); TL-09, one sector (`?sector=<id>`, 161:3090);
+ * with `&area=<id>`, that area's machines (Figma T-01 62:114). Everything from the database
+ * (#59, #64). A machine's panel opens from the URL on any of them
+ * (`panel=machine&machine=<id>`); the Team Lead's forms open with `?edit=…`.
  */
 export default async function SectorsPage({ searchParams }: SectorsPageProps) {
+  const me = await getCurrentPerson()
+  if (!me) redirect('/sign-in')
+  const isLead = me.role === 'team_lead'
   const params = toParams(await searchParams)
-  if (!params.has('area')) return <Floor params={params} />
-  const t = await getTranslations('shell')
-  const { sector, area } = findArea(params.get('area') ?? undefined)
+  const { sectors, areas } = await getFloor()
+  const { sectorId, areaId, sector, area } = resolvePlace(sectors, params)
+  if ((sectorId && !sector) || (areaId && !area)) notFound()
+
   const panel = readPanel(params)
-  const dueSoon = area.machines.filter((machine) => machine.health === 'due_soon').length
-  const overdue = area.machines.filter((machine) => machine.health === 'overdue').length
+  const machine = panel && isUuid(panel.machineId) ? await getMachineDetail(panel.machineId) : null
+
+  return (
+    <>
+      {sector && area ? (
+        <AreaView
+          sector={sector}
+          areaId={area.id}
+          params={params}
+          selectedId={machine?.id ?? null}
+        />
+      ) : sector ? (
+        <SectorDetail sector={sector} isLead={isLead} />
+      ) : (
+        <SectorsOverview sectors={sectors} isLead={isLead} />
+      )}
+      {isLead ? <FloorPanels sectors={sectors} areas={areas} /> : null}
+      <RightPanel
+        content={
+          machine
+            ? {
+                ...machinePanelHeading(machine),
+                body: <MachinePanelBody machine={machine} />,
+                footer: <MachinePanelFooter />,
+              }
+            : null
+        }
+      />
+    </>
+  )
+}
+
+/** One area of one sector: its machines (Figma T-01 62:114). */
+async function AreaView({
+  sector,
+  areaId,
+  params,
+  selectedId,
+}: {
+  sector: FloorSector
+  areaId: string
+  params: URLSearchParams
+  selectedId: string | null
+}) {
+  const t = await getTranslations('shell')
+  const area = sector.areas.find((candidate) => candidate.id === areaId)
+  const machines = await getAreaMachines(sector.id, areaId)
+  if (!area || !machines) notFound()
+  const dueSoon = machines.filter((machine) => machine.health === 'due_soon').length
+  const overdue = machines.filter((machine) => machine.health === 'overdue').length
 
   return (
     <>
       <PageHeader
         overline={sector.name}
         title={area.name}
-        summary={t('areaSummary', { machines: area.machines.length, dueSoon, overdue })}
+        summary={t('areaSummary', { machines: machines.length, dueSoon, overdue })}
         actions={
           <>
             <Button variant="secondary" icon={<Download />}>
@@ -69,28 +140,21 @@ export default async function SectorsPage({ searchParams }: SectorsPageProps) {
           </>
         }
       />
-      <MachineList area={area} params={params} selectedId={panel?.machineId ?? null} />
-    </>
-  )
-}
-
-async function Floor({ params }: { params: URLSearchParams }) {
-  const me = await getCurrentPerson()
-  if (!me) redirect('/sign-in')
-  const isLead = me.role === 'team_lead'
-  const { sectors, areas } = await getFloor()
-  const sectorId = params.get('sector')
-  const sector = sectorId ? sectors.find((candidate) => candidate.id === sectorId) : undefined
-  if (sectorId && !sector) notFound()
-
-  return (
-    <>
-      {sector ? (
-        <SectorDetail sector={sector} isLead={isLead} />
+      {machines.length === 0 ? (
+        <div className="flex min-h-80 items-center justify-center rounded-md border border-dashed border-border-default">
+          <EmptyState
+            title={t('areaEmpty', { area: area.name })}
+            description={t('areaEmptyBody')}
+          />
+        </div>
       ) : (
-        <SectorsOverview sectors={sectors} isLead={isLead} />
+        <MachineList
+          areaCode={area.shortCode}
+          machines={machines}
+          params={params}
+          selectedId={selectedId}
+        />
       )}
-      {isLead ? <FloorPanels sectors={sectors} areas={areas} /> : null}
     </>
   )
 }

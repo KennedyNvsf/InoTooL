@@ -146,7 +146,11 @@
       "none": "—",
       "inDays": "em {days, plural, one {# dia} other {# dias}}",
       "overdue": "há {days, plural, one {# dia} other {# dias}}",
-      "orHours": "ou {hours} h"
+      "orHours": "ou {hours} h",
+      "today": "hoje",
+      "shortToday": "hoje",
+      "hoursLeft": "faltam {hours} h",
+      "hoursOver": "{hours} h além do limite"
     },
     "panel": {
       "machine": "Máquina",
@@ -154,9 +158,32 @@
       "last": "Última",
       "next": "Próxima",
       "assignee": "Responsável",
-      "demoNote": "Dados de demonstração. Planos, guias, histórico e notas chegam no M3.",
       "viewGuide": "Ver guia",
-      "logMaintenance": "Registar manutenção"
+      "logMaintenance": "Registar manutenção",
+      "hours": "Horas atuais",
+      "hoursRead": "{hours} h · lidas a {date}",
+      "noHours": "Sem leituras",
+      "details": "Detalhes",
+      "nextLine": "Próxima: {date} · {when}",
+      "plans": "Planos de manutenção",
+      "plansNote": "o prazo mais próximo define o estado",
+      "planEvery": "A cada {interval}",
+      "planDays": "{count, plural, one {# dia} other {# dias}}",
+      "planHours": "{hours} h",
+      "planOr": "{a} ou {b}",
+      "planNoTask": "Sem prazo aberto",
+      "plansHidden": "Os prazos só aparecem a quem tem acesso a este setor.",
+      "noPlans": "O modelo desta máquina ainda não tem planos.",
+      "recordHours": "Registar horas",
+      "reading": "Leitura do contador (h)",
+      "readingHelper": "A última leitura foi {hours} h.",
+      "readingHelperNone": "Ainda não há leituras desta máquina.",
+      "saveReading": "Guardar leitura",
+      "hoursSaved": "Horas registadas: {hours} h",
+      "errorBelow": "A leitura não pode ser inferior à última ({hours} h).",
+      "errorForbidden": "Só pode registar horas em máquinas do seu setor ou com uma tarefa atribuída.",
+      "errorInvalid": "Escreva um número de horas, com uma casa decimal no máximo.",
+      "errorGeneric": "Não foi possível guardar. Tente outra vez."
     },
     "nav": {
       "label": "Principal",
@@ -207,7 +234,11 @@
     "sharedEnding": "Partilhado · sessão termina em {minutes} min",
     "sharedAnnounce": "Dispositivo partilhado: a sessão termina em {minutes} min sem utilização.",
     "searchShort": "Procurar",
-    "toggleArea": "Mostrar ou esconder as máquinas de {name}"
+    "toggleArea": "Mostrar ou esconder as máquinas de {name}",
+    "allSectors": "Todos os setores",
+    "areaEmpty": "Ainda não há máquinas em {area}",
+    "areaEmptyBody": "O Team Lead adiciona as máquinas de cada área.",
+    "assignedHidden": "Atribuída"
   },
   "offline": {
     "title": "Sem ligação",

@@ -7,31 +7,37 @@ import { useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useState, type ReactNode } from 'react'
 
+import { daysUntil } from '@inotool/domain'
+
 import { HealthMark } from '@/components/status/status-badge'
+import type { FloorMachine, FloorSector } from '@/features/floor/types'
+import { sectorMachines } from '@/features/floor/types'
 import { cn } from '@/lib/utils'
 
-import { DEMO_SECTORS, findArea, findMachine, machineCount, type DemoMachine } from './demo-data'
 import { panelTriggerKey, readPanel, withPanel } from './panel-url'
 
 /**
  * Sidebar tree (Figma Tree item 19:100): Sector → Working area → Machine, desktop only
- * (1280 px and up). Sectors and areas start closed and fold open on click, with a count; only
- * the path to a machine selected through the URL starts open (#50). A machine shows
- * its health mark and the time to its next maintenance, and opens its panel. The area prefix
- * is implied by the tree, so machines show only their name here. Indents of 24 and 44 px are
- * the drawn values.
+ * (1280 px and up), from the database (#64): a sector or area added on Setores shows here on
+ * the next render. Sectors and areas start closed and fold open on click, with a count; only
+ * the path to a machine selected through the URL starts open (#50). A machine shows its health
+ * mark and the days to its next maintenance, and opens its panel. The area code is implied by
+ * the tree, so machines show only their name here. Indents of 24 and 44 px are the drawn values.
  */
-export function MachineTree() {
+export function MachineTree({ sectors }: { sectors: readonly FloorSector[] }) {
   const t = useTranslations('shell')
   const params = useSearchParams()
   const panel = readPanel(params)
-  const selected = findMachine(panel?.machineId)
-  const current = findArea(params.get('area') ?? undefined)
+  const selected = findMachine(sectors, panel?.machineId)
+  const currentSector = params.get('sector')
+  const currentArea = params.get('area')
 
-  /** The middle view follows the URL's area (#53): a machine link moves it to its own area. */
-  const areaHref = (areaId: string) => {
+  /** The middle view follows the URL's sector and area (#53): a machine link moves it there. */
+  const areaParams = (sectorId: string, areaId: string) => {
     const next = new URLSearchParams(params)
+    next.set('sector', sectorId)
     next.set('area', areaId)
+    next.delete('edit')
     return next
   }
 
@@ -41,13 +47,13 @@ export function MachineTree() {
       className="hidden w-sidebar shrink-0 overflow-y-auto border-r border-border-default px-2 py-4 desktop:block"
     >
       <ul className="flex flex-col gap-0.5">
-        {DEMO_SECTORS.map((sector) => (
+        {sectors.map((sector) => (
           <Branch
             key={sector.id}
             label={sector.name}
-            count={machineCount(sector)}
+            count={sectorMachines(sector).length}
             level="sector"
-            defaultOpen={selected?.sector.id === sector.id}
+            defaultOpen={selected?.sectorId === sector.id}
           >
             {sector.areas.map((area) => (
               <Branch
@@ -55,15 +61,18 @@ export function MachineTree() {
                 label={area.name}
                 count={area.machines.length}
                 level="area"
-                defaultOpen={selected?.area.id === area.id}
-                href={`?${new URLSearchParams({ area: area.id }).toString()}`}
-                current={current.area.id === area.id}
+                defaultOpen={selected?.sectorId === sector.id && selected.areaId === area.id}
+                href={`?${new URLSearchParams({ sector: sector.id, area: area.id }).toString()}`}
+                current={currentSector === sector.id && currentArea === area.id}
               >
                 {area.machines.map((machine) => (
                   <MachineLeaf
                     key={machine.id}
                     machine={machine}
-                    href={withPanel(areaHref(area.id), { kind: 'machine', machineId: machine.id })}
+                    href={withPanel(areaParams(sector.id, area.id), {
+                      kind: 'machine',
+                      machineId: machine.id,
+                    })}
                     selected={selected?.machine.id === machine.id}
                   />
                 ))}
@@ -74,6 +83,16 @@ export function MachineTree() {
       </ul>
     </nav>
   )
+}
+
+function findMachine(sectors: readonly FloorSector[], machineId: string | undefined) {
+  for (const sector of sectors) {
+    for (const area of sector.areas) {
+      const machine = area.machines.find((candidate) => candidate.id === machineId)
+      if (machine) return { sectorId: sector.id, areaId: area.id, machine }
+    }
+  }
+  return null
 }
 
 const rowClasses =
@@ -172,7 +191,7 @@ function MachineLeaf({
   href,
   selected,
 }: {
-  machine: DemoMachine
+  machine: FloorMachine
   href: string
   selected: boolean
 }) {
@@ -200,17 +219,23 @@ function MachineLeaf({
             selected ? 'text-text-secondary' : 'text-text-tertiary',
           )}
         >
-          {nextShort(t, machine)}
+          {nextShort(t, machine.nextDueAt)}
         </span>
       </Link>
     </li>
   )
 }
 
-type NextTranslator = (key: 'short' | 'overdueShort' | 'none', values?: { days: number }) => string
+type NextTranslator = (
+  key: 'short' | 'shortToday' | 'overdueShort' | 'none',
+  values?: { days: number },
+) => string
 
-export function nextShort(t: NextTranslator, machine: DemoMachine): string {
-  if (machine.nextInDays === null) return t('none')
-  if (machine.nextInDays < 0) return t('overdueShort', { days: Math.abs(machine.nextInDays) })
-  return t('short', { days: machine.nextInDays })
+/** «em 3 d», «hoje», «2 d atraso», «—»: the nearest day-based deadline, in Lisbon days. */
+export function nextShort(t: NextTranslator, nextDueAt: string | null, now = new Date()): string {
+  if (!nextDueAt) return t('none')
+  const days = daysUntil(new Date(nextDueAt), now)
+  if (days < 0) return t('overdueShort', { days: Math.abs(days) })
+  if (days === 0) return t('shortToday')
+  return t('short', { days })
 }

@@ -46,9 +46,12 @@ test.describe('sign-in', () => {
 
   test('a Team Lead signs in and lands on the page they asked for', async ({ page }) => {
     test.skip(!hasLocalSupabase, NO_SUPABASE_REASON)
-    await page.goto('/sign-in?next=%2Fsectors%3Farea%3Dlam-f1')
+    // The seed's Laminadores · Fiação 1 (#64).
+    const target =
+      '/sectors?sector=00000000-0000-4000-8000-000000001001&area=00000000-0000-4000-8000-000000002001'
+    await page.goto(`/sign-in?next=${encodeURIComponent(target)}`)
     await signInThroughForm(page, SEED_PEOPLE.team_lead)
-    await expect(page).toHaveURL(/\/sectors\?area=lam-f1$/)
+    await expect(page).toHaveURL((url) => `${url.pathname}${url.search}` === target)
     await expect(page.getByRole('heading', { level: 1, name: 'Fiação 1' })).toBeVisible()
   })
 

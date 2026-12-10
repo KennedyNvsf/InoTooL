@@ -29,3 +29,8 @@ export function formatTime(value: Date | string, locale: Locale): string {
     timeZone: BUSINESS_TIME_ZONE,
   }).format(date)
 }
+
+/** Operating hours with grouped thousands and at most one decimal («38 390», «1 420,5»). */
+export function formatHours(value: number, locale: Locale): string {
+  return new Intl.NumberFormat(FORMAT_LOCALE[locale], { maximumFractionDigits: 1 }).format(value)
+}

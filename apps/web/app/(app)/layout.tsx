@@ -3,11 +3,11 @@ import type { ReactNode } from 'react'
 
 import { sharedIdleMs } from '@/features/auth/shared-session'
 import { SharedSessionTimer } from '@/features/auth/shared-session-timer'
+import { getFloorNav } from '@/features/floor/queries'
 import { BottomTabBar, PhoneAppBar } from '@/features/shell/phone-bars'
 import { SentryUser } from '@/features/shell/sentry-user'
 import { Rail } from '@/features/shell/rail'
 import { PAGE_PANEL_SLOT } from '@/features/shell/panel-url'
-import { RightPanel } from '@/features/shell/right-panel'
 import { SkipLink } from '@/features/shell/skip-link'
 import { TopBar } from '@/features/shell/top-bar'
 import { getCurrentPerson } from '@/lib/auth/current-person'
@@ -27,6 +27,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   // First access AC-05/AC-06 comes before the app, once (#27).
   if (!person.onboarded) redirect('/first-access')
   const user = { name: person.fullName, initials: person.initials }
+  // The top-bar switcher lists the real sectors and areas (#64); refreshes with each change.
+  const floor = await getFloorNav()
   // Shared device: signs out after 15 minutes without use (#26).
   const idleMs = person.sessionShared ? sharedIdleMs(getServerEnv().E2E_MODE === '1') : null
 
@@ -35,13 +37,12 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       <div className="flex h-dvh flex-col bg-bg-default">
         <SentryUser id={person.id} />
         <SkipLink />
-        <TopBar user={user} />
+        <TopBar user={user} floor={floor} />
         <PhoneAppBar user={user} />
         <div className="relative flex min-h-0 flex-1 overflow-hidden">
           <Rail />
           {children}
-          <RightPanel />
-          {/* A page's own panel (Team, #29) renders here, beside the content. */}
+          {/* Panels (the machine panel, a page's own panel) render here, beside the content. */}
           <div id={PAGE_PANEL_SLOT} className="contents" />
         </div>
         <BottomTabBar />

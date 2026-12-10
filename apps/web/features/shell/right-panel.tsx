@@ -12,7 +12,6 @@ import { IconButton } from '@/components/ui/button'
 import { Sheet, SheetBody, SheetFooter, SheetHeader } from '@/components/ui/sheet'
 import { duration, ease, reducedMotionTransition, seconds } from '@/lib/motion'
 
-import { MachinePanelBody, MachinePanelFooter, useMachinePanelHeading } from './machine-panel'
 import {
   PAGE_PANEL_SLOT,
   panelTriggerKey,
@@ -71,14 +70,18 @@ function focusTrigger(panel: PanelState) {
  * Esc or the close button removes the panel from the URL and returns focus to whatever opened
  * it. It slides in on ease/drawer (260 ms) and leaves faster (200 ms).
  */
-export function RightPanel() {
+export function RightPanel({
+  content,
+}: {
+  /** What the open panel shows, rendered by the page (server data); null when closed. */
+  content: { title: string; subtitle?: string; body: ReactNode; footer: ReactNode } | null
+}) {
   const t = useTranslations('states')
   const params = useSearchParams()
   const pathname = usePathname()
   const router = useRouter()
   const isDesktop = useMediaQuery(DESKTOP_QUERY)
   const panel = readPanel(params)
-  const heading = useMachinePanelHeading(panel?.machineId ?? null)
 
   const close = useCallback(() => {
     if (!panel) return
@@ -100,14 +103,14 @@ export function RightPanel() {
   // The server doesn't know the screen size; the panel appears after hydration.
   if (isDesktop === null) return null
 
-  const content = panel && heading ? { panel, heading } : null
+  const open = panel !== null && content !== null ? content : null
 
   if (!isDesktop) {
     return (
       <Sheet
-        open={content !== null}
-        onOpenChange={(open) => {
-          if (!open) close()
+        open={open !== null}
+        onOpenChange={(next) => {
+          if (!next) close()
         }}
         closeLabel={t('close')}
         onCloseAutoFocus={(event) => {
@@ -115,36 +118,36 @@ export function RightPanel() {
           event.preventDefault()
         }}
       >
-        {content ? (
+        {open ? (
           <>
-            <SheetHeader title={content.heading.title} subtitle={content.heading.subtitle} />
-            <SheetBody>
-              <MachinePanelBody machineId={content.panel.machineId} />
-            </SheetBody>
-            <SheetFooter>
-              <MachinePanelFooter />
-            </SheetFooter>
+            <SheetHeader title={open.title} subtitle={open.subtitle} />
+            <SheetBody>{open.body}</SheetBody>
+            <SheetFooter>{open.footer}</SheetFooter>
           </>
         ) : null}
       </Sheet>
     )
   }
 
-  return (
+  // Beside the content, in the layout's panel slot (the page renders this component).
+  const slot = document.getElementById(PAGE_PANEL_SLOT)
+  if (!slot) return null
+  return createPortal(
     <AnimatePresence>
-      {content ? (
+      {open ? (
         <DockedPanel
           key="panel"
-          title={content.heading.title}
-          subtitle={content.heading.subtitle}
+          title={open.title}
+          subtitle={open.subtitle}
           closeLabel={t('close')}
           onClose={close}
-          footer={<MachinePanelFooter />}
+          footer={open.footer}
         >
-          <MachinePanelBody machineId={content.panel.machineId} />
+          {open.body}
         </DockedPanel>
       ) : null}
-    </AnimatePresence>
+    </AnimatePresence>,
+    slot,
   )
 }
 

@@ -3,16 +3,19 @@ import type { Route } from 'next'
 import Link from 'next/link'
 import { getLocale, getTranslations } from 'next-intl/server'
 
+import { daysUntil } from '@inotool/domain'
+
 import { StatusBadge } from '@/components/status/status-badge'
 import { Avatar } from '@/components/ui/avatar'
-import { formatShortDate } from '@/lib/format'
+import { formatHours, formatShortDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
-import type { DemoArea } from './demo-data'
+import { machineLabel, type AreaMachine } from '@/features/floor/types'
 import { panelTriggerKey, withPanel } from './panel-url'
 
 type MachineListProps = {
-  area: DemoArea
+  areaCode: string
+  machines: readonly AreaMachine[]
   /** Current query, so opening a panel keeps the selected area. */
   params: URLSearchParams
   selectedId: string | null
@@ -23,11 +26,13 @@ type MachineListProps = {
  * status scan; the machine ID always carries the area («F1 · Lam3»); «Próxima» shows the
  * nearer of date and hours. The whole row opens the machine's panel. Columns follow the
  * table's own width (container queries), so they also drop away when the panel narrows the
- * content: last maintenance from 512 px, next from 672 px, assignee from 896 px.
+ * content: last maintenance from 512 px, next from 672 px, assignee from 896 px. From the
+ * database since #64; columns that need tasks show «—» where the reader may not see them.
  */
-export async function MachineList({ area, params, selectedId }: MachineListProps) {
+export async function MachineList({ areaCode, machines, params, selectedId }: MachineListProps) {
   const t = await getTranslations('shell')
-  const locale = await getLocale()
+  const locale = (await getLocale()) === 'en' ? 'en' : 'pt'
+  const now = new Date()
 
   return (
     <div className="@container overflow-hidden rounded-md border border-border-default">
@@ -44,9 +49,9 @@ export async function MachineList({ area, params, selectedId }: MachineListProps
         <span className="w-4" />
       </div>
       <ul>
-        {area.machines.map((machine) => {
+        {machines.map((machine) => {
           const selected = machine.id === selectedId
-          const label = `${area.prefix} · ${machine.name}`
+          const label = machineLabel(areaCode, machine.name)
           return (
             <li key={machine.id} className="border-b border-border-default last:border-b-0">
               <Link
@@ -74,25 +79,29 @@ export async function MachineList({ area, params, selectedId }: MachineListProps
                   <span className="truncate type-body-sm text-text-secondary">{machine.model}</span>
                 </span>
                 <span className="hidden w-30 shrink-0 type-mono text-text-primary @lg:block">
-                  {formatShortDate(machine.lastDone, locale)}
+                  {machine.lastDoneAt
+                    ? formatShortDate(machine.lastDoneAt, locale)
+                    : t('next.none')}
                 </span>
                 <span className="hidden w-40 shrink-0 flex-col gap-0.5 @2xl:flex">
                   <span className="type-mono text-text-primary">
-                    {nextLong(t, machine.nextInDays)}
+                    {nextLong(t, machine.nextDueAt, now)}
                   </span>
-                  {machine.nextInHours !== null ? (
+                  {machine.hoursLeft !== null ? (
                     <span
                       className={cn(
                         'type-mono-sm',
                         selected ? 'text-text-secondary' : 'text-text-tertiary',
                       )}
                     >
-                      {t('next.orHours', { hours: machine.nextInHours })}
+                      {machine.hoursLeft >= 0
+                        ? t('next.orHours', { hours: formatHours(machine.hoursLeft, locale) })
+                        : t('next.hoursOver', { hours: formatHours(-machine.hoursLeft, locale) })}
                     </span>
                   ) : null}
                 </span>
                 <span className="hidden min-w-0 flex-1 items-center gap-2 @4xl:flex">
-                  {machine.assignee ? (
+                  {machine.assignee.kind === 'person' ? (
                     <>
                       <Avatar initials={machine.assignee.initials} size="sm" />
                       <span className="truncate type-body-dense text-text-primary">
@@ -100,7 +109,15 @@ export async function MachineList({ area, params, selectedId }: MachineListProps
                       </span>
                     </>
                   ) : (
-                    <span className="type-body-dense text-text-tertiary">{t('unassigned')}</span>
+                    // On the selected (bg/selected) row tertiary drops below 4.5:1, so it steps up (TD-014).
+                    <span
+                      className={cn(
+                        'type-body-dense',
+                        selected ? 'text-text-secondary' : 'text-text-tertiary',
+                      )}
+                    >
+                      {machine.assignee.kind === 'hidden' ? t('assignedHidden') : t('unassigned')}
+                    </span>
                   )}
                 </span>
                 <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-icon-default" />
@@ -115,8 +132,11 @@ export async function MachineList({ area, params, selectedId }: MachineListProps
 
 type ShellTranslator = Awaited<ReturnType<typeof getTranslations<'shell'>>>
 
-export function nextLong(t: ShellTranslator, days: number | null): string {
-  if (days === null) return t('next.none')
+/** «em 3 dias», «hoje», «há 2 dias», «—», in Lisbon calendar days. */
+export function nextLong(t: ShellTranslator, nextDueAt: string | null, now: Date): string {
+  if (!nextDueAt) return t('next.none')
+  const days = daysUntil(new Date(nextDueAt), now)
   if (days < 0) return t('next.overdue', { days: Math.abs(days) })
+  if (days === 0) return t('next.today')
   return t('next.inDays', { days })
 }

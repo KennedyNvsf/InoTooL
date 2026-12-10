@@ -74,6 +74,45 @@ export function addDays(date: string, days: number): string {
   return moved.toISOString().slice(0, 10)
 }
 
+/**
+ * Whole Lisbon calendar days from `now` to `due`: 0 on the due day, negative once it has
+ * passed («há 2 dias»). Counted by date, not by 24-hour blocks, so a deadline at 06:00 tomorrow
+ * is «em 1 dia» at 23:00 today.
+ */
+export function daysUntil(due: Date, now: Date): number {
+  const [dy, dm, dd] = lisbonDate(due).split('-').map(Number)
+  const [ny, nm, nd] = lisbonDate(now).split('-').map(Number)
+  const dueDay = Date.UTC(dy ?? 0, (dm ?? 1) - 1, dd ?? 1)
+  const today = Date.UTC(ny ?? 0, (nm ?? 1) - 1, nd ?? 1)
+  return Math.round((dueDay - today) / DAY_MS)
+}
+
+/**
+ * How far a cycle has run, 0–1, for the plan bar (Figma TL-02 «Planos de manutenção»): the
+ * larger of the elapsed share of its days and of its hours, so the bar shows whichever deadline
+ * is nearer. Null when neither can be measured (no due date, no hours reading yet).
+ */
+export function cycleProgress(input: {
+  now: Date
+  cycleStartAt: Date
+  dueAt: Date | null
+  cycleStartHours: number | null
+  dueHours: number | null
+  currentHours: number | null
+}): number | null {
+  const shares: number[] = []
+  if (input.dueAt) {
+    const span = input.dueAt.getTime() - input.cycleStartAt.getTime()
+    if (span > 0) shares.push((input.now.getTime() - input.cycleStartAt.getTime()) / span)
+  }
+  if (input.dueHours !== null && input.cycleStartHours !== null && input.currentHours !== null) {
+    const span = input.dueHours - input.cycleStartHours
+    if (span > 0) shares.push((input.currentHours - input.cycleStartHours) / span)
+  }
+  if (shares.length === 0) return null
+  return Math.min(1, Math.max(0, ...shares))
+}
+
 /** The UTC instant of a wall-clock time in Lisbon on a date. */
 export function lisbonWallTime(date: string, hour = 0): Date {
   const [year, month, day] = date.split('-').map(Number)

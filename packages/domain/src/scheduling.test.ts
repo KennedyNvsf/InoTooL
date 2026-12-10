@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 
 import {
   addDays,
+  cycleProgress,
   cycleSchedule,
+  daysUntil,
   lisbonDate,
   lisbonWallTime,
   overdueFrom,
@@ -132,5 +134,39 @@ describe('taskStatus', () => {
 
   it('a task with no computable deadline stays scheduled', () => {
     expect(status('2027-07-01T12:00:00Z', none, null)).toBe('scheduled')
+  })
+})
+
+describe('daysUntil', () => {
+  it('counts Lisbon calendar days, not 24-hour blocks', () => {
+    expect(daysUntil(at('2026-12-11T06:00:00Z'), at('2026-12-10T23:00:00Z'))).toBe(1)
+    expect(daysUntil(at('2026-12-10T22:00:00Z'), at('2026-12-10T08:00:00Z'))).toBe(0)
+  })
+  it('is negative once the day has passed, across summer time', () => {
+    expect(daysUntil(at('2026-12-08T10:00:00Z'), at('2026-12-10T10:00:00Z'))).toBe(-2)
+    // 29 March 2026: clocks go forward in Lisbon; still one day apart.
+    expect(daysUntil(at('2026-03-29T12:00:00Z'), at('2026-03-28T12:00:00Z'))).toBe(1)
+  })
+})
+
+describe('cycleProgress', () => {
+  const base = {
+    now: new Date('2026-12-10T00:00:00Z'),
+    cycleStartAt: new Date('2026-12-01T00:00:00Z'),
+    dueAt: null,
+    cycleStartHours: null,
+    dueHours: null,
+    currentHours: null,
+  }
+  it('uses whichever deadline is nearer', () => {
+    const dueAt = new Date('2026-12-31T00:00:00Z') // 9 of 30 days
+    expect(cycleProgress({ ...base, dueAt })).toBeCloseTo(0.3)
+    expect(
+      cycleProgress({ ...base, dueAt, cycleStartHours: 1000, dueHours: 2000, currentHours: 1800 }),
+    ).toBeCloseTo(0.8)
+  })
+  it('is null without a measure and stays within 0–1', () => {
+    expect(cycleProgress(base)).toBeNull()
+    expect(cycleProgress({ ...base, cycleStartHours: 0, dueHours: 100, currentHours: 150 })).toBe(1)
   })
 })

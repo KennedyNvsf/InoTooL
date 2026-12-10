@@ -5,11 +5,19 @@ import { LOCALE_COOKIE } from '@/i18n/locale'
 import { hasLocalSupabase, NO_SUPABASE_REASON, storageStateFor } from './harness/people'
 
 /**
- * App shell behaviour (ticket #7): the panel lives in the URL, Esc closes it and returns
- * focus, the skip link and landmarks are there. Runs on desktop (docked panel), tablet (sheet)
- * and phone (full-screen detail). The screen harness covers axe, layout and motion.
+ * App shell behaviour (ticket #7, on real data since #64): the panel lives in the URL, Esc
+ * closes it and returns focus, the skip link and landmarks are there. Runs on desktop (docked
+ * panel), tablet (sheet) and phone (full-screen detail). The screen harness covers axe, layout
+ * and motion. Ids are the development seed's (supabase/seed.sql).
  */
-const PANEL_URL = '/sectors?area=lam-f1&panel=machine&machine=lam-f1-lam3'
+const LAMINADORES = '00000000-0000-4000-8000-000000001001'
+const CONTINUOS = '00000000-0000-4000-8000-000000001002'
+const F1 = '00000000-0000-4000-8000-000000002001'
+const F2 = '00000000-0000-4000-8000-000000002002'
+const LAM3 = '00000000-0000-4000-8000-000000004003'
+const CONT4 = '00000000-0000-4000-8000-000000004006'
+const AREA_URL = `/sectors?sector=${LAMINADORES}&area=${F1}`
+const PANEL_URL = `${AREA_URL}&panel=machine&machine=${LAM3}`
 
 test.describe('app shell', () => {
   // The shell is behind sign-in (#23): run as the Team Lead from the setup project.
@@ -24,13 +32,13 @@ test.describe('app shell', () => {
   test('opening a machine puts the panel in the URL, and it survives a reload', async ({
     page,
   }) => {
-    await page.goto('/sectors?area=lam-f1')
+    await page.goto(AREA_URL)
     await page
       .getByRole('main')
       .getByRole('link', { name: /F1 · Lam3/ })
       .click()
 
-    await expect(page).toHaveURL(/panel=machine&machine=lam-f1-lam3/)
+    await expect(page).toHaveURL(new RegExp(`panel=machine&machine=${LAM3}`))
     const panelTitle = page.getByRole('heading', { name: 'F1 · Lam3', level: 2 })
     await expect(panelTitle).toBeVisible()
 
@@ -39,7 +47,7 @@ test.describe('app shell', () => {
   })
 
   test('Esc closes the panel, clears the URL and returns focus to the row', async ({ page }) => {
-    await page.goto('/sectors?area=lam-f1')
+    await page.goto(AREA_URL)
     const row = page.getByRole('main').getByRole('link', { name: /F1 · Lam3/ })
     await row.click()
     await expect(page.getByRole('heading', { name: 'F1 · Lam3', level: 2 })).toBeVisible()
@@ -58,7 +66,7 @@ test.describe('app shell', () => {
 
   test('the sectors tree starts closed and opens on click (#50)', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop-chromium', 'The tree shows from 1280 px.')
-    await page.goto('/sectors?area=lam-f1')
+    await page.goto(AREA_URL)
     const tree = page.getByRole('navigation', { name: 'Machines' })
     const sector = tree.getByRole('button', { name: /Laminadores/ })
     await expect(sector).toHaveAttribute('aria-expanded', 'false')
@@ -83,15 +91,15 @@ test.describe('app shell', () => {
     page,
   }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop-chromium', 'The tree shows from 1280 px.')
-    await page.goto('/sectors?area=lam-f1')
+    await page.goto(AREA_URL)
     await expect(page.getByRole('heading', { level: 1, name: 'Fiação 1' })).toBeVisible()
     const tree = page.getByRole('navigation', { name: 'Machines' })
     await tree.getByRole('button', { name: /Contínuos/ }).click()
     await tree.getByRole('button', { name: 'Show or hide the machines in Fiação 2' }).click()
     await tree.getByRole('link', { name: /Cont4/ }).click()
 
-    await expect(page).toHaveURL(/area=cont-f2/)
-    await expect(page).toHaveURL(/machine=cont-f2-cont4/)
+    await expect(page).toHaveURL(new RegExp(`sector=${CONTINUOS}&area=${F2}`))
+    await expect(page).toHaveURL(new RegExp(`machine=${CONT4}`))
     await expect(page.getByRole('heading', { level: 1, name: 'Fiação 2' })).toBeVisible()
     await expect(page.getByRole('main').getByText('Contínuos', { exact: true })).toBeVisible()
     await expect(page.getByRole('main').getByRole('link', { name: /F2 · Cont4/ })).toHaveAttribute(
@@ -104,20 +112,20 @@ test.describe('app shell', () => {
     page,
   }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop-chromium', 'The tree shows from 1280 px.')
-    await page.goto('/sectors?area=lam-f1')
+    await page.goto(AREA_URL)
     const tree = page.getByRole('navigation', { name: 'Machines' })
     await tree.getByRole('button', { name: /Laminadores/ }).click()
     const area = tree.getByRole('link', { name: /Fiação 2/ })
     await area.click()
 
-    await expect(page).toHaveURL(/area=lam-f2/)
+    await expect(page).toHaveURL(new RegExp(`area=${F2}`))
     await expect(page.getByRole('heading', { level: 1, name: 'Fiação 2' })).toBeVisible()
     await expect(area).toHaveAttribute('aria-current', 'page')
     await expect(tree.getByRole('link', { name: /Lam1/ })).toBeVisible()
   })
 
   test('the skip link is the first stop and moves focus to the main content', async ({ page }) => {
-    await page.goto('/sectors?area=lam-f1')
+    await page.goto(AREA_URL)
     await page.keyboard.press('Tab')
     const skip = page.getByRole('link', { name: 'Skip to content' })
     await expect(skip).toBeFocused()
@@ -126,7 +134,7 @@ test.describe('app shell', () => {
   })
 
   test('landmarks: one main, a navigation, and the current section marked', async ({ page }) => {
-    await page.goto('/sectors?area=lam-f1')
+    await page.goto(AREA_URL)
     await expect(page.getByRole('main')).toHaveCount(1)
     const nav = page.getByRole('navigation', { name: 'Main' }).filter({ visible: true })
     await expect(nav).toHaveCount(1)
