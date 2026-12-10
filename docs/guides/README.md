@@ -12,7 +12,7 @@ changes its topic.
 | [ci.md](ci.md)                       | CI jobs, the bundle secret check, e2e environment, Actions budget           |
 | [database.md](database.md)           | Access schema, roles, RLS layers, migrations, pgTAP, development seed       |
 | [deployments.md](deployments.md)     | Vercel project, preview URLs, production lock, env variables, client link   |
-| [floor-model.md](floor-model.md)     | Machine templates, versioned log fields, plans; who can change them         |
+| [floor-model.md](floor-model.md)     | Machine templates, versioned log fields, plans; the models screen (TL-05)   |
 | [environments.md](environments.md)   | Local, staging and production Supabase; keys, ownership, migrations         |
 | [design-tokens.md](design-tokens.md) | Figma Foundations → CSS variables, Tailwind utilities and motion tokens     |
 | [notifications.md](notifications.md) | Outbox, dispatcher, retries, test-inbox rule, email templates, setup        |

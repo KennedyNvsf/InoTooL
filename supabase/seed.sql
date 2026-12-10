@@ -80,3 +80,14 @@ insert into public.sector_access (profile_id, sector_id, granted_by) values
   ('00000000-0000-4000-8000-000000000202'::uuid, '00000000-0000-4000-8000-000000001002', '00000000-0000-4000-8000-000000000101'::uuid),
   ('00000000-0000-4000-8000-000000000204'::uuid, '00000000-0000-4000-8000-000000001002', '00000000-0000-4000-8000-000000000101'::uuid),
   ('00000000-0000-4000-8000-000000000205'::uuid, '00000000-0000-4000-8000-000000001001', '00000000-0000-4000-8000-000000000101'::uuid);
+
+-- A machine model with its first field version (#60), so TL-05 has something to show.
+insert into public.machine_templates (id, sector_id, model_name, created_by) values
+  ('00000000-0000-4000-8000-000000003001', '00000000-0000-4000-8000-000000001002', 'Contínuo · Rieter', '00000000-0000-4000-8000-000000000101');
+
+insert into public.template_versions (template_id, version, fields, created_by) values
+  ('00000000-0000-4000-8000-000000003001', 1, '[
+    {"id": "fusos-lubrificados", "type": "check", "label": "Fusos lubrificados", "required": true},
+    {"id": "leitura-do-contador", "type": "number", "label": "Leitura do contador", "required": true, "unit": "h", "decimals": 0, "updatesHours": true, "help": "Mostrar a leitura anterior"},
+    {"id": "notas", "type": "text", "label": "Notas", "required": false}
+  ]'::jsonb, '00000000-0000-4000-8000-000000000101');

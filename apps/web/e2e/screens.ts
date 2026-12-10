@@ -58,6 +58,20 @@ export const screens: readonly Screen[] = [
     path: '/sectors?area=lam-f1&panel=machine&machine=lam-f1-lam3',
     role: 'team_lead',
   },
+  // Definições › Modelos de máquina TL-05 / TL-11 from the database (#60).
+  { name: 'models', path: '/settings/models', role: 'team_lead' },
+  { name: 'models (técnico)', path: '/settings/models', role: 'tecnico' },
+  {
+    name: 'models · field',
+    path: '/settings/models?model=00000000-0000-4000-8000-000000003001&field=leitura-do-contador',
+    role: 'team_lead',
+  },
+  {
+    name: 'models · new field',
+    path: '/settings/models?model=00000000-0000-4000-8000-000000003001&field=new',
+    role: 'team_lead',
+  },
+  { name: 'models · add model', path: '/settings/models?edit=new-model', role: 'team_lead' },
   { name: 'tasks', path: '/tasks', role: 'team_lead' },
   { name: 'guides', path: '/guides', role: 'team_lead' },
   { name: 'team', path: '/team', role: 'team_lead' },
@@ -87,6 +101,12 @@ export const screens: readonly Screen[] = [
     path: '/dev/sectors?sector=00000000-0000-4000-8000-0000000d1003',
   },
   // Dev-only: the opening screen AC-07/09 and its slow state AC-08 (#40).
+  { name: 'models · preview', path: '/dev/models' },
+  {
+    name: 'models · preview field',
+    path: '/dev/models?model=00000000-0000-4000-8000-0000000d3002&field=leitura-do-contador',
+  },
+  { name: 'models · preview técnico', path: '/dev/models?as=tecnico' },
   { name: 'opening', path: '/dev/loading' },
   { name: 'opening · slow', path: '/dev/loading?phase=slow' },
 ]

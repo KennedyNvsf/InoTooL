@@ -26,13 +26,16 @@ sectors ─┬─ machine_templates (one per machine model in a sector)
 `packages/validation/src/template-fields.ts` defines what a field is, used by the template
 editor (#60), the server action that publishes a version, and the log form (M4):
 
-| Type       | Notes                                                                |
-| ---------- | -------------------------------------------------------------------- |
-| `check`    | Done / not done                                                      |
-| `number`   | Optional unit, min, max; `updatesHours` makes it the machine's hours |
-| `text`     | Free notes                                                           |
-| `date`     | A date                                                               |
-| `duration` | Time spent, entered as hours and minutes                             |
+| Type     | Notes                                                                      |
+| -------- | -------------------------------------------------------------------------- |
+| `check`  | Verificação: done / not done                                               |
+| `number` | Optional unit, decimals (0–3), min, max; `updatesHours` makes it the hours |
+| `text`   | Free notes                                                                 |
+| `choice` | Escolha: one answer from 2–20 distinct options the Team Lead writes        |
+| `date`   | A date                                                                     |
+
+Date, duration, técnico and machine are **fixed fields** on every log (TL-05 «Campos fixos»),
+not template fields.
 
 Every field has a stable `id` (lowercase, kept across versions so history lines up), a label
 and `required`. Rules: at least one field, ids unique, and at most one field updates the hours.
@@ -88,6 +91,57 @@ next number, so two saves at once can't both become version 3.
 - **Who sees what:** everyone active sees TL-08/TL-09; only the Team Lead sees the actions and
   the panels (an `?edit=` link opened by anyone else shows nothing).
 - **Not drawn yet:** the forms use the Team page's panel pattern (TD-025).
+
+## Machine models (#60)
+
+Definições › Modelos de máquina is where the Team Lead decides what técnicos record. The rail's
+gear (bottom, T-01 88:1722) opens `/settings`, which goes straight to `/settings/models`.
+
+### Screens
+
+| URL                                | Screen                                                                     |
+| ---------------------------------- | -------------------------------------------------------------------------- |
+| `/settings/models`                 | TL-05: the first model (or the empty state before any model)               |
+| `?model=<id>`                      | TL-05 for that model: log fields, plans and machines in tabs               |
+| `?model=<id>&field=<field id>`     | The field editor in the right panel, with «Como o técnico vê»              |
+| `?model=<id>&field=new`            | A new field                                                                |
+| `?edit=new-model`                  | «Adicionar modelo» (not drawn in Figma, TD-027)                            |
+| «Remover campo» in the field panel | TL-11: the confirmation, with the hours impact when the field updates them |
+
+On desktop the settings sidebar (`features/models/settings-sidebar.tsx`) lists the sections and
+every model; below 1280 px a model picker sits above the header instead.
+
+### How a change becomes a version
+
+1. The panel holds a draft (`model-panels.tsx`); the preview is built from the draft with the
+   same `TemplateField` type the log form will read (`field-preview.tsx`).
+2. «Guardar campo» calls `saveFieldAction(templateId, expectedVersion, input)`. The action reads
+   the latest version, refuses with «stale» if someone published since the page loaded, applies
+   the change with the pure helpers in `features/models/types.ts` (`upsertField`, `removeField`,
+   `orderFields`), validates the whole list with `templateFieldsSchema`, and publishes it through
+   `publish_template_version` (Team Lead check and numbering in one transaction).
+3. New fields get a stable id from their label (`fieldIdFrom`: «Nível de óleo» → `nivel-de-oleo`);
+   an edited field keeps its id, so history lines up across versions.
+4. Turning on «Atualiza as horas da máquina» turns it off on any other field of the model (only
+   one field may update the hours).
+5. Removing a field publishes a version without it (TL-11). A model keeps at least one field once
+   it has one. Logs keep the version they were saved with (ADR-009), so nothing saved changes.
+6. Reordering (drag, or Alt + ↑/↓ on the grip) shows the new order at once and publishes it; a
+   failure puts the old order back. Touch can't drag yet (TD-028).
+
+«Duplicar» copies the latest fields and the active plans into «<name> (cópia)» in the same sector,
+without machines.
+
+### Who sees what
+
+Everyone active can open the screen (read-only, with «Só o Team Lead altera as definições»).
+Only the Team Lead sees the actions and the panels; a `?field=` link opened by anyone else shows
+no panel, and the actions check the role again on the server.
+
+### Preview without Supabase
+
+`/dev/models` (dev builds only) renders the screen with the Figma example data: `?model=`,
+`?field=`, `?edit=new-model`, and `?as=tecnico` for the read-only view.
 
 ## Machines (#56)
 
