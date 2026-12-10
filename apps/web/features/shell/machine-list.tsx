@@ -109,7 +109,13 @@ export async function MachineList({ areaCode, machines, params, selectedId }: Ma
                       </span>
                     </>
                   ) : (
-                    <span className="type-body-dense text-text-tertiary">
+                    // On the selected (bg/selected) row tertiary drops below 4.5:1, so it steps up (TD-014).
+                    <span
+                      className={cn(
+                        'type-body-dense',
+                        selected ? 'text-text-secondary' : 'text-text-tertiary',
+                      )}
+                    >
                       {machine.assignee.kind === 'hidden' ? t('assignedHidden') : t('unassigned')}
                     </span>
                   )}

@@ -141,7 +141,7 @@ export default async function MachinesPreviewPage({ searchParams }: PreviewProps
   const detail = machine ? detailFor(machine, params.get('as') !== 'tecnico') : null
 
   return (
-    <div className="flex h-dvh">
+    <div className="relative flex h-dvh overflow-hidden">
       <MachineTree sectors={SECTORS} />
       <main className="flex min-w-0 flex-1 flex-col gap-5 overflow-y-auto px-4 py-6 tablet:px-6 desktop:px-8 desktop:py-8">
         <PageHeader
