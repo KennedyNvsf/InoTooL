@@ -215,7 +215,7 @@ function DockedPanel({
             {title}
           </h2>
           {subtitle ? (
-            <p className="truncate type-mono-sm text-text-secondary">{subtitle}</p>
+            <p className="type-mono-sm break-words text-text-secondary">{subtitle}</p>
           ) : null}
         </div>
         <IconButton label={closeLabel} icon={<X />} onClick={onClose} size="md" />

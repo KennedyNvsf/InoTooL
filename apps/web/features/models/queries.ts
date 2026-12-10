@@ -16,7 +16,7 @@ import type { MachineModel } from './types'
  */
 export const getModels = cache(async (): Promise<MachineModel[]> => {
   const supabase = await createSupabaseServerClient()
-  const [templates, versions, plans, machines, sectors, areas] = await Promise.all([
+  const [templates, versions, plans, machines, sectors, areas, openTasks] = await Promise.all([
     supabase.from('machine_templates').select('id, sector_id, model_name').order('model_name'),
     supabase
       .from('template_versions')
@@ -35,7 +35,15 @@ export const getModels = cache(async (): Promise<MachineModel[]> => {
       .order('name'),
     supabase.from('sectors').select('id, name'),
     supabase.from('working_areas').select('id, name, short_code, position').order('position'),
+    supabase
+      .from('tasks')
+      .select('plan_id')
+      .in('status', ['scheduled', 'due_soon', 'due', 'overdue']),
   ])
+  const openByPlan = new Map<string, number>()
+  for (const row of openTasks.data ?? []) {
+    openByPlan.set(row.plan_id, (openByPlan.get(row.plan_id) ?? 0) + 1)
+  }
 
   const sectorName = new Map((sectors.data ?? []).map((row) => [row.id, row.name]))
   const areaById = new Map((areas.data ?? []).map((row) => [row.id, row]))
@@ -66,6 +74,7 @@ export const getModels = cache(async (): Promise<MachineModel[]> => {
           intervalHours: plan.interval_hours,
           warnDays: plan.warn_days,
           warnHours: plan.warn_hours,
+          openTasks: openByPlan.get(plan.id) ?? 0,
         })),
       machines: (machines.data ?? [])
         .filter((machine) => machine.template_id === template.id)
