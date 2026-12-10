@@ -1,4 +1,4 @@
-import { Factory, Pencil, Plus } from 'lucide-react'
+import { ChevronRight, Factory, Pencil, Plus } from 'lucide-react'
 import type { Route } from 'next'
 import Link from 'next/link'
 import { getLocale, getTranslations } from 'next-intl/server'
@@ -81,10 +81,13 @@ function HealthSummary({ sector, t }: { sector: FloorSector; t: Translate }) {
   )
 }
 
-/** One area row: name, a mark per machine, and the count (Figma 161:2964). */
-function AreaRow({ area, t }: { area: FloorArea; t: Translate }) {
-  return (
-    <li className="flex items-center gap-2.5 border-t border-border-default py-2.5">
+/**
+ * One area row: name, a mark per machine, and the count (Figma 161:2964). With `href` (TL-09) the
+ * row opens the area's machines, the way to them on screens without the tree.
+ */
+function AreaRow({ area, t, href }: { area: FloorArea; t: Translate; href?: Route }) {
+  const content = (
+    <>
       <span className="sr-only">
         {t('areaMachines', { area: area.name, count: area.machines.length })}
       </span>
@@ -101,6 +104,21 @@ function AreaRow({ area, t }: { area: FloorArea; t: Translate }) {
       <span aria-hidden="true" className="type-mono-sm text-text-secondary">
         {area.machines.length}
       </span>
+    </>
+  )
+  return (
+    <li className="border-t border-border-default">
+      {href ? (
+        <Link
+          href={href}
+          className="flex min-h-control-lg items-center gap-2.5 rounded-sm py-2.5 hover:bg-bg-subtle desktop:min-h-0"
+        >
+          {content}
+          <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-icon-default" />
+        </Link>
+      ) : (
+        <div className="flex items-center gap-2.5 py-2.5">{content}</div>
+      )}
     </li>
   )
 }
@@ -271,7 +289,12 @@ export async function SectorDetail({ sector, isLead }: { sector: FloorSector; is
           <HealthSummary sector={sector} t={t} />
           <ul className="flex flex-col">
             {sector.areas.map((area) => (
-              <AreaRow key={area.id} area={area} t={t} />
+              <AreaRow
+                key={area.id}
+                area={area}
+                t={t}
+                href={hrefFor({ sector: sector.id, area: area.id })}
+              />
             ))}
           </ul>
         </section>

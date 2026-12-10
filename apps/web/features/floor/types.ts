@@ -5,7 +5,15 @@ import type { HealthState } from '@inotool/domain'
  * its linked areas in order and the machines in them with their health.
  */
 
-export type FloorMachine = { id: string; name: string; health: HealthState }
+export type FloorMachine = {
+  id: string
+  name: string
+  health: HealthState
+  /** Model name of the machine's template, «Contínuo · Rieter». */
+  model: string
+  /** Nearest day-based deadline of its open tasks (`machine_health`, readable by everyone). */
+  nextDueAt: string | null
+}
 
 export type FloorArea = {
   id: string
@@ -64,6 +72,10 @@ export type FloorEdit =
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
+export function isUuid(value: string | null | undefined): value is string {
+  return typeof value === 'string' && UUID.test(value)
+}
+
 export function readFloorEdit(value: string | null): FloorEdit | null {
   if (value === 'new-sector' || value === 'new-area') return { kind: value }
   const [kind, id] = (value ?? '').split(':')
@@ -75,4 +87,79 @@ export function floorEditParam(edit: FloorEdit): string {
   return edit.kind === 'new-sector' || edit.kind === 'new-area'
     ? edit.kind
     : `${edit.kind}:${edit.id}`
+}
+
+/** Who a task is assigned to, as far as the reader may know (profiles are own + Team Lead). */
+export type Assignee =
+  | { kind: 'none' }
+  | { kind: 'person'; name: string; initials: string }
+  /** Assigned, but the reader may not read the person's profile. */
+  | { kind: 'hidden' }
+
+/** A machine row in an area list (Figma Machine row 20:118). */
+export type AreaMachine = FloorMachine & {
+  /** Last finished maintenance the reader may see; none until logs exist (M4). */
+  lastDoneAt: string | null
+  /** Hours left on the nearest hour-based deadline among the tasks the reader may see. */
+  hoursLeft: number | null
+  assignee: Assignee
+}
+
+/** The open task of one plan, when the reader may see it (tasks RLS, brief §3). */
+export type PlanTask = {
+  status: 'scheduled' | 'due_soon' | 'due' | 'overdue'
+  dueAt: string | null
+  dueHours: number | null
+  /** 0–1 for the plan bar; null when nothing can be measured yet. */
+  progress: number | null
+}
+
+export type MachinePlan = {
+  id: string
+  name: string
+  intervalDays: number | null
+  intervalHours: number | null
+  task: PlanTask | null
+}
+
+/** Everything the machine panel shows (#64). */
+export type MachineDetail = {
+  id: string
+  name: string
+  areaId: string
+  areaCode: string
+  areaName: string
+  sectorId: string
+  sectorName: string
+  model: string
+  health: HealthState
+  nextDueAt: string | null
+  lastDoneAt: string | null
+  currentHours: { reading: number; readAt: string } | null
+  plans: MachinePlan[]
+  /** False for a técnico outside the machine's sectors: tasks, and so due dates, are hidden. */
+  tasksVisible: boolean
+  assignee: Assignee
+  /** Mirrors `record_hours_reading`: Team Lead; técnico with sector access or an assigned task. */
+  canRecordHours: boolean
+}
+
+/** Sectors and their areas only, for the top-bar switcher on every page. */
+export type FloorNavSector = {
+  id: string
+  name: string
+  areas: { id: string; name: string; shortCode: string }[]
+}
+
+/** Open task statuses as machine health (worst first decides the badge). */
+export function planHealth(task: PlanTask | null): HealthState {
+  if (!task) return 'no_plan'
+  if (task.status === 'overdue') return 'overdue'
+  if (task.status === 'due' || task.status === 'due_soon') return 'due_soon'
+  return 'ok'
+}
+
+/** «F1 · Lam3»: machine names repeat across areas, so the code always goes first. */
+export function machineLabel(areaCode: string, name: string): string {
+  return `${areaCode} · ${name}`
 }

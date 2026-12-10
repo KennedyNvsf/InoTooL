@@ -146,7 +146,11 @@
       "none": "—",
       "inDays": "in {days, plural, one {# day} other {# days}}",
       "overdue": "{days, plural, one {# day} other {# days}} ago",
-      "orHours": "or {hours} h"
+      "orHours": "or {hours} h",
+      "today": "today",
+      "shortToday": "today",
+      "hoursLeft": "{hours} h left",
+      "hoursOver": "{hours} h past the limit"
     },
     "panel": {
       "machine": "Machine",
@@ -154,9 +158,32 @@
       "last": "Last",
       "next": "Next",
       "assignee": "Assignee",
-      "demoNote": "Demo data. Plans, guides, history and notes arrive in M3.",
       "viewGuide": "View guide",
-      "logMaintenance": "Log maintenance"
+      "logMaintenance": "Log maintenance",
+      "hours": "Current hours",
+      "hoursRead": "{hours} h · read on {date}",
+      "noHours": "No readings yet",
+      "details": "Details",
+      "nextLine": "Next: {date} · {when}",
+      "plans": "Maintenance plans",
+      "plansNote": "the nearest deadline sets the state",
+      "planEvery": "Every {interval}",
+      "planDays": "{count, plural, one {# day} other {# days}}",
+      "planHours": "{hours} h",
+      "planOr": "{a} or {b}",
+      "planNoTask": "No open deadline",
+      "plansHidden": "Deadlines show only to people with access to this sector.",
+      "noPlans": "This machine's model has no plans yet.",
+      "recordHours": "Record hours",
+      "reading": "Counter reading (h)",
+      "readingHelper": "The last reading was {hours} h.",
+      "readingHelperNone": "No readings for this machine yet.",
+      "saveReading": "Save reading",
+      "hoursSaved": "Hours recorded: {hours} h",
+      "errorBelow": "The reading can't be below the last one ({hours} h).",
+      "errorForbidden": "You can record hours only on machines in your sector or with a task assigned to you.",
+      "errorInvalid": "Enter a number of hours, with one decimal place at most.",
+      "errorGeneric": "Couldn't save. Try again."
     },
     "nav": {
       "label": "Main",
@@ -207,7 +234,11 @@
     "sharedEnding": "Shared · session ends in {minutes} min",
     "sharedAnnounce": "Shared device: the session ends in {minutes} min without use.",
     "searchShort": "Search",
-    "toggleArea": "Show or hide the machines in {name}"
+    "toggleArea": "Show or hide the machines in {name}",
+    "allSectors": "All sectors",
+    "areaEmpty": "No machines in {area} yet",
+    "areaEmptyBody": "The Team Lead adds the machines in each area.",
+    "assignedHidden": "Assigned"
   },
   "offline": {
     "title": "No connection",

@@ -91,3 +91,30 @@ insert into public.template_versions (template_id, version, fields, created_by) 
     {"id": "leitura-do-contador", "type": "number", "label": "Leitura do contador", "required": true, "unit": "h", "decimals": 0, "updatesHours": true, "help": "Mostrar a leitura anterior"},
     {"id": "notas", "type": "text", "label": "Notas", "required": false}
   ]'::jsonb, '00000000-0000-4000-8000-000000000101');
+
+-- Laminador models (#64): one with a plan, one without (its machine shows «Sem plano»).
+insert into public.machine_templates (id, sector_id, model_name, created_by) values
+  ('00000000-0000-4000-8000-000000003002', '00000000-0000-4000-8000-000000001001', 'Laminador · Rieter', '00000000-0000-4000-8000-000000000101'),
+  ('00000000-0000-4000-8000-000000003003', '00000000-0000-4000-8000-000000001001', 'Laminador · Trützschler', '00000000-0000-4000-8000-000000000101');
+
+insert into public.template_versions (template_id, version, fields, created_by) values
+  ('00000000-0000-4000-8000-000000003002', 1, '[{"id": "cilindros-limpos", "type": "check", "label": "Cilindros limpos", "required": true}]'::jsonb, '00000000-0000-4000-8000-000000000101');
+
+-- Plans first: a machine opens one task per active plan of its model when it is created.
+insert into public.plans (id, template_id, name, interval_days, interval_hours, warn_days, warn_hours, position) values
+  ('00000000-0000-4000-8000-000000005001', '00000000-0000-4000-8000-000000003001', 'Lubrificação dos fusos', 90, 1500, 7, 100, 1),
+  ('00000000-0000-4000-8000-000000005002', '00000000-0000-4000-8000-000000003001', 'Limpeza geral', 30, null, 3, null, 2),
+  ('00000000-0000-4000-8000-000000005003', '00000000-0000-4000-8000-000000003002', 'Limpeza e afinação', 30, null, 3, null, 1);
+
+-- Machines (#64). Names repeat across areas («F1 · Lam1», «F2 · Lam1»).
+insert into public.machines (id, name, sector_id, working_area_id, template_id, position, created_by) values
+  ('00000000-0000-4000-8000-000000004001', 'Lam1', '00000000-0000-4000-8000-000000001001', '00000000-0000-4000-8000-000000002001', '00000000-0000-4000-8000-000000003002', 1, '00000000-0000-4000-8000-000000000101'),
+  ('00000000-0000-4000-8000-000000004002', 'Lam2', '00000000-0000-4000-8000-000000001001', '00000000-0000-4000-8000-000000002001', '00000000-0000-4000-8000-000000003002', 2, '00000000-0000-4000-8000-000000000101'),
+  ('00000000-0000-4000-8000-000000004003', 'Lam3', '00000000-0000-4000-8000-000000001001', '00000000-0000-4000-8000-000000002001', '00000000-0000-4000-8000-000000003003', 3, '00000000-0000-4000-8000-000000000101'),
+  ('00000000-0000-4000-8000-000000004004', 'Lam1', '00000000-0000-4000-8000-000000001001', '00000000-0000-4000-8000-000000002002', '00000000-0000-4000-8000-000000003002', 1, '00000000-0000-4000-8000-000000000101'),
+  ('00000000-0000-4000-8000-000000004005', 'Cont3', '00000000-0000-4000-8000-000000001002', '00000000-0000-4000-8000-000000002002', '00000000-0000-4000-8000-000000003001', 1, '00000000-0000-4000-8000-000000000101'),
+  ('00000000-0000-4000-8000-000000004006', 'Cont4', '00000000-0000-4000-8000-000000001002', '00000000-0000-4000-8000-000000002002', '00000000-0000-4000-8000-000000003001', 2, '00000000-0000-4000-8000-000000000101');
+
+-- An hours reading from yesterday on Cont4 (its hour-based deadline is measured from it).
+insert into public.hour_readings (machine_id, reading, read_at, source, recorded_by) values
+  ('00000000-0000-4000-8000-000000004006', 38390, now() - interval '1 day', 'manual', '00000000-0000-4000-8000-000000000101');

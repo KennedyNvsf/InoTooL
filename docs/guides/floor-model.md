@@ -80,7 +80,7 @@ next number, so two saves at once can't both become version 3.
 | `/sectors`                                                                   | TL-08: a card per sector with its health bar, counts, areas (one mark per machine) and «Abrir setor» |
 | `/sectors?sector=<id>`                                                       | TL-09: one sector; an empty state until its first machine                                            |
 | `?edit=new-sector`, `?edit=new-area`, `?edit=sector:<id>`, `?edit=area:<id>` | The Team Lead's forms in the right panel (a sheet below 1280 px)                                     |
-| `/sectors?area=<id>`                                                         | The area's machines: still demo data until #64 (TD-026)                                              |
+| `/sectors?sector=<id>&area=<id>`                                             | The area's machines (#64)                                                                            |
 
 - **Data:** `features/floor/queries.ts` reads sectors, links, areas, active machines, templates and
   `machine_health()` in parallel with the person's own session, and joins them into
@@ -142,6 +142,61 @@ no panel, and the actions check the role again on the server.
 
 `/dev/models` (dev builds only) renders the screen with the Figma example data: `?model=`,
 `?field=`, `?edit=new-model`, and `?as=tecnico` for the read-only view.
+
+## The floor on real data (#64)
+
+The sidebar tree, the top-bar switcher, the area list and the machine panel read the database.
+A sector or area added on Setores shows everywhere on the next render: the panels call
+`router.refresh()`, which re-renders the layouts as well as the page.
+
+### Where each piece reads
+
+| Piece                     | Read                                                          | Where                                                 |
+| ------------------------- | ------------------------------------------------------------- | ----------------------------------------------------- |
+| Sidebar tree, TL-08/TL-09 | `getFloor()`: sectors, links, areas, machines, models, health | sectors layout and page (one cached read per request) |
+| Top-bar switcher          | `getFloorNav()`: sectors and their areas only                 | app layout, every page                                |
+| Area list                 | `getAreaMachines(sector, area)`                               | sectors page, `?sector&area`                          |
+| Machine panel             | `getMachineDetail(machine)`                                   | sectors page, `panel=machine`                         |
+
+**URLs:** areas are shared between sectors (Fiação 2 is in Laminadores and in Contínuos), so an
+area always comes with its sector: `?sector=<id>&area=<id>`. A link with only `?area=` falls back
+to the first sector that has it. Ids are checked (`isUuid`) before any query; an unknown sector or
+area is a 404.
+
+### What each person sees (brief §3)
+
+Everyone active reads machines, health, plans and hour readings. Tasks are readable only by the
+Team Lead, Consulta, and a técnico for their own tasks and tasks in granted sectors, so:
+
+- **Health and the next day-based deadline** come from `machine_health()` (security definer):
+  everyone sees them, in the tree and the list.
+- **Each plan's deadline and bar, the assignee and the last maintenance** come from the tasks the
+  reader may see. A técnico outside the machine's sector sees the plans with their intervals and
+  the note «Os prazos só aparecem a quem tem acesso a este setor.»
+- **Names:** profiles are readable only by their owner and the Team Lead; a task assigned to
+  someone else shows «Atribuída» to a técnico.
+
+### Recording hours
+
+«Registar horas» in the panel calls `recordHoursAction` (`features/floor/hours-actions.ts`), which
+validates with Zod and calls `record_hours_reading`. The function checks the role (Team Lead;
+técnico with sector access or an assigned open task), refuses a reading below the latest one
+(`hours_below_previous`) and recomputes the hour-based deadlines. The form shows the panel only to
+people who may record (`canRecordHours` mirrors the function), checks the number and the last
+reading before sending, and moves focus back to the field on an error.
+
+### Days and hours
+
+`daysUntil(due, now)` (`@inotool/domain`) counts Lisbon calendar days, so a deadline at 06:00
+tomorrow is «em 1 dia» at 23:00 today. `cycleProgress` gives the plan bar: the larger share of
+the cycle's days or hours already used.
+
+### Seed and preview
+
+The development seed has six machines with fixed ids (Laminadores F1 Lam1–Lam3, F2 Lam1;
+Contínuos F2 Cont3–Cont4), three plans, a model without plans (Lam3 shows «Sem plano») and an
+hours reading on Cont4. `/dev/machines` previews the area list and the panel with the Figma
+example data (`?panel=machine&machine=<id>`, `&as=tecnico`).
 
 ## Machines (#56)
 

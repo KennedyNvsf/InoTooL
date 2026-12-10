@@ -1,5 +1,5 @@
 /**
- * The right panel lives in the URL (CLAUDE.md, Rendering): `?panel=machine&machine=lam-f1-lam3`.
+ * The right panel lives in the URL (CLAUDE.md, Rendering): `?panel=machine&machine=<machine id>`.
  * A reload, a shared link, an email or a push notification opens the same panel. Other query
  * parameters (the selected area, filters) are kept.
  */

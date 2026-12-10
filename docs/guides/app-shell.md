@@ -2,8 +2,9 @@
 
 The frame every signed-in screen sits in, built from Figma 04 — Templates (T-01 desktop
 `62:4`, T-02 tablet `62:143`, T-03/T-04 phone `62:235`, `62:328`) and Foundations › Layout
-(`15:103`). Ticket #7. It uses static demo data (`features/shell/demo-data.ts`) until the
-floor model arrives in M3, and sits behind sign-in from M2.
+(`15:103`). Ticket #7; behind sign-in from M2; on real floor data from #64 (the tree, the
+top-bar switcher, the area list and the machine panel read the database; see
+[floor-model.md](floor-model.md#the-floor-on-real-data-64)).
 
 ## Layout by screen size
 
@@ -22,10 +23,10 @@ insets (`env(safe-area-inset-*)`; the viewport uses `viewport-fit=cover`).
 ## Files
 
 ```
-app/(app)/layout.tsx              the shell: skip link, top bar, app bar, rail, content, panel, tab bar
+app/(app)/layout.tsx              the shell: skip link, top bar (with the floor for its switcher), app bar, rail, content, panel slot, tab bar
 app/(app)/(pages)/…               sections without a sector context (overview, my tasks, tasks, guides, team, profile)
-app/(app)/sectors/layout.tsx      sector pages: sidebar tree + content
-app/(app)/sectors/page.tsx        T-01 demo: an area's page header and machine list
+app/(app)/sectors/layout.tsx      sector pages: sidebar tree (from getFloor) + content
+app/(app)/sectors/page.tsx        TL-08 / TL-09 / an area's machines, and the machine panel
 app/(app)/*/template.tsx          150 ms cross-fade when moving between sections
 features/shell/
   top-bar.tsx                     logo · sector/area switcher · search trigger · notifications · user menu
@@ -36,19 +37,22 @@ features/shell/
   page-header.tsx                 overline · H1 · summary · actions (Figma 23:134)
   shell-main.tsx, skip-link.tsx   the scrolling <main> and the skip link
   right-panel.tsx                 the URL-driven panel in its three forms
-  machine-panel.tsx               demo panel content (Detail rows 35:651)
+  machine-panel.tsx               machine panel body (server): details, plans, hours (TL-02 41:907)
+  record-hours-form.tsx           «Registar horas» form (client island)
   panel-url.ts                    read and write ?panel=…
   placeholder-page.tsx            sections that arrive in a later milestone
 ```
 
 ## The right panel and the URL
 
-The open panel is part of the URL: `/sectors?area=lam-f1&panel=machine&machine=lam-f1-lam3`.
+The open panel is part of the URL: `/sectors?sector=<id>&area=<id>&panel=machine&machine=<id>`.
 A reload, a shared link, an email or a push notification opens the same view.
 
 1. A row or tree link is a normal `<Link>` to the same page with the panel parameters added
    (`withPanel`), with `scroll={false}`. It carries `data-panel-trigger="machine:<id>"`.
-2. `RightPanel` (client) reads the parameters (`readPanel`). The screen size decides the form:
+2. The page reads the parameters (`readPanel`), loads the machine on the server and renders
+   `RightPanel` (client) with the title, body and footer; the panel itself holds no data. The
+   screen size decides the form:
    docked `<aside>` from 1280 px, otherwise a modal `Sheet`. The server can't know the screen,
    so the panel renders after hydration (`useMediaQuery` returns `null` until then).
 3. Closing (Esc, ✕, the scrim, swipe, the phone's back button) replaces the URL without the
