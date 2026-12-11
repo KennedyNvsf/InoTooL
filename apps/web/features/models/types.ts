@@ -12,6 +12,8 @@ export type ModelPlan = {
   intervalHours: number | null
   warnDays: number | null
   warnHours: number | null
+  /** Open tasks of this plan the reader may see (all, for the Team Lead): TL-12's count. */
+  openTasks: number
 }
 
 export type ModelMachine = { id: string; name: string; areaCode: string; areaName: string }
@@ -93,4 +95,18 @@ export function orderFields(
 export function readFieldParam(value: string | null, fields: readonly TemplateField[]) {
   if (value === 'new') return 'new' as const
   return fields.find((field) => field.id === value) ?? null
+}
+
+/** The tab on Modelos de máquina lives in the URL (`?tab=`), so the header's action follows it. */
+export type ModelTab = 'fields' | 'plans' | 'machines'
+
+/** `?plan=` opens the Planos tab and `?field=` the fields, whatever `?tab=` says. */
+export function readModelTab(params: {
+  tab: string | null
+  plan: string | null
+  field: string | null
+}): ModelTab {
+  if (params.plan) return 'plans'
+  if (params.field) return 'fields'
+  return params.tab === 'plans' || params.tab === 'machines' ? params.tab : 'fields'
 }

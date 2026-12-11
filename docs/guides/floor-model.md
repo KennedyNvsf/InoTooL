@@ -132,6 +132,25 @@ every model; below 1280 px a model picker sits above the header instead.
 «Duplicar» copies the latest fields and the active plans into «<name> (cópia)» in the same sector,
 without machines.
 
+### Plans (#61)
+
+The Planos tab (TL-06, Figma `155:2007`) lists the model's active plans: an icon for how each
+comes due (calendar by date, gauge by hours, clock for both), the interval and the «A vencer»
+warning. The tab is in the URL (`?tab=plans`), so the header's primary action follows it
+(«Adicionar plano»); `?plan=<id> | new` opens the editor.
+
+- **Editor** (`model-panels.tsx` › `PlanPanel`): name; «Vence» by date, by operating hours, or
+  both (whichever comes first); the intervals; the warnings, with a sentence that reads back
+  what the técnico will get. The rules live in `plan-form.ts` (no Zod, so the client stays
+  light) and the server action runs them again; the database repeats them as CHECKs.
+- **What the database does:** a new plan opens a task on every active machine of the model; a
+  changed interval or warning recomputes each open task from that machine's last maintenance;
+  deactivating a plan cancels its open tasks (`plans_sync_tasks`, pgTAP in
+  `120_scheduling.test.sql`). The toast says how many machines were touched.
+- **Removing** (TL-12, `175:5067`) deactivates the plan instead of deleting it: tasks and logs
+  keep pointing at it for history. The dialog gives the count of open tasks it cancels.
+- **Not yet:** the «Guias» column and the plan's guides arrive with #63 (TD-030).
+
 ### Who sees what
 
 Everyone active can open the screen (read-only, with «Só o Team Lead altera as definições»).

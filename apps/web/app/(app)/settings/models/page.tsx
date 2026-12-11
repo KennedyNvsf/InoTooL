@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server'
 import { ModelPanels } from '@/features/models/model-panels'
 import { ModelView, NoModels } from '@/features/models/model-view'
 import { getModels, getSectorOptions } from '@/features/models/queries'
+import { readModelTab } from '@/features/models/types'
 import { getCurrentPerson } from '@/lib/auth/current-person'
 
 type ModelsPageProps = { searchParams: Promise<Record<string, string | string[] | undefined>> }
@@ -26,7 +27,8 @@ export async function generateMetadata({ searchParams }: ModelsPageProps): Promi
 /**
  * Definições › Modelos de máquina (#60). TL-05 (Figma 88:1634): the selected model (`?model=`)
  * with its log fields, plans and machines; the Team Lead edits a field in the right panel
- * (`?field=<id> | new`) and TL-11 (175:4996) confirms a removal. Everyone active may look; only
+ * (`?field=<id> | new`) and TL-11 (175:4996) confirms a removal. TL-06 (155:2007): the plans,
+ * edited in the panel (`?tab=plans&plan=<id> | new`); TL-12 (175:5067) confirms a removal (#61). Everyone active may look; only
  * the Team Lead sees the actions and panels.
  */
 export default async function ModelsPage({ searchParams }: ModelsPageProps) {
@@ -44,7 +46,16 @@ export default async function ModelsPage({ searchParams }: ModelsPageProps) {
   return (
     <>
       {model ? (
-        <ModelView model={model} models={models} isLead={isLead} />
+        <ModelView
+          model={model}
+          models={models}
+          isLead={isLead}
+          tab={readModelTab({
+            tab: readParam(raw, 'tab'),
+            plan: readParam(raw, 'plan'),
+            field: readParam(raw, 'field'),
+          })}
+        />
       ) : (
         <NoModels isLead={isLead} />
       )}

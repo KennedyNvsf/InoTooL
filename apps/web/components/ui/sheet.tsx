@@ -169,7 +169,9 @@ export function SheetHeader({ title, subtitle }: { title: string; subtitle?: str
         <DialogPrimitive.Title className="truncate type-m-heading text-text-primary tablet:type-title-m">
           {title}
         </DialogPrimitive.Title>
-        {subtitle ? <p className="truncate type-mono-sm text-text-secondary">{subtitle}</p> : null}
+        {subtitle ? (
+          <p className="type-mono-sm break-words text-text-secondary">{subtitle}</p>
+        ) : null}
       </div>
       <DialogPrimitive.Close asChild>
         <IconButton label={label} icon={<X />} className="hidden tablet:inline-flex" />

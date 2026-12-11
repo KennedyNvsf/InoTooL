@@ -1,8 +1,9 @@
 'use client'
 
+import { Calendar, Gauge } from 'lucide-react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { useId, useRef, useState, useTransition } from 'react'
+import { useId, useRef, useState, useTransition, type RefObject } from 'react'
 
 import type { TemplateField } from '@inotool/validation'
 import { FIELD_TYPES, type FieldType } from '@inotool/validation/field-types'
@@ -11,14 +12,31 @@ import { Banner } from '@/components/states/banner'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
+import { RadioCards } from '@/components/ui/radio-cards'
 import { Select, SelectItem } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toaster'
 import { PagePanel } from '@/features/shell/right-panel'
 
-import { createModelAction, removeFieldAction, saveFieldAction, type ModelResult } from './actions'
+import {
+  createModelAction,
+  removeFieldAction,
+  removePlanAction,
+  saveFieldAction,
+  savePlanAction,
+  type ModelResult,
+  type PlanResult,
+} from './actions'
 import { FieldPreview } from './field-preview'
-import { readFieldParam, type MachineModel } from './types'
+import {
+  draftFromPlan,
+  readPlanDraft,
+  type PlanDraft,
+  type PlanError,
+  type PlanField,
+  type PlanMode,
+} from './plan-form'
+import { readFieldParam, type MachineModel, type ModelPlan } from './types'
 import { useSettingsHref } from './use-settings-href'
 
 type Translate = ReturnType<typeof useTranslations<'models'>>
@@ -51,11 +69,26 @@ export function ModelPanels({
   const router = useRouter()
   const hrefWith = useSettingsHref()
   const close = () => {
-    router.replace(hrefWith({ field: null, edit: null }), { scroll: false })
+    router.replace(hrefWith({ field: null, plan: null, edit: null }), { scroll: false })
   }
 
   if (params.get('edit') === 'new-model' && sectors.length > 0) {
     return <NewModelPanel sectors={sectors} defaultSectorId={model?.sectorId} onClose={close} />
+  }
+  const planParam = params.get('plan')
+  if (model && planParam) {
+    const plan =
+      planParam === 'new' ? null : model.plans.find((candidate) => candidate.id === planParam)
+    if (plan !== undefined) {
+      return (
+        <PlanPanel
+          key={`${model.id}:${plan?.id ?? 'new'}`}
+          model={model}
+          plan={plan}
+          onClose={close}
+        />
+      )
+    }
   }
   const field = model ? readFieldParam(params.get('field'), model.fields) : null
   if (model && field) {
@@ -444,6 +477,255 @@ function NewModelPanel({
             </SelectItem>
           ))}
         </Select>
+      </div>
+    </PagePanel>
+  )
+}
+
+const PLAN_ERROR: Record<PlanError, Parameters<Translate>[0]> = {
+  nameRequired: 'errorPlanName',
+  intervalDaysRange: 'errorIntervalDays',
+  intervalHoursRange: 'errorIntervalHours',
+  warnDaysRange: 'errorWarnDays',
+  warnHoursRange: 'errorWarnHours',
+}
+
+/** «7 dias ou 150 h» for the warning sentence; null when no warning is set. */
+function warnWhen(t: Translate, draft: PlanDraft): string | null {
+  const days = draft.mode !== 'hours' && draft.warnDays.trim() ? Number(draft.warnDays) : null
+  const hours = draft.mode !== 'days' && draft.warnHours.trim() ? draft.warnHours.trim() : null
+  const dayText = days !== null && Number.isInteger(days) ? t('whenDays', { count: days }) : null
+  const hourText = hours ? t('whenHours', { count: hours }) : null
+  if (dayText && hourText) return t('planOr', { a: dayText, b: hourText })
+  return dayText ?? hourText
+}
+
+/** TL-06 plan editor and TL-12 «Remover plano» (Figma 155:2007, 175:5067). */
+function PlanPanel({
+  model,
+  plan,
+  onClose,
+}: {
+  model: MachineModel
+  plan: ModelPlan | null
+  onClose: () => void
+}) {
+  const t = useTranslations('models')
+  const router = useRouter()
+  const hrefWith = useSettingsHref()
+  const helpId = useId()
+  const nameRef = useRef<HTMLInputElement>(null)
+  const intervalDaysRef = useRef<HTMLInputElement>(null)
+  const intervalHoursRef = useRef<HTMLInputElement>(null)
+  const warnDaysRef = useRef<HTMLInputElement>(null)
+  const warnHoursRef = useRef<HTMLInputElement>(null)
+  const [draft, setDraft] = useState<PlanDraft>(() => draftFromPlan(plan))
+  const [fieldError, setFieldError] = useState<{ field: PlanField; message: string } | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [confirming, setConfirming] = useState(false)
+  const [saving, startSaving] = useTransition()
+  const [removing, startRemoving] = useTransition()
+
+  const set = <K extends keyof PlanDraft>(key: K, value: PlanDraft[K]) => {
+    setDraft((current) => ({ ...current, [key]: value }))
+  }
+  const errorOf = (field: PlanField) =>
+    fieldError?.field === field ? fieldError.message : undefined
+  const usesDays = draft.mode !== 'hours'
+  const usesHours = draft.mode !== 'days'
+  const when = warnWhen(t, draft)
+
+  const fail = (result: PlanResult) => {
+    if (result.ok) return
+    if (result.error === 'notFound') {
+      setError(t('errorPlanGone'))
+      router.refresh()
+      return
+    }
+    setError(result.error === 'invalid' ? t('errorInvalid') : t('errorGeneric'))
+  }
+
+  const save = () => {
+    setError(null)
+    const checked = readPlanDraft(draft)
+    if (!checked.ok) {
+      setFieldError({ field: checked.field, message: t(PLAN_ERROR[checked.error]) })
+      const inputFor: Record<PlanField, RefObject<HTMLInputElement | null>> = {
+        name: nameRef,
+        intervalDays: intervalDaysRef,
+        intervalHours: intervalHoursRef,
+        warnDays: warnDaysRef,
+        warnHours: warnHoursRef,
+      }
+      inputFor[checked.field].current?.focus()
+      return
+    }
+    setFieldError(null)
+    startSaving(async () => {
+      const result = await savePlanAction(model.id, { ...draft, ...(plan ? { id: plan.id } : {}) })
+      if (!result.ok) {
+        fail(result)
+        return
+      }
+      const name = checked.value.name
+      toast.success(
+        plan
+          ? t('planSaved', { name, machines: result.machines })
+          : t('planAdded', { name, machines: result.machines }),
+      )
+      router.replace(hrefWith({ model: model.id, tab: 'plans', plan: result.id }), {
+        scroll: false,
+      })
+      router.refresh()
+    })
+  }
+
+  const remove = () => {
+    if (!plan) return
+    startRemoving(async () => {
+      const result = await removePlanAction(model.id, plan.id)
+      setConfirming(false)
+      if (result.ok) {
+        toast.success(t('planRemoved', { name: plan.name }))
+        onClose()
+        router.refresh()
+      } else fail(result)
+    })
+  }
+
+  const modes: { value: PlanMode; label: string; description: string }[] = [
+    { value: 'days', label: t('modeDays'), description: t('modeDaysBody') },
+    { value: 'hours', label: t('modeHours'), description: t('modeHoursBody') },
+    { value: 'both', label: t('modeBoth'), description: t('modeBothBody') },
+  ]
+
+  return (
+    <PagePanel
+      open
+      title={plan ? plan.name : t('planTitleNew')}
+      subtitle={t('planSubtitle', { model: model.name, machines: model.machines.length })}
+      onClose={onClose}
+      footer={
+        <>
+          {plan ? (
+            <ConfirmDialog
+              open={confirming}
+              onOpenChange={setConfirming}
+              trigger={<Button variant="secondary">{t('removePlan')}</Button>}
+              tone="destructive"
+              title={t('removePlanTitle', { name: plan.name })}
+              message={t('removePlanMessage', { machines: model.machines.length })}
+              impact={t('removePlanImpact', { count: plan.openTasks })}
+              confirmLabel={t('removePlan')}
+              cancelLabel={t('cancel')}
+              onConfirm={remove}
+              confirming={removing}
+            />
+          ) : (
+            <Button variant="secondary" onClick={onClose}>
+              {t('cancel')}
+            </Button>
+          )}
+          <Button className="flex-1" onClick={save} loading={saving}>
+            {t('savePlan')}
+          </Button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-6">
+        {error ? <Banner tone="error" title={error} /> : null}
+        <Input
+          ref={nameRef}
+          label={t('planName')}
+          value={draft.name}
+          maxLength={80}
+          error={errorOf('name')}
+          onChange={(event) => {
+            set('name', event.target.value)
+          }}
+          autoComplete="off"
+          required
+        />
+        <section className="flex flex-col gap-2">
+          <h3 className="type-overline text-text-tertiary">{t('due')}</h3>
+          <RadioCards
+            label={t('due')}
+            value={draft.mode}
+            options={modes}
+            onChange={(mode) => {
+              set('mode', mode)
+              setFieldError(null)
+            }}
+          />
+        </section>
+        <div className="grid grid-cols-2 gap-3">
+          {usesDays ? (
+            <Input
+              ref={intervalDaysRef}
+              label={t('everyDays')}
+              icon={<Calendar />}
+              inputMode="numeric"
+              value={draft.intervalDays}
+              error={errorOf('intervalDays')}
+              onChange={(event) => {
+                set('intervalDays', event.target.value)
+              }}
+              autoComplete="off"
+              required
+            />
+          ) : null}
+          {usesHours ? (
+            <Input
+              ref={intervalHoursRef}
+              label={t('everyHours')}
+              icon={<Gauge />}
+              inputMode="numeric"
+              value={draft.intervalHours}
+              error={errorOf('intervalHours')}
+              onChange={(event) => {
+                set('intervalHours', event.target.value)
+              }}
+              autoComplete="off"
+              required
+            />
+          ) : null}
+        </div>
+        <section className="flex flex-col gap-2">
+          <h3 className="type-overline text-text-tertiary">{t('warnSection')}</h3>
+          <div className="grid grid-cols-2 gap-3">
+            {usesDays ? (
+              <Input
+                ref={warnDaysRef}
+                label={t('warnDaysLabel')}
+                inputMode="numeric"
+                value={draft.warnDays}
+                error={errorOf('warnDays')}
+                aria-describedby={helpId}
+                onChange={(event) => {
+                  set('warnDays', event.target.value)
+                }}
+                autoComplete="off"
+              />
+            ) : null}
+            {usesHours ? (
+              <Input
+                ref={warnHoursRef}
+                label={t('warnHoursLabel')}
+                inputMode="numeric"
+                value={draft.warnHours}
+                error={errorOf('warnHours')}
+                aria-describedby={helpId}
+                onChange={(event) => {
+                  set('warnHours', event.target.value)
+                }}
+                autoComplete="off"
+              />
+            ) : null}
+          </div>
+          <p id={helpId} className="type-body-sm text-text-secondary">
+            {when ? t('warnHelp', { when }) : t('warnHelpNone')}
+          </p>
+        </section>
       </div>
     </PagePanel>
   )

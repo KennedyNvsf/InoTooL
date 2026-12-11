@@ -73,6 +73,36 @@ export const screens: readonly Screen[] = [
     path: '/sectors?sector=00000000-0000-4000-8000-000000001001&area=00000000-0000-4000-8000-000000002001&panel=machine&machine=00000000-0000-4000-8000-000000004003',
     role: 'team_lead',
   },
+  // Definições › Modelos de máquina TL-05 / TL-11 from the database (#60), restored in #61.
+  { name: 'models', path: '/settings/models', role: 'team_lead' },
+  { name: 'models (técnico)', path: '/settings/models', role: 'tecnico' },
+  {
+    name: 'models · field',
+    path: '/settings/models?model=00000000-0000-4000-8000-000000003001&field=leitura-do-contador',
+    role: 'team_lead',
+  },
+  {
+    name: 'models · new field',
+    path: '/settings/models?model=00000000-0000-4000-8000-000000003001&field=new',
+    role: 'team_lead',
+  },
+  { name: 'models · add model', path: '/settings/models?edit=new-model', role: 'team_lead' },
+  // Plans TL-06 / TL-12 (#61).
+  {
+    name: 'models · plans',
+    path: '/settings/models?model=00000000-0000-4000-8000-000000003001&tab=plans',
+    role: 'team_lead',
+  },
+  {
+    name: 'models · plan',
+    path: '/settings/models?model=00000000-0000-4000-8000-000000003001&plan=00000000-0000-4000-8000-000000005001',
+    role: 'team_lead',
+  },
+  {
+    name: 'models · new plan',
+    path: '/settings/models?model=00000000-0000-4000-8000-000000003001&plan=new',
+    role: 'team_lead',
+  },
   { name: 'tasks', path: '/tasks', role: 'team_lead' },
   { name: 'guides', path: '/guides', role: 'team_lead' },
   { name: 'team', path: '/team', role: 'team_lead' },
@@ -108,6 +138,8 @@ export const screens: readonly Screen[] = [
     path: '/dev/models?model=00000000-0000-4000-8000-0000000d3002&field=leitura-do-contador',
   },
   { name: 'models · preview técnico', path: '/dev/models?as=tecnico' },
+  { name: 'models · preview plans', path: '/dev/models?tab=plans' },
+  { name: 'models · preview plan', path: '/dev/models?plan=p1' },
   // Dev-only: an area's machines and the machine panel with the Figma example data (#64).
   { name: 'machines · preview', path: '/dev/machines' },
   {

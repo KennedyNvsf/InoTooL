@@ -8,6 +8,7 @@ import { templateFieldSchema, templateFieldsSchema, type TemplateField } from '@
 import { getCurrentPerson } from '@/lib/auth/current-person'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 
+import { PLAN_MODES, readPlanDraft } from './plan-form'
 import { fieldIdFrom, orderFields, removeField, upsertField } from './types'
 
 /**
@@ -238,4 +239,111 @@ export async function duplicateModelAction(
   }
   revalidatePath('/settings/models')
   return { ok: true, id: copy.id }
+}
+
+export type PlanResult =
+  | { ok: true; id: string; machines: number }
+  | { ok: false; error: 'invalid' | 'notFound' | 'generic' }
+
+const planInput = z.object({
+  /** Omitted for a new plan. */
+  id: z.uuid().optional(),
+  name: z.string(),
+  mode: z.enum(PLAN_MODES),
+  intervalDays: z.string(),
+  intervalHours: z.string(),
+  warnDays: z.string(),
+  warnHours: z.string(),
+})
+
+async function activeMachines(supabase: Supabase, templateId: string): Promise<number> {
+  const { count } = await supabase
+    .from('machines')
+    .select('id', { count: 'exact', head: true })
+    .eq('template_id', templateId)
+    .eq('is_active', true)
+  return count ?? 0
+}
+
+/**
+ * «Guardar plano» (TL-06, #61). A new plan goes last; the `plans_sync_tasks` trigger opens a task
+ * on every active machine of the model. A changed interval or warning recomputes each open task
+ * from that machine's last maintenance. Returns how many machines that touched, for the message.
+ */
+export async function savePlanAction(templateId: string, raw: unknown): Promise<PlanResult> {
+  if (!(await requireTeamLead()) || !id.safeParse(templateId).success) {
+    return { ok: false, error: 'generic' }
+  }
+  const parsed = planInput.safeParse(raw)
+  if (!parsed.success) return { ok: false, error: 'invalid' }
+  const plan = readPlanDraft(parsed.data)
+  if (!plan.ok) return { ok: false, error: 'invalid' }
+  const row = {
+    name: plan.value.name,
+    interval_days: plan.value.intervalDays,
+    interval_hours: plan.value.intervalHours,
+    warn_days: plan.value.warnDays,
+    warn_hours: plan.value.warnHours,
+  }
+
+  const supabase = await createSupabaseServerClient()
+  let planId = parsed.data.id
+  if (planId) {
+    const { data, error } = await supabase
+      .from('plans')
+      .update(row)
+      .eq('id', planId)
+      .eq('template_id', templateId)
+      .eq('is_active', true)
+      .select('id')
+      .maybeSingle()
+    if (error) return { ok: false, error: error.code === '23514' ? 'invalid' : 'generic' }
+    if (!data) return { ok: false, error: 'notFound' }
+  } else {
+    const { data: last } = await supabase
+      .from('plans')
+      .select('position')
+      .eq('template_id', templateId)
+      .order('position', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+    const { data, error } = await supabase
+      .from('plans')
+      .insert({ ...row, template_id: templateId, position: (last?.position ?? 0) + 1 })
+      .select('id')
+      .single()
+    if (error) return { ok: false, error: error.code === '23514' ? 'invalid' : 'generic' }
+    planId = data.id
+  }
+  revalidatePath('/settings/models')
+  revalidatePath('/sectors')
+  return { ok: true, id: planId, machines: await activeMachines(supabase, templateId) }
+}
+
+/**
+ * TL-12 «Remover plano». Tasks keep a reference to their plan (history), so the plan is
+ * deactivated, not deleted: the trigger cancels its open tasks; saved logs stay.
+ */
+export async function removePlanAction(templateId: string, planId: string): Promise<PlanResult> {
+  if (
+    !(await requireTeamLead()) ||
+    !id.safeParse(templateId).success ||
+    !id.safeParse(planId).success
+  ) {
+    return { ok: false, error: 'generic' }
+  }
+  const supabase = await createSupabaseServerClient()
+  const { data, error } = await supabase
+    .from('plans')
+    .update({ is_active: false })
+    .eq('id', planId)
+    .eq('template_id', templateId)
+    .eq('is_active', true)
+    .select('id')
+    .maybeSingle()
+  if (error) return { ok: false, error: 'generic' }
+  if (!data) return { ok: false, error: 'notFound' }
+  revalidatePath('/settings/models')
+  revalidatePath('/sectors')
+  return { ok: true, id: planId, machines: await activeMachines(supabase, templateId) }
 }

@@ -10,6 +10,11 @@ import { hasLocalSupabase, NO_SUPABASE_REASON, storageStateFor } from './harness
  * change publishes a new version. A técnico sees the model without the actions or the panel.
  * Desktop Chromium drives it (it writes to the database).
  */
+const MODEL = '00000000-0000-4000-8000-000000003001'
+const CONTINUOS = '00000000-0000-4000-8000-000000001002'
+const F2 = '00000000-0000-4000-8000-000000002002'
+const CONT4 = '00000000-0000-4000-8000-000000004006'
+
 test.describe('machine models', () => {
   test.skip(!hasLocalSupabase, NO_SUPABASE_REASON)
   test.skip(
@@ -74,6 +79,70 @@ test.describe('machine models', () => {
     await dialog.getByRole('button', { name: 'Remover campo' }).click()
     await expect(main.getByRole('link', { name: /Leitura do contador/ })).toHaveCount(0)
     await expect(page.getByText(/· 1 campo ·/)).toBeVisible()
+    await lead.close()
+  })
+
+  test('a Team Lead adds a plan, changes it and removes it; the machines follow (#61)', async ({
+    browser,
+    baseURL,
+  }, testInfo) => {
+    const name = `Inspeção ${`${testInfo.retry}${Date.now()}`.slice(-6)}`
+    const lead = await browser.newContext({ storageState: storageStateFor('team_lead') })
+    await lead.addCookies([{ name: LOCALE_COOKIE, value: 'pt', url: baseURL ?? '' }])
+    const page = await lead.newPage()
+    // Contínuo · Rieter: Cont3 and Cont4 are on it (seed).
+    await page.goto(`/settings/models?model=${MODEL}&tab=plans`)
+    const main = page.getByRole('main')
+    const panel = page.getByRole('complementary')
+    await expect(main.getByRole('tab', { name: /Planos/, selected: true })).toBeVisible()
+
+    // TL-06 «Adicionar plano»: by date, 30 days, warned 3 days before.
+    await main.getByRole('link', { name: 'Adicionar plano' }).click()
+    await panel.getByLabel('Nome do plano').fill(name)
+    await panel.getByLabel('A cada (dias)').fill('30')
+    await panel.getByLabel('Dias antes').fill('3')
+    await expect(panel.getByText('quando faltarem 3 dias')).toBeVisible()
+    await panel.getByRole('button', { name: 'Guardar plano' }).click()
+    await expect(
+      page.getByText(`Plano adicionado: ${name} · 2 máquinas com prazo novo`),
+    ).toBeVisible()
+    await expect(main.getByRole('link', { name: new RegExp(name) })).toBeVisible()
+
+    // A warning as long as the interval is refused, with focus on the field.
+    await panel.getByLabel('Dias antes').fill('30')
+    await panel.getByRole('button', { name: 'Guardar plano' }).click()
+    await expect(
+      panel.getByText('O aviso tem de ser menor do que o intervalo de dias.'),
+    ).toBeVisible()
+    await expect(panel.getByLabel('Dias antes')).toBeFocused()
+
+    // Change it to date and hours: the open tasks are recalculated.
+    await panel.getByLabel('Dias antes').fill('3')
+    await panel.getByRole('radio', { name: /Por data e horas/ }).click()
+    await panel.getByLabel('A cada (horas)').fill('600')
+    await panel.getByRole('button', { name: 'Guardar plano' }).click()
+    await expect(
+      page.getByText(`Plano guardado: ${name} · prazos de 2 máquinas recalculados`),
+    ).toBeVisible()
+    await expect(
+      main.getByText('A cada 30 dias ou 600 h · o que vier primeiro').first(),
+    ).toBeVisible()
+
+    // The machine panel shows the new plan.
+    const machinePage = await lead.newPage()
+    await machinePage.goto(`/sectors?sector=${CONTINUOS}&area=${F2}&panel=machine&machine=${CONT4}`)
+    await expect(machinePage.getByRole('complementary').getByText(name)).toBeVisible()
+
+    // TL-12: removing says how many open tasks are cancelled.
+    await panel.getByRole('button', { name: 'Remover plano' }).click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog.getByText('2 tarefas abertas deste plano são canceladas.')).toBeVisible()
+    await expect(dialog.getByRole('button', { name: 'Cancelar' })).toBeFocused()
+    await dialog.getByRole('button', { name: 'Remover plano' }).click()
+    await expect(main.getByRole('link', { name: new RegExp(name) })).toHaveCount(0)
+
+    await machinePage.reload()
+    await expect(machinePage.getByRole('complementary').getByText(name)).toHaveCount(0)
     await lead.close()
   })
 
