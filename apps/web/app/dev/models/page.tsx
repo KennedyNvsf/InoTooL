@@ -79,7 +79,20 @@ const MODELS: MachineModel[] = [
         warnDays: 7,
         warnHours: 150,
         openTasks: 14,
-        guides: [],
+        guides: [
+          {
+            guideId: '00000000-0000-4000-8000-0000000d9001',
+            title: 'Lubrificação dos fusos',
+            kind: 'pdf',
+            size: 1_100_000,
+          },
+          {
+            guideId: '00000000-0000-4000-8000-0000000d9001',
+            title: 'Lubrificação dos fusos',
+            kind: 'video',
+            size: null,
+          },
+        ],
       },
       {
         id: 'p2',

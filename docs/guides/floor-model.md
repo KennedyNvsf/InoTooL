@@ -149,7 +149,8 @@ warning. The tab is in the URL (`?tab=plans`), so the header's primary action fo
   `120_scheduling.test.sql`). The toast says how many machines were touched.
 - **Removing** (TL-12, `175:5067`) deactivates the plan instead of deleting it: tasks and logs
   keep pointing at it for history. The dialog gives the count of open tasks it cancels.
-- **Not yet:** the «Guias» column and the plan's guides arrive with #63 (TD-030).
+- **Guides:** the «Guias» count per plan and «Guias do plano» in the panel came with #63
+  (see Guides below).
 
 ### Adding a machine (#62)
 
@@ -277,17 +278,52 @@ example data (`?panel=machine&machine=<id>`, `&as=tecnico`).
 - **`external_key`:** a stable, lowercase ID (generated as `m-` plus 12 hex characters when not
   given) for future MQTT topics (ADR-010). It doesn't change when a machine is renamed or moved.
 
-## Guides and the `guides` bucket (#56)
+## Guides (#63)
 
-- A guide belongs to a machine and has a PDF, a YouTube link, or both (`num_nonnulls >= 1`).
-- **PDF:** stored in the private Storage bucket `guides` (PDF only, 25 MB, set on the bucket), at
-  `{machine_id}/{uuid}.pdf`. The `storage_path` CHECK makes sure the file sits in its own
-  machine's folder. Files are never public: the app creates short-lived signed URLs on the server
-  (#63).
-- **YouTube:** only `youtube.com/watch?v=` and `youtu.be/` links; the player uses
-  `youtube-nocookie.com`, the only video host the CSP allows.
-- **Storage policies:** everyone active can read guide files; only the Team Lead uploads,
-  replaces or deletes, and uploads must go under an existing machine's folder.
+Guias (TL-10, Figma `161:3246`) is the library of PDF manuals and company YouTube videos. A guide
+belongs to a **machine model**, so it is available on every machine of that model («Fica
+disponível nas 14 máquinas deste modelo»), and it is linked to the **plans** whose tasks show it
+(«Ligar aos planos»). One guide may hold a PDF, a video, or both; the library shows one card for
+each, and the counts follow the cards.
+
+**Schema** (migration `20261211110000_guides_by_model.sql`, replacing #56's per-machine table,
+which no screen had written yet):
+
+- `guides`: `template_id`, `title`, `storage_path` with `file_name` and `file_size`, `youtube_url`.
+  CHECKs: a PDF or a video; the PDF sits in its model's folder (`{template_id}/{uuid}.pdf`); the
+  file name and size come with the path; at most 25 MB; only YouTube watch or youtu.be links.
+- `guide_plans (guide_id, plan_id, template_id)`: both foreign keys include the model, so a link
+  to another model's plan is refused (`plans` gained `unique (id, template_id)`).
+- RLS: everyone active reads both; only the Team Lead writes. Storage: the `guides` bucket is
+  private (PDF only, 25 MB); only the Team Lead uploads, and only into an existing model's folder.
+
+**Runtime flow (adding a guide):**
+
+1. The panel (`guide-panels.tsx` › `GuideEditor`) checks the chosen file on the device
+   (`checkPdfFile`: PDF, not empty, at most 25 MB).
+2. `prepareGuideUploadAction` checks the Team Lead and the file again and creates a one-time
+   signed upload URL for `{template_id}/{uuid}.pdf`. A 25 MB file is far above a Server Action
+   body, so the browser sends it straight to the private bucket with an XHR `PUT`, which reports
+   progress for «A carregar · 62%».
+3. «Guardar guia» calls `saveGuideAction`: same rules (`readGuideDraft`), then `verifyPdf` reads
+   the object's size from Storage and its first bytes through a 60-second signed URL. If it
+   doesn't start with `%PDF-`, the object is deleted and the panel says «Este ficheiro não é um
+   PDF». Then it writes the guide and replaces its plan links. A PDF dropped before saving (× or
+   Cancelar) is deleted with `discardUploadAction`; a replaced PDF is deleted after the save.
+4. **Viewing:** a card opens the guide in the panel (`?guide=<id>`). The video plays in a
+   `youtube-nocookie.com` embed (the only frame host the CSP allows). «Abrir PDF» goes to
+   `/guides/<id>/pdf`, a route handler that reads the guide with the person's session and
+   redirects (303, `no-store`) to a 5-minute signed URL, so the device's own viewer opens it. The
+   file is never public. The in-app paged viewer of TC-04 needs pdf.js and is TD-032.
+
+**Elsewhere:** the Planos tab shows a «Guias» count per plan and the plan panel lists «Guias do
+plano» with the same cards. The machine panel's «Ver guia» opens Guias filtered to the machine's
+model.
+
+**Extending:** a guide rule goes in `guide-form.ts` (panel and action) and as a CHECK on
+`guides`. Tests: `160_guides.test.sql` (pgTAP), `guide-form.test.ts` (unit), `e2e/guides.spec.ts`
+(upload, a fake PDF refused, plan link, signed link, técnico read-only, removal). Preview without
+Supabase: `/dev/guides` (`?guide=`, `?edit=new | <id>`, `?model=`, `?type=`, `?as=tecnico`).
 
 ## Tests
 
@@ -298,7 +334,9 @@ example data (`?panel=machine&machine=<id>`, `&as=tecnico`).
 - `apps/web/features/floor/types.test.ts` and `apps/web/e2e/floor.spec.ts`: counts, the `edit`
   parameter, and a Team Lead adding, renaming and reordering a sector and its area.
 - `supabase/tests/database/110_machines_and_guides.test.sql`: names per area, template sector
-  rule, generated key, guide content rules, bucket settings and Storage policies per role.
+  rule, generated key, bucket settings.
+- `supabase/tests/database/160_guides.test.sql`: guide content rules, plan links within the model,
+  Storage policies per role.
 - `packages/validation/src/template-fields.test.ts`: every field type and each rule above.
 - `supabase/tests/database/150_create_machine.test.sql`: who may add, one transaction, duplicate
   names, areas and models outside the sector, the counter rule and last-maintenance starts.

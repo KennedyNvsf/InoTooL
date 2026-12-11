@@ -68,7 +68,8 @@ export async function GuideLibrary({
         overline={t('overline')}
         title={t('title')}
         summary={t('summary', {
-          guides: guides.length,
+          // Figma counts what the library shows: each PDF and each video is one guide.
+          guides: cards.length,
           pdf: cards.filter((card) => card.kind === 'pdf').length,
           video: cards.filter((card) => card.kind === 'video').length,
         })}
