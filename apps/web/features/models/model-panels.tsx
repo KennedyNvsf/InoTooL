@@ -2,7 +2,7 @@
 
 import { Calendar, Gauge } from 'lucide-react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useId, useRef, useState, useTransition, type RefObject } from 'react'
 
 import type { TemplateField } from '@inotool/validation'
@@ -17,6 +17,8 @@ import { Select, SelectItem } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toaster'
 import type { FloorNavSector } from '@/features/floor/types'
+import { GuideCard, guideHref } from '@/features/guides/guide-card'
+import { formatFileSize } from '@/features/guides/types'
 import { PagePanel } from '@/features/shell/right-panel'
 
 import {
@@ -751,7 +753,42 @@ function PlanPanel({
             {when ? t('warnHelp', { when }) : t('warnHelpNone')}
           </p>
         </section>
+        {plan ? <PlanGuides plan={plan} /> : null}
       </div>
     </PagePanel>
+  )
+}
+
+/** «Guias do plano · 2» (Figma TL-06 155:2007): the guides that show on this plan's tasks. */
+function PlanGuides({ plan }: { plan: ModelPlan }) {
+  const t = useTranslations('models')
+  const tg = useTranslations('guides')
+  const locale = useLocale() === 'en' ? 'en' : 'pt'
+  return (
+    <section className="flex flex-col gap-2">
+      <h3 className="type-overline text-text-tertiary">
+        {t('planGuides', { count: plan.guides.length })}
+      </h3>
+      {plan.guides.length === 0 ? (
+        <p className="type-body-sm text-text-secondary">{t('planGuidesNone')}</p>
+      ) : (
+        <ul className="flex flex-col gap-2">
+          {plan.guides.map((guide) => (
+            <li key={`${guide.guideId}:${guide.kind}`}>
+              <GuideCard
+                href={guideHref(guide.guideId)}
+                kind={guide.kind}
+                title={guide.title}
+                meta={
+                  guide.kind === 'pdf'
+                    ? tg('metaPdf', { size: formatFileSize(guide.size ?? 0, locale) })
+                    : tg('metaVideo')
+                }
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   )
 }

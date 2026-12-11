@@ -14,6 +14,16 @@ export type ModelPlan = {
   warnHours: number | null
   /** Open tasks of this plan the reader may see (all, for the Team Lead): TL-12's count. */
   openTasks: number
+  /** «Guias do plano»: one entry per linked PDF and per linked video (#63). */
+  guides: PlanGuide[]
+}
+
+export type PlanGuide = {
+  guideId: string
+  title: string
+  kind: 'pdf' | 'video'
+  /** Bytes, for a PDF. */
+  size: number | null
 }
 
 export type ModelMachine = { id: string; name: string; areaCode: string; areaName: string }

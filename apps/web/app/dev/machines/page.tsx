@@ -106,6 +106,7 @@ function detailFor(machine: AreaMachine, tasksVisible: boolean): MachineDetail {
     areaName: 'Fiação 2',
     sectorId: SECTOR,
     sectorName: 'Contínuos',
+    templateId: machine.templateId,
     model: machine.model,
     health: machine.health,
     nextDueAt: machine.nextDueAt,
@@ -164,7 +165,7 @@ export default async function MachinesPreviewPage({ searchParams }: PreviewProps
             ? {
                 ...machinePanelHeading(detail),
                 body: <MachinePanelBody machine={detail} />,
-                footer: <MachinePanelFooter />,
+                footer: <MachinePanelFooter templateId={detail.templateId} />,
               }
             : null
         }
