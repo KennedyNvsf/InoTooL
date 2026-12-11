@@ -37,6 +37,32 @@ ticket removes the guard, sets production env values and points the domain.
   posted in GitHub (the repository is public). To revoke it: Vercel › project › Settings ›
   Deployment Protection › Shareable Links.
 
+## Keeping one current link
+
+Vercel keeps a branch's last preview online after the branch is deleted, at
+`inotool-git-<branch>-nort-brand.vercel.app`. Those links show old code: on 11 Dec 2026 the
+`infra/11-sentry` link (6 Dec, before Setores existed) was mistaken for the current app, and 37
+such links were removed (#75).
+
+- **The current app is always `inotool-git-main-nort-brand.vercel.app`.** Share only that link.
+- **After each merge,** remove the merged branch's link (the deployment stays in Vercel's
+  history; only the alias goes):
+
+  ```bash
+  vercel alias ls --scope nort-brand --limit 100 | grep inotool-git-   # links still up
+  vercel alias rm inotool-git-<branch>-nort-brand.vercel.app --yes --scope nort-brand
+  ```
+
+  Never remove `inotool-git-main-…`.
+
+- **A merge with migrations** runs new code on the `main` preview against staging, which only
+  gets the migrations through the approved push (`docs/guides/environments.md` › Migrations).
+  Until then, screens that use the new schema fail on the preview. Check after such a merge:
+
+  ```bash
+  pnpm exec supabase migration list --remote   # every local migration should have a remote time
+  ```
+
 ## Environment variables
 
 Set with the Vercel CLI or dashboard, per environment. Names and rules: CLAUDE.md
