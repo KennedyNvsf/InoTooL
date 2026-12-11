@@ -79,6 +79,20 @@ const MODELS: MachineModel[] = [
         warnDays: 7,
         warnHours: 150,
         openTasks: 14,
+        guides: [
+          {
+            guideId: '00000000-0000-4000-8000-0000000d9001',
+            title: 'Lubrificação dos fusos',
+            kind: 'pdf',
+            size: 1_100_000,
+          },
+          {
+            guideId: '00000000-0000-4000-8000-0000000d9001',
+            title: 'Lubrificação dos fusos',
+            kind: 'video',
+            size: null,
+          },
+        ],
       },
       {
         id: 'p2',
@@ -88,6 +102,7 @@ const MODELS: MachineModel[] = [
         warnDays: 3,
         warnHours: null,
         openTasks: 14,
+        guides: [],
       },
       {
         id: 'p3',
@@ -97,6 +112,7 @@ const MODELS: MachineModel[] = [
         warnDays: null,
         warnHours: 200,
         openTasks: 14,
+        guides: [],
       },
       {
         id: 'p4',
@@ -106,6 +122,7 @@ const MODELS: MachineModel[] = [
         warnDays: 30,
         warnHours: null,
         openTasks: 3,
+        guides: [],
       },
     ],
     machines: [...machines('F1', 'Fiação 1', 1, 6), ...machines('F2', 'Fiação 2', 7, 8)],

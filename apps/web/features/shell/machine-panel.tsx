@@ -1,4 +1,6 @@
 import { BookOpen } from 'lucide-react'
+import type { Route } from 'next'
+import Link from 'next/link'
 import { getLocale, getTranslations } from 'next-intl/server'
 
 import { daysUntil } from '@inotool/domain'
@@ -221,16 +223,20 @@ export async function MachinePanelBody({ machine }: { machine: MachineDetail }) 
 }
 
 /**
- * One secondary and one primary that fills the rest (Figma Panel footer 35:675). Opening a guide
- * and logging maintenance arrive with the técnico screens (M4); the buttons keep their place.
+ * One secondary and one primary that fills the rest (Figma Panel footer 35:675). «Ver guia»
+ * opens Guias on the machine's model (#63); logging maintenance arrives with the técnico screens
+ * (M4) and keeps its place.
  */
-export async function MachinePanelFooter() {
+export async function MachinePanelFooter({ templateId }: { templateId: string }) {
   const t = await getTranslations('shell')
 
   return (
     <>
-      <Button variant="secondary" icon={<BookOpen />}>
-        {t('panel.viewGuide')}
+      <Button variant="secondary" asChild>
+        <Link href={`/guides?model=${templateId}` as Route}>
+          <BookOpen aria-hidden="true" />
+          {t('panel.viewGuide')}
+        </Link>
       </Button>
       <Button>{t('panel.logMaintenance')}</Button>
     </>

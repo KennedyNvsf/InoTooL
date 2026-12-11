@@ -135,6 +135,7 @@ export type MachineDetail = {
   areaName: string
   sectorId: string
   sectorName: string
+  templateId: string
   model: string
   health: HealthState
   nextDueAt: string | null

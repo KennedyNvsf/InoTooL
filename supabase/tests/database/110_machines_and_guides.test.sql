@@ -1,10 +1,11 @@
--- Machines, guides and the guides bucket (ticket #56): names unique per area, template from the
--- machine's own sector, reads for everyone active, writes and uploads for the Team Lead only.
+-- Machines and the guides bucket (ticket #56): names unique per area, template from the
+-- machine's own sector, reads for everyone active, writes for the Team Lead only. Guides
+-- themselves are covered in 160_guides.test.sql since #63.
 begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(20);
+select plan(10);
 
 insert into auth.users (id, email, aud, role) values
   ('bbbbbbbb-0000-4000-8000-0000000000aa', 'mg_tl@example.test', 'authenticated', 'authenticated'),
@@ -66,40 +67,6 @@ select throws_ok($$insert into public.machines (name, sector_id, working_area_id
   values ('Lam9', 'bbbbbbbb-3333-4000-8000-000000000001', 'bbbbbbbb-5555-4000-8000-000000000001',
           'bbbbbbbb-4444-4000-8000-000000000002')$$,
   '23503', null, 'a template from another sector is refused');
-
-select lives_ok($$insert into public.guides (machine_id, title, storage_path)
-  values ('bbbbbbbb-6666-4000-8000-000000000001', 'Manual',
-          'bbbbbbbb-6666-4000-8000-000000000001/bbbbbbbb-7777-4000-8000-000000000001.pdf')$$,
-  'a PDF guide in the machine''s folder');
-select lives_ok($$insert into public.guides (machine_id, title, youtube_url)
-  values ('bbbbbbbb-6666-4000-8000-000000000001', 'Vídeo', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ')$$,
-  'a YouTube guide');
-select throws_ok($$insert into public.guides (machine_id, title) values ('bbbbbbbb-6666-4000-8000-000000000001', 'Vazio')$$,
-  '23514', null, 'a guide needs a PDF or a video');
-select throws_ok($$insert into public.guides (machine_id, title, youtube_url)
-  values ('bbbbbbbb-6666-4000-8000-000000000001', 'Outro site', 'https://example.com/video')$$,
-  '23514', null, 'only YouTube links are accepted');
-select throws_ok($$insert into public.guides (machine_id, title, storage_path)
-  values ('bbbbbbbb-6666-4000-8000-000000000001', 'Pasta errada',
-          'bbbbbbbb-6666-4000-8000-000000000002/bbbbbbbb-7777-4000-8000-000000000001.pdf')$$,
-  '23514', null, 'a PDF must sit in its own machine''s folder');
-
-select lives_ok($$insert into storage.objects (bucket_id, name)
-  values ('guides', 'bbbbbbbb-6666-4000-8000-000000000001/bbbbbbbb-7777-4000-8000-000000000001.pdf')$$,
-  'the Team Lead uploads into a machine folder');
-select throws_ok($$insert into storage.objects (bucket_id, name)
-  values ('guides', 'not-a-machine/file.pdf')$$,
-  '42501', null, 'uploads outside a machine folder are refused');
-
--- Técnico: reads, cannot write or upload.
-select pg_temp.act_as('bbbbbbbb-0000-4000-8000-00000000000a');
-select is((select count(*)::int from public.guides where machine_id = 'bbbbbbbb-6666-4000-8000-000000000001'), 2,
-  'a técnico reads guides');
-select is((select count(*)::int from storage.objects where bucket_id = 'guides'
-  and name like 'bbbbbbbb-6666-4000-8000-000000000001/%'), 1, 'a técnico can read guide files');
-select throws_ok($$insert into storage.objects (bucket_id, name)
-  values ('guides', 'bbbbbbbb-6666-4000-8000-000000000001/bbbbbbbb-7777-4000-8000-000000000002.pdf')$$,
-  '42501', null, 'a técnico cannot upload');
 
 -- Consulta: cannot add machines.
 select pg_temp.act_as('bbbbbbbb-0000-4000-8000-00000000000c');

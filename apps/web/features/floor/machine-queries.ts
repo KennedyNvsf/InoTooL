@@ -267,6 +267,7 @@ export async function getMachineDetail(machineId: string): Promise<MachineDetail
     areaName: machine.working_areas.name,
     sectorId: machine.sector_id,
     sectorName: machine.sectors.name,
+    templateId: machine.template_id,
     model: machine.machine_templates.model_name,
     health: toHealth(health?.health),
     nextDueAt: health?.next_due_at ?? null,

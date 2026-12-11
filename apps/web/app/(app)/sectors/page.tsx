@@ -99,7 +99,7 @@ export default async function SectorsPage({ searchParams }: SectorsPageProps) {
             ? {
                 ...machinePanelHeading(machine),
                 body: <MachinePanelBody machine={machine} />,
-                footer: <MachinePanelFooter />,
+                footer: <MachinePanelFooter templateId={machine.templateId} />,
               }
             : null
         }

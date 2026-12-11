@@ -115,6 +115,8 @@ export const screens: readonly Screen[] = [
   },
   { name: 'tasks', path: '/tasks', role: 'team_lead' },
   { name: 'guides', path: '/guides', role: 'team_lead' },
+  { name: 'guides (técnico)', path: '/guides', role: 'tecnico' },
+  { name: 'guides · add guide', path: '/guides?edit=new', role: 'team_lead' },
   { name: 'team', path: '/team', role: 'team_lead' },
   { name: 'profile', path: '/profile', role: 'team_lead' },
   { name: 'not found', path: '/harness-missing-page', status: 404 },
@@ -151,6 +153,19 @@ export const screens: readonly Screen[] = [
   { name: 'models · preview plans', path: '/dev/models?tab=plans' },
   { name: 'models · preview plan', path: '/dev/models?plan=p1' },
   { name: 'models · preview machines', path: '/dev/models?tab=machines' },
+  // Dev-only: Guias TL-10 with the Figma example data (#63).
+  { name: 'guides · preview', path: '/dev/guides' },
+  {
+    name: 'guides · preview video',
+    path: '/dev/guides?guide=00000000-0000-4000-8000-0000000d9001',
+  },
+  {
+    name: 'guides · preview pdf only',
+    path: '/dev/guides?guide=00000000-0000-4000-8000-0000000d9002',
+  },
+  { name: 'guides · preview add', path: '/dev/guides?edit=new' },
+  { name: 'guides · preview edit', path: '/dev/guides?edit=00000000-0000-4000-8000-0000000d9001' },
+  { name: 'guides · preview técnico', path: '/dev/guides?as=tecnico&type=pdf' },
   {
     name: 'models · preview add machine',
     path: '/dev/models?tab=machines&edit=new-machine&area=00000000-0000-4000-8000-0000000d2002',

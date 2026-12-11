@@ -266,7 +266,8 @@ function PlanList({
                 {planInterval(t, plan, numbers)}
               </span>
               <span className="type-mono-sm text-text-secondary @lg:hidden">
-                {t('warnLabel')}: {planWarning(t, plan, numbers)}
+                {t('warnLabel')}: {planWarning(t, plan, numbers)} · {t('guidesLabel')}:{' '}
+                {plan.guides.length}
               </span>
             </span>
             <span className="hidden w-40 shrink-0 flex-col gap-0.5 @lg:flex">
@@ -275,6 +276,10 @@ function PlanList({
               <span className="type-mono-sm text-text-primary">
                 {planWarning(t, plan, numbers)}
               </span>
+            </span>
+            <span className="hidden w-16 shrink-0 flex-col gap-0.5 @lg:flex">
+              <span className="type-overline text-text-secondary">{t('guidesLabel')}</span>
+              <span className="type-mono-sm text-text-primary">{plan.guides.length}</span>
             </span>
           </>
         )

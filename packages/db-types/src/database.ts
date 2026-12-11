@@ -99,14 +99,50 @@ export type Database = {
           },
         ]
       }
+      guide_plans: {
+        Row: {
+          guide_id: string
+          plan_id: string
+          template_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          guide_id: string
+          plan_id: string
+          template_id: string
+        }
+        Update: {
+          guide_id?: string
+          plan_id?: string
+          template_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'guide_plans_guide_fkey'
+            columns: ['guide_id', 'template_id']
+            isOneToOne: false
+            referencedRelation: 'guides'
+            referencedColumns: ['id', 'template_id']
+          },
+          {
+            foreignKeyName: 'guide_plans_plan_fkey'
+            columns: ['plan_id', 'template_id']
+            isOneToOne: false
+            referencedRelation: 'plans'
+            referencedColumns: ['id', 'template_id']
+          },
+        ]
+      }
       guides: {
         Row: {
           created_at: string
           created_by: string | null
+          file_name: string | null
+          file_size: number | null
           id: string
-          machine_id: string
           position: number
           storage_path: string | null
+          template_id: string
           title: string
           updated_at: string
           youtube_url: string | null
@@ -115,10 +151,12 @@ export type Database = {
         Insert: {
           created_at?: string
           created_by?: string | null
+          file_name?: string | null
+          file_size?: number | null
           id?: string
-          machine_id: string
           position?: number
           storage_path?: string | null
+          template_id: string
           title: string
           updated_at?: string
           youtube_url?: string | null
@@ -126,10 +164,12 @@ export type Database = {
         Update: {
           created_at?: string
           created_by?: string | null
+          file_name?: string | null
+          file_size?: number | null
           id?: string
-          machine_id?: string
           position?: number
           storage_path?: string | null
+          template_id?: string
           title?: string
           updated_at?: string
           youtube_url?: string | null
@@ -143,10 +183,10 @@ export type Database = {
             referencedColumns: ['id']
           },
           {
-            foreignKeyName: 'guides_machine_id_fkey'
-            columns: ['machine_id']
+            foreignKeyName: 'guides_template_id_fkey'
+            columns: ['template_id']
             isOneToOne: false
-            referencedRelation: 'machines'
+            referencedRelation: 'machine_templates'
             referencedColumns: ['id']
           },
         ]
