@@ -151,6 +151,54 @@ warning. The tab is in the URL (`?tab=plans`), so the header's primary action fo
   keep pointing at it for history. The dialog gives the count of open tasks it cancels.
 - **Not yet:** the «Guias» column and the plan's guides arrive with #63 (TD-030).
 
+### Adding a machine (#62)
+
+The Máquinas tab (`?tab=machines`) lists the model's machines across the floor with health,
+«Próxima» and the hours left, using the same rows as an area list (`MachineList`); each row
+opens the machine's panel on Setores. «Adicionar máquina» opens TL-07 (Figma `155:2785`,
+`?edit=new-machine`). Setores links to the same panel from an empty sector or area, with
+`&sector=<id>&area=<id>` so that sector and area start chosen.
+
+**Runtime flow:**
+
+1. The panel (`add-machine-panel.tsx`, a client island) holds a draft: sector, area, name, model,
+   the counter reading, and «Começar os planos hoje». Changing the sector resets the area and the
+   model to that sector's first ones, because a machine may only use an area linked to its sector
+   and a model from its sector.
+2. As the Team Lead types, the name helper reads «Aparece como F2 · Cont9 em todo o InoTooL.» and
+   «Planos que vão ser criados» shows each plan's first deadline. `firstDue` in `machine-form.ts`
+   works it out with the domain's `cycleSchedule`, the same rule `schedule_task` uses in the
+   database, so the preview matches what gets saved.
+3. With the switch off, each plan asks for its last maintenance: a date for day-based plans, the
+   counter for hour-based ones. A machine already on the floor at launch keeps its real deadlines
+   instead of starting from today. Figma doesn't draw this state (TD-031).
+4. «Adicionar máquina» runs `readMachineDraft` in the panel, so focus moves to the first field in
+   error, then calls `createMachineAction` (`machine-actions.ts`). The action checks the role,
+   parses the input with Zod, reads the model's active plans, runs `readMachineDraft` again and
+   calls `create_machine`.
+5. `public.create_machine` (migration `20261211100000_create_machine.sql`, security definer)
+   does everything in one transaction. It checks the Team Lead and the rules, then inserts the
+   machine; the `machines_sync_tasks` trigger opens one task per active plan. It moves each
+   task's cycle start to the given last maintenance and inserts the first hours reading, which
+   reschedules the open tasks, then schedules them once more. If anything fails, nothing is
+   saved.
+6. On success the panel closes onto the Máquinas tab, where the new row shows its health, and
+   the toast says «F2 · Cont9 adicionada · 4 planos criados.»
+
+**Errors:** a name already used in the area (`23505`) points at the name, «Já existe uma
+máquina com este nome em Fiação 2.» The counter is required only when a plan runs on hours.
+An area or model that left the sector meanwhile (`23503`) shows a banner and refreshes.
+
+**Why a database function and not two inserts:** the machine, its reading and its tasks must
+appear together. Two calls from the server could leave a machine with no reading, and so with no
+hour-based deadline, if the second failed. One function also keeps the rule-bearing write in
+the database (ADR-003).
+
+**Extending:** a new rule on adding machines goes in `readMachineDraft` (shown in the panel) and
+in `create_machine` (enforced), with a unit test and a pgTAP case. pgTAP:
+`150_create_machine.test.sql`; unit: `machine-form.test.ts`; e2e: «a Team Lead adds a machine
+and sees its tasks and health» in `e2e/models.spec.ts`.
+
 ### Who sees what
 
 Everyone active can open the screen (read-only, with «Só o Team Lead altera as definições»).
@@ -160,7 +208,8 @@ no panel, and the actions check the role again on the server.
 ### Preview without Supabase
 
 `/dev/models` (dev builds only) renders the screen with the Figma example data: `?model=`,
-`?field=`, `?edit=new-model`, and `?as=tecnico` for the read-only view.
+`?field=`, `?edit=new-model`, `?tab=machines`, `?edit=new-machine`, and `?as=tecnico` for the
+read-only view.
 
 ## The floor on real data (#64)
 
@@ -251,6 +300,8 @@ example data (`?panel=machine&machine=<id>`, `&as=tecnico`).
 - `supabase/tests/database/110_machines_and_guides.test.sql`: names per area, template sector
   rule, generated key, guide content rules, bucket settings and Storage policies per role.
 - `packages/validation/src/template-fields.test.ts`: every field type and each rule above.
+- `supabase/tests/database/150_create_machine.test.sql`: who may add, one transaction, duplicate
+  names, areas and models outside the sector, the counter rule and last-maintenance starts.
 
 ## Extending
 

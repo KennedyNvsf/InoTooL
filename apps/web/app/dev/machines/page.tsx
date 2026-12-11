@@ -1,3 +1,4 @@
+import type { Route } from 'next'
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 
@@ -12,7 +13,7 @@ import {
 } from '@/features/shell/machine-panel'
 import { MachineTree } from '@/features/shell/machine-tree'
 import { PageHeader } from '@/features/shell/page-header'
-import { PAGE_PANEL_SLOT, readPanel } from '@/features/shell/panel-url'
+import { PAGE_PANEL_SLOT, readPanel, withPanel } from '@/features/shell/panel-url'
 import { RightPanel } from '@/features/shell/right-panel'
 import { devRoutesEnabled } from '@/lib/dev-routes'
 
@@ -36,6 +37,7 @@ const MACHINES: AreaMachine[] = ROWS.map(([name, health, days], index) => ({
   id: `00000000-0000-4000-8000-0000000d40${String(index + 1).padStart(2, '0')}`,
   name,
   health,
+  templateId: '00000000-0000-4000-8000-0000000d3002',
   model: 'Contínuo · Rieter',
   nextDueAt: days === null ? null : inDays(days),
   lastDoneAt: days === null ? null : inDays(days - 30),
@@ -150,9 +152,8 @@ export default async function MachinesPreviewPage({ searchParams }: PreviewProps
           summary={t('areaSummary', { machines: MACHINES.length, dueSoon: 1, overdue: 1 })}
         />
         <MachineList
-          areaCode="F2"
-          machines={MACHINES}
-          params={params}
+          machines={MACHINES.map((machine) => ({ ...machine, areaCode: 'F2' }))}
+          hrefFor={(machineId) => withPanel(params, { kind: 'machine', machineId }) as Route}
           selectedId={detail?.id ?? null}
         />
       </main>

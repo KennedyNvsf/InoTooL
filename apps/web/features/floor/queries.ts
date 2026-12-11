@@ -96,6 +96,7 @@ export const getFloor = cache(
                     id: machine.id,
                     name: machine.name,
                     health: toHealth(health.get(machine.id)?.health),
+                    templateId: machine.template_id,
                     model: modelName.get(machine.template_id) ?? '',
                     nextDueAt: health.get(machine.id)?.next_due_at ?? null,
                   })),

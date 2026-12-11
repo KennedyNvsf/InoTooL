@@ -1,4 +1,4 @@
-import { Boxes, Calendar, Clock, Gauge, Info, Plus } from 'lucide-react'
+import { Boxes, Calendar, Clock, Factory, Gauge, Info, Plus } from 'lucide-react'
 import type { Route } from 'next'
 import Link from 'next/link'
 import { getLocale, getTranslations } from 'next-intl/server'
@@ -8,6 +8,8 @@ import { EmptyState } from '@/components/states/empty-state'
 import { Button } from '@/components/ui/button'
 import { TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Tag } from '@/components/ui/tag'
+import type { ModelMachineRow } from '@/features/floor/types'
+import { MachineList } from '@/features/shell/machine-list'
 import { PageHeader } from '@/features/shell/page-header'
 
 import { FieldList } from './field-list'
@@ -67,17 +69,54 @@ function planWarning(t: Translate, plan: ModelPlan, numbers: Intl.NumberFormat) 
 
 const PLAN_ICON = { days: Calendar, hours: Gauge, both: Clock } as const
 
-/** TL-05 (Figma 88:1634): one machine model with its fields, plans and machines. */
+/** The machine's panel on Setores, where its plans, tasks and health show. */
+function machineHref(machine: ModelMachineRow): Route {
+  const params = new URLSearchParams({
+    sector: machine.sectorId,
+    area: machine.areaId,
+    panel: 'machine',
+    machine: machine.id,
+  })
+  return `/sectors?${params.toString()}` as Route
+}
+
+/** The header's primary action follows the tab: a field, a plan or a machine. */
+function AddAction({ model, tab, t }: { model: MachineModel; tab: ModelTab; t: Translate }) {
+  const targets: Record<ModelTab, { params: Record<string, string>; label: string }> = {
+    fields: { params: { model: model.id, field: 'new' }, label: t('addField') },
+    plans: { params: { model: model.id, tab: 'plans', plan: 'new' }, label: t('addPlan') },
+    machines: {
+      params: { model: model.id, tab: 'machines', edit: 'new-machine' },
+      label: t('addMachine'),
+    },
+  }
+  const target = targets[tab]
+  return (
+    <Button asChild>
+      <Link href={href(target.params)} scroll={false}>
+        <Plus aria-hidden="true" />
+        {target.label}
+      </Link>
+    </Button>
+  )
+}
+
+/**
+ * TL-05 (Figma 88:1634): one machine model with its fields, plans (TL-06) and machines (TL-07).
+ * `machines` is read only when the Máquinas tab is open.
+ */
 export async function ModelView({
   model,
   models,
   isLead,
   tab,
+  machines,
 }: {
   model: MachineModel
   models: readonly MachineModel[]
   isLead: boolean
   tab: ModelTab
+  machines: readonly ModelMachineRow[]
 }) {
   const t = await getTranslations('models')
   const locale = await getLocale()
@@ -98,19 +137,7 @@ export async function ModelView({
           isLead ? (
             <>
               <DuplicateModelButton modelId={model.id} modelName={model.name} />
-              <Button asChild>
-                {tab === 'plans' ? (
-                  <Link href={href({ model: model.id, tab: 'plans', plan: 'new' })} scroll={false}>
-                    <Plus aria-hidden="true" />
-                    {t('addPlan')}
-                  </Link>
-                ) : (
-                  <Link href={href({ model: model.id, field: 'new' })} scroll={false}>
-                    <Plus aria-hidden="true" />
-                    {t('addField')}
-                  </Link>
-                )}
-              </Button>
+              <AddAction model={model} tab={tab} t={t} />
             </>
           ) : null
         }
@@ -184,18 +211,21 @@ export async function ModelView({
         </TabsContent>
         <TabsContent value="machines" className="pt-5">
           {model.machines.length === 0 ? (
-            <p className="type-body text-text-secondary">{t('noMachines')}</p>
+            <EmptyState
+              icon={<Factory />}
+              title={t('noMachines')}
+              description={isLead ? t('noMachinesLead') : t('noMachinesOther')}
+              action={isLead ? <AddAction model={model} tab="machines" t={t} /> : undefined}
+            />
           ) : (
-            <ul className="overflow-hidden rounded-md border border-border-default bg-bg-default">
-              {model.machines.map((machine) => (
-                <li
-                  key={machine.id}
-                  className="flex min-h-control-lg items-center border-b border-border-default px-4 type-body text-text-primary last:border-b-0"
-                >
-                  {machine.areaCode} · {machine.name}
-                </li>
-              ))}
-            </ul>
+            <MachineList
+              machines={machines}
+              hrefFor={(machineId) => {
+                const machine = machines.find((candidate) => candidate.id === machineId)
+                return machine ? machineHref(machine) : '/sectors'
+              }}
+              selectedId={null}
+            />
           )}
         </TabsContent>
       </ModelTabs>

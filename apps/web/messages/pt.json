@@ -238,7 +238,8 @@
     "allSectors": "Todos os setores",
     "areaEmpty": "Ainda não há máquinas em {area}",
     "areaEmptyBody": "O Team Lead adiciona as máquinas de cada área.",
-    "assignedHidden": "Atribuída"
+    "assignedHidden": "Atribuída",
+    "addMachine": "Adicionar máquina"
   },
   "offline": {
     "title": "Sem ligação",
@@ -529,7 +530,8 @@
     "errorDuplicateLink": "Essa área já faz parte deste setor.",
     "errorDuplicateCode": "Já existe uma área com esse código.",
     "errorInvalid": "Preencha o nome e, numa área nova, um código de até 8 letras ou números.",
-    "errorGeneric": "Não foi possível guardar. Tente outra vez."
+    "errorGeneric": "Não foi possível guardar. Tente outra vez.",
+    "addMachine": "Adicionar máquina"
   },
   "models": {
     "settings": "Definições",
@@ -671,6 +673,41 @@
     "errorIntervalHours": "Escreva um número de horas entre 1 e 1 000 000.",
     "errorWarnDays": "O aviso tem de ser menor do que o intervalo de dias.",
     "errorWarnHours": "O aviso tem de ser menor do que o intervalo de horas.",
-    "errorPlanGone": "Este plano já foi removido. A página foi atualizada."
+    "errorPlanGone": "Este plano já foi removido. A página foi atualizada.",
+    "addMachine": "Adicionar máquina",
+    "area": "Área",
+    "chooseArea": "Escolha a área",
+    "noAreaForMachine": "{sector} ainda não tem áreas. Adicione uma área em Setores e áreas.",
+    "machineName": "Nome",
+    "machineNameHelper": "Aparece como {label} em todo o InoTooL.",
+    "machineNameSample": "nome",
+    "noModelForMachine": "{sector} ainda não tem modelos de máquina.",
+    "noModelForMachineBody": "Adicione primeiro um modelo com os campos do registo e os planos.",
+    "machineModel": "Modelo de máquina",
+    "machineModelHelper": "Define {fields, plural, =0 {os campos do registo} one {o # campo do registo} other {os # campos do registo}} e {plans, plural, =0 {nenhum plano} one {o # plano} other {os # planos}}.",
+    "startingPoint": "Ponto de partida",
+    "counterNow": "Leitura atual do contador",
+    "counterOptional": "Opcional: os planos deste modelo são só por dias.",
+    "startToday": "Começar os planos hoje",
+    "startTodayBody": "Desligue para indicar a última manutenção de cada plano.",
+    "lastDate": "Última manutenção",
+    "lastHours": "Contador nessa manutenção",
+    "plansCreated": "Planos que vão ser criados",
+    "plansCreatedNone": "Este modelo ainda não tem planos: a máquina fica Sem plano até o modelo ter um.",
+    "machineAdded": "{machine} adicionada · {plans, plural, =0 {sem planos} one {# plano criado} other {# planos criados}}.",
+    "noMachinesLead": "Adicione a primeira máquina: os planos do modelo criam as tarefas automaticamente.",
+    "noMachinesOther": "O Team Lead adiciona as máquinas.",
+    "errorMachineArea": "Escolha a área.",
+    "errorMachineModel": "Escolha o modelo de máquina.",
+    "errorMachineName": "Escreva o nome da máquina.",
+    "errorMachineNameLong": "Use no máximo 40 caracteres.",
+    "errorMachineDuplicate": "Já existe uma máquina com este nome em {area}.",
+    "errorHoursRequired": "Escreva a leitura atual do contador: há planos por horas.",
+    "errorHoursInvalid": "Escreva as horas só com números, por exemplo 12480.",
+    "errorStartDate": "Escolha a data da última manutenção.",
+    "errorStartDateFuture": "A última manutenção não pode ser depois de hoje.",
+    "errorStartHours": "Escreva o contador na última manutenção.",
+    "errorStartHoursAbove": "Não pode ser mais do que a leitura atual do contador.",
+    "errorMachineStale": "A área ou o modelo mudou entretanto. Verifique as escolhas e tente de novo."
   }
 }

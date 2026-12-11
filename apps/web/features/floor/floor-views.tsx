@@ -226,6 +226,15 @@ function createdLine(sector: FloorSector, t: Translate, locale: 'pt' | 'en') {
   return today ? t('createdTodayAnon') : t('createdOnAnon', { date })
 }
 
+/**
+ * «Adicionar máquina» opens TL-07 on Modelos de máquina, where the panel is drawn, with this
+ * sector and area chosen (#62).
+ */
+export function addMachineHref(sectorId: string, areaId: string): Route {
+  const params = new URLSearchParams({ edit: 'new-machine', sector: sectorId, area: areaId })
+  return `/settings/models?${params.toString()}` as Route
+}
+
 /** TL-09 (Figma 161:3090): one sector; the empty state until its first machine. */
 export async function SectorDetail({ sector, isLead }: { sector: FloorSector; isLead: boolean }) {
   const t = await getTranslations('floor')
@@ -270,14 +279,21 @@ export async function SectorDetail({ sector, isLead }: { sector: FloorSector; is
             title={t('emptySector', { name: sector.name })}
             description={emptyBody}
             action={
-              isLead && !firstArea ? (
+              !isLead ? undefined : firstArea ? (
+                <Button asChild>
+                  <Link href={addMachineHref(sector.id, firstArea.id)}>
+                    <Plus aria-hidden="true" className="size-4" />
+                    {t('addMachine')}
+                  </Link>
+                </Button>
+              ) : (
                 <Button asChild>
                   <Link href={hrefFor({ sector: sector.id, edit: 'new-area' })} scroll={false}>
                     <Plus aria-hidden="true" className="size-4" />
                     {t('addArea')}
                   </Link>
                 </Button>
-              ) : undefined
+              )
             }
           />
         </div>

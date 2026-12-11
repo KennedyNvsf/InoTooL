@@ -23,7 +23,7 @@ const sector = (id: string, areas: FloorSector['areas']): FloorSector => ({
   areas,
 })
 
-const extra = { model: 'Laminador · Rieter', nextDueAt: null }
+const extra = { templateId: 't-lam', model: 'Laminador · Rieter', nextDueAt: null }
 
 const laminadores = sector('lam', [
   {

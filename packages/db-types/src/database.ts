@@ -887,6 +887,17 @@ export type Database = {
         Args: { p_id: string; p_provider_message_id: string }
         Returns: boolean
       }
+      create_machine: {
+        Args: {
+          p_area_id: string
+          p_hours?: number
+          p_name: string
+          p_sector_id: string
+          p_starts?: Json
+          p_template_id: string
+        }
+        Returns: string
+      }
       create_not_me_link: {
         Args: { p_browser: string; p_session_id: string; p_ttl?: string }
         Returns: string

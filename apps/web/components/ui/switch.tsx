@@ -9,6 +9,8 @@ import { cn } from '@/lib/utils'
 
 type SwitchProps = Omit<ComponentProps<typeof SwitchPrimitive.Root>, 'children'> & {
   label: string
+  /** A line under the label, e.g. what turning it off does (Figma TL-07 155:2785). */
+  description?: string
   /** State read as text beside the switch, e.g. "Ativo" / "Inativo" (Figma 52:871). */
   stateText?: { on: string; off: string }
 }
@@ -24,6 +26,7 @@ const KNOB_TRAVEL = 16
  */
 export function Switch({
   label,
+  description,
   stateText,
   checked,
   defaultChecked,
@@ -35,6 +38,8 @@ export function Switch({
 }: SwitchProps) {
   const generatedId = useId()
   const switchId = id ?? generatedId
+  const labelId = `${switchId}-label`
+  const descriptionId = `${switchId}-description`
   const [uncontrolled, setUncontrolled] = useState(defaultChecked ?? false)
   const isOn = checked ?? uncontrolled
   const reduceMotion = useReducedMotion()
@@ -48,10 +53,18 @@ export function Switch({
         className,
       )}
     >
-      <span
-        className={cn('type-body', disabled ? 'text-action-disabled-text' : 'text-text-primary')}
-      >
-        {label}
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span
+          id={labelId}
+          className={cn('type-body', disabled ? 'text-action-disabled-text' : 'text-text-primary')}
+        >
+          {label}
+        </span>
+        {description ? (
+          <span id={descriptionId} className="type-body-sm text-text-secondary">
+            {description}
+          </span>
+        ) : null}
       </span>
       <span className="flex items-center gap-2">
         {stateText ? (
@@ -63,6 +76,9 @@ export function Switch({
           id={switchId}
           checked={isOn}
           disabled={disabled}
+          // The description sits inside the row's <label>: name the switch by its label alone.
+          aria-labelledby={description ? labelId : undefined}
+          aria-describedby={description ? descriptionId : undefined}
           onCheckedChange={(next) => {
             setUncontrolled(next)
             onCheckedChange?.(next)

@@ -1,6 +1,9 @@
 import { notFound } from 'next/navigation'
 
+import type { HealthState } from '@inotool/domain'
 import type { TemplateField } from '@inotool/validation'
+
+import type { FloorNavSector, ModelMachineRow } from '@/features/floor/types'
 
 import { ModelPanels } from '@/features/models/model-panels'
 import { ModelView } from '@/features/models/model-view'
@@ -114,12 +117,62 @@ const SECTORS = [
   { id: '00000000-0000-4000-8000-0000000d1002', name: 'Contínuos' },
 ]
 
+const AREAS = [
+  { id: '00000000-0000-4000-8000-0000000d2001', name: 'Fiação 1', shortCode: 'F1' },
+  { id: '00000000-0000-4000-8000-0000000d2002', name: 'Fiação 2', shortCode: 'F2' },
+]
+
+const FLOOR: FloorNavSector[] = SECTORS.map((sector) => ({ ...sector, areas: AREAS }))
+
+const DAY_MS = 86_400_000
+
+/** Health and next deadline per machine, as on Figma TL-07 (155:2785). */
+const MACHINE_STATES: [HealthState, number, number][] = [
+  ['ok', 14, 610],
+  ['ok', 20, 820],
+  ['due_soon', 2, 95],
+  ['ok', 9, 410],
+  ['due_soon', 5, 240],
+  ['ok', 23, 1020],
+  ['ok', 12, 530],
+  ['ok', 21, 900],
+  ['ok', 16, 700],
+  ['ok', 29, 1310],
+  ['ok', 26, 1150],
+  ['ok', 10, 450],
+  ['overdue', -1, -20],
+  ['ok', 18, 760],
+]
+
+function machineRows(model: MachineModel): ModelMachineRow[] {
+  const now = Date.now()
+  return model.machines.map((machine, index) => {
+    const [health, days, hours] = MACHINE_STATES[index % MACHINE_STATES.length] ?? ['ok', 10, 400]
+    const area = AREAS.find((candidate) => candidate.shortCode === machine.areaCode) ?? AREAS[0]
+    return {
+      id: machine.id,
+      name: machine.name,
+      health,
+      templateId: model.id,
+      model: model.name,
+      nextDueAt: new Date(now + days * DAY_MS).toISOString(),
+      lastDoneAt: new Date(now - (30 - days) * DAY_MS).toISOString(),
+      hoursLeft: hours,
+      assignee: { kind: 'none' },
+      areaCode: machine.areaCode,
+      sectorId: model.sectorId,
+      areaId: area?.id ?? '',
+    }
+  })
+}
+
 type PreviewProps = { searchParams: Promise<Record<string, string | string[] | undefined>> }
 
 /**
  * Dev-only preview of Modelos de máquina TL-05 / TL-11 (#60) with the Figma example data, for
  * screenshots and the harness: a model with `?model=<id>`, a field with `?field=<id> | new`, the
- * new-model form with `?edit=new-model`, the plans with `?tab=plans` and a plan with `&plan=<id> | new`. `?as=tecnico` shows the read-only view. 404 in deployed
+ * new-model form with `?edit=new-model`, the plans with `?tab=plans` and a plan with `&plan=<id> | new`, the machines with `?tab=machines`
+ * and TL-07 «Adicionar máquina» with `&edit=new-machine` (#62). `?as=tecnico` shows the read-only view. 404 in deployed
  * builds. Its links lead to the real page, which needs sign-in.
  */
 export default async function ModelsPreviewPage({ searchParams }: PreviewProps) {
@@ -149,8 +202,11 @@ export default async function ModelsPreviewPage({ searchParams }: PreviewProps) 
             plan: typeof plan === 'string' ? plan : null,
             field: typeof field === 'string' ? field : null,
           })}
+          machines={machineRows(model)}
         />
-        {isLead ? <ModelPanels model={model} sectors={SECTORS} /> : null}
+        {isLead ? (
+          <ModelPanels model={model} models={MODELS} sectors={SECTORS} floor={FLOOR} />
+        ) : null}
       </main>
       <div id={PAGE_PANEL_SLOT} className="contents" />
     </div>

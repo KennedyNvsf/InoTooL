@@ -47,14 +47,14 @@ deactivated). The open status is a pure function of time and hours (`private.tas
 
 ## What keeps tasks in step
 
-| Change                                       | Effect                                                                                      |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Machine added or reactivated                 | Opens a cycle (from now) for each active plan                                               |
-| Machine deactivated, or its template changed | Cancels its open tasks (and opens the new template's)                                       |
-| Plan added or reactivated                    | Opens a cycle for each active machine on the template                                       |
-| Plan interval or warning changed             | Recalculates every open task from its own cycle start, i.e. each machine's last maintenance |
-| Plan deactivated («remover plano»)           | Cancels its open tasks; done tasks and logs stay                                            |
-| Plan moved to another template               | Refused                                                                                     |
+| Change                                       | Effect                                                                                                         |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Machine added or reactivated                 | Opens a cycle (from now) for each active plan; `create_machine` (#62) may start each from its last maintenance |
+| Machine deactivated, or its template changed | Cancels its open tasks (and opens the new template's)                                                          |
+| Plan added or reactivated                    | Opens a cycle for each active machine on the template                                                          |
+| Plan interval or warning changed             | Recalculates every open task from its own cycle start, i.e. each machine's last maintenance                    |
+| Plan deactivated («remover plano»)           | Cancels its open tasks; done tasks and logs stay                                                               |
+| Plan moved to another template               | Refused                                                                                                        |
 
 Plans and machines with tasks can't be deleted (`on delete restrict`): removing means
 deactivating, so history stays.
