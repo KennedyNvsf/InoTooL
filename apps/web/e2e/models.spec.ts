@@ -180,7 +180,7 @@ test.describe('machine models', () => {
 
     // The machine was cleaned 25 days ago: its first deadline is in 5 days.
     await panel.getByRole('switch', { name: 'Começar os planos hoje' }).click()
-    await panel.getByLabel('Última manutenção').fill(addDays(today, -25))
+    await panel.getByLabel('Última manutenção', { exact: true }).fill(addDays(today, -25))
     await expect(panel.getByText(shortDate(addDays(today, 5)))).toBeVisible()
     await panel.getByRole('button', { name: 'Adicionar máquina' }).click()
     await expect(page.getByText(`F1 · ${name} adicionada · 1 plano criado.`)).toBeVisible()

@@ -38,6 +38,7 @@ export function Switch({
 }: SwitchProps) {
   const generatedId = useId()
   const switchId = id ?? generatedId
+  const labelId = `${switchId}-label`
   const descriptionId = `${switchId}-description`
   const [uncontrolled, setUncontrolled] = useState(defaultChecked ?? false)
   const isOn = checked ?? uncontrolled
@@ -54,6 +55,7 @@ export function Switch({
     >
       <span className="flex min-w-0 flex-col gap-0.5">
         <span
+          id={labelId}
           className={cn('type-body', disabled ? 'text-action-disabled-text' : 'text-text-primary')}
         >
           {label}
@@ -74,6 +76,8 @@ export function Switch({
           id={switchId}
           checked={isOn}
           disabled={disabled}
+          // The description sits inside the row's <label>: name the switch by its label alone.
+          aria-labelledby={description ? labelId : undefined}
           aria-describedby={description ? descriptionId : undefined}
           onCheckedChange={(next) => {
             setUncontrolled(next)

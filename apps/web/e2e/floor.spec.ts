@@ -62,10 +62,13 @@ test.describe('sectors and areas', () => {
     await expect(page.getByRole('heading', { level: 1, name: renamed })).toBeVisible()
     // Up until it's first (earlier local runs may have left other sectors behind).
     const up = panel.getByRole('button', { name: 'Subir', exact: true })
+    const down = panel.getByRole('button', { name: 'Descer', exact: true })
     await expect(up).toBeEnabled()
     for (let step = 0; step < 50 && (await up.isEnabled()); step += 1) {
       await up.click()
-      await page.waitForLoadState('networkidle')
+      // Both buttons are disabled while a move saves; «Descer» comes back once it has (the
+      // sector is no longer last), so «Subir» is only read after each move lands.
+      await expect(down).toBeEnabled()
     }
     await expect(up).toBeDisabled()
 
