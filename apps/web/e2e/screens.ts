@@ -103,6 +103,16 @@ export const screens: readonly Screen[] = [
     path: '/settings/models?model=00000000-0000-4000-8000-000000003001&plan=new',
     role: 'team_lead',
   },
+  {
+    name: 'models · machines',
+    path: '/settings/models?model=00000000-0000-4000-8000-000000003001&tab=machines',
+    role: 'team_lead',
+  },
+  {
+    name: 'models · add machine',
+    path: '/settings/models?model=00000000-0000-4000-8000-000000003001&tab=machines&edit=new-machine',
+    role: 'team_lead',
+  },
   { name: 'tasks', path: '/tasks', role: 'team_lead' },
   { name: 'guides', path: '/guides', role: 'team_lead' },
   { name: 'team', path: '/team', role: 'team_lead' },
@@ -140,6 +150,11 @@ export const screens: readonly Screen[] = [
   { name: 'models · preview técnico', path: '/dev/models?as=tecnico' },
   { name: 'models · preview plans', path: '/dev/models?tab=plans' },
   { name: 'models · preview plan', path: '/dev/models?plan=p1' },
+  { name: 'models · preview machines', path: '/dev/models?tab=machines' },
+  {
+    name: 'models · preview add machine',
+    path: '/dev/models?tab=machines&edit=new-machine&area=00000000-0000-4000-8000-0000000d2002',
+  },
   // Dev-only: an area's machines and the machine panel with the Figma example data (#64).
   { name: 'machines · preview', path: '/dev/machines' },
   {

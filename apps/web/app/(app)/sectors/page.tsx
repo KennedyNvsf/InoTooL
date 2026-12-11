@@ -1,12 +1,13 @@
 import { Download, Plus } from 'lucide-react'
-import type { Metadata } from 'next'
+import type { Metadata, Route } from 'next'
+import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 
 import { EmptyState } from '@/components/states/empty-state'
 import { Button } from '@/components/ui/button'
 import { FloorPanels } from '@/features/floor/floor-panels'
-import { SectorDetail, SectorsOverview } from '@/features/floor/floor-views'
+import { addMachineHref, SectorDetail, SectorsOverview } from '@/features/floor/floor-views'
 import { getAreaMachines, getMachineDetail } from '@/features/floor/machine-queries'
 import { getFloor } from '@/features/floor/queries'
 import { isUuid, type FloorSector } from '@/features/floor/types'
@@ -17,7 +18,7 @@ import {
   machinePanelHeading,
 } from '@/features/shell/machine-panel'
 import { PageHeader } from '@/features/shell/page-header'
-import { readPanel } from '@/features/shell/panel-url'
+import { readPanel, withPanel } from '@/features/shell/panel-url'
 import { RightPanel } from '@/features/shell/right-panel'
 import { getCurrentPerson } from '@/lib/auth/current-person'
 
@@ -84,6 +85,7 @@ export default async function SectorsPage({ searchParams }: SectorsPageProps) {
           areaId={area.id}
           params={params}
           selectedId={machine?.id ?? null}
+          isLead={isLead}
         />
       ) : sector ? (
         <SectorDetail sector={sector} isLead={isLead} />
@@ -112,11 +114,13 @@ async function AreaView({
   areaId,
   params,
   selectedId,
+  isLead,
 }: {
   sector: FloorSector
   areaId: string
   params: URLSearchParams
   selectedId: string | null
+  isLead: boolean
 }) {
   const t = await getTranslations('shell')
   const area = sector.areas.find((candidate) => candidate.id === areaId)
@@ -145,13 +149,22 @@ async function AreaView({
           <EmptyState
             title={t('areaEmpty', { area: area.name })}
             description={t('areaEmptyBody')}
+            action={
+              isLead ? (
+                <Button asChild>
+                  <Link href={addMachineHref(sector.id, area.id)}>
+                    <Plus aria-hidden="true" />
+                    {t('addMachine')}
+                  </Link>
+                </Button>
+              ) : undefined
+            }
           />
         </div>
       ) : (
         <MachineList
-          areaCode={area.shortCode}
-          machines={machines}
-          params={params}
+          machines={machines.map((machine) => ({ ...machine, areaCode: area.shortCode }))}
+          hrefFor={(machineId) => withPanel(params, { kind: 'machine', machineId }) as Route}
           selectedId={selectedId}
         />
       )}

@@ -11,13 +11,15 @@ import { formatHours, formatShortDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 import { machineLabel, type AreaMachine } from '@/features/floor/types'
-import { panelTriggerKey, withPanel } from './panel-url'
+import { panelTriggerKey } from './panel-url'
+
+/** A row: the machine and its area code, since a model's list spans areas. */
+export type ListedMachine = AreaMachine & { areaCode: string }
 
 type MachineListProps = {
-  areaCode: string
-  machines: readonly AreaMachine[]
-  /** Current query, so opening a panel keeps the selected area. */
-  params: URLSearchParams
+  machines: readonly ListedMachine[]
+  /** Where a row leads: the machine's panel, keeping the current query. */
+  hrefFor: (machineId: string) => Route
   selectedId: string | null
 }
 
@@ -29,7 +31,7 @@ type MachineListProps = {
  * content: last maintenance from 512 px, next from 672 px, assignee from 896 px. From the
  * database since #64; columns that need tasks show «—» where the reader may not see them.
  */
-export async function MachineList({ areaCode, machines, params, selectedId }: MachineListProps) {
+export async function MachineList({ machines, hrefFor, selectedId }: MachineListProps) {
   const t = await getTranslations('shell')
   const locale = (await getLocale()) === 'en' ? 'en' : 'pt'
   const now = new Date()
@@ -51,11 +53,11 @@ export async function MachineList({ areaCode, machines, params, selectedId }: Ma
       <ul>
         {machines.map((machine) => {
           const selected = machine.id === selectedId
-          const label = machineLabel(areaCode, machine.name)
+          const label = machineLabel(machine.areaCode, machine.name)
           return (
             <li key={machine.id} className="border-b border-border-default last:border-b-0">
               <Link
-                href={withPanel(params, { kind: 'machine', machineId: machine.id }) as Route}
+                href={hrefFor(machine.id)}
                 scroll={false}
                 aria-current={selected ? 'true' : undefined}
                 data-panel-trigger={panelTriggerKey({ kind: 'machine', machineId: machine.id })}

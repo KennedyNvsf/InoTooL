@@ -238,7 +238,8 @@
     "allSectors": "All sectors",
     "areaEmpty": "No machines in {area} yet",
     "areaEmptyBody": "The Team Lead adds the machines in each area.",
-    "assignedHidden": "Assigned"
+    "assignedHidden": "Assigned",
+    "addMachine": "Add machine"
   },
   "offline": {
     "title": "No connection",
@@ -529,7 +530,8 @@
     "errorDuplicateLink": "That area is already part of this sector.",
     "errorDuplicateCode": "An area with that code already exists.",
     "errorInvalid": "Fill in the name and, for a new area, a code of up to 8 letters or digits.",
-    "errorGeneric": "Couldn't save. Try again."
+    "errorGeneric": "Couldn't save. Try again.",
+    "addMachine": "Add machine"
   },
   "models": {
     "settings": "Settings",
@@ -671,6 +673,41 @@
     "errorIntervalHours": "Enter a number of hours from 1 to 1,000,000.",
     "errorWarnDays": "The warning must be shorter than the days interval.",
     "errorWarnHours": "The warning must be shorter than the hours interval.",
-    "errorPlanGone": "This plan was already removed. The page has been refreshed."
+    "errorPlanGone": "This plan was already removed. The page has been refreshed.",
+    "addMachine": "Add machine",
+    "area": "Area",
+    "chooseArea": "Choose the area",
+    "noAreaForMachine": "{sector} has no areas yet. Add an area in Sectors and areas.",
+    "machineName": "Name",
+    "machineNameHelper": "Shows as {label} everywhere in InoTooL.",
+    "machineNameSample": "name",
+    "noModelForMachine": "{sector} has no machine models yet.",
+    "noModelForMachineBody": "First add a model with its log fields and plans.",
+    "machineModel": "Machine model",
+    "machineModelHelper": "Sets {fields, plural, =0 {the log fields} one {the # log field} other {the # log fields}} and {plans, plural, =0 {no plans} one {the # plan} other {the # plans}}.",
+    "startingPoint": "Starting point",
+    "counterNow": "Current counter reading",
+    "counterOptional": "Optional: this model's plans are by days only.",
+    "startToday": "Start the plans today",
+    "startTodayBody": "Turn off to give each plan's last maintenance.",
+    "lastDate": "Last maintenance",
+    "lastHours": "Counter at that maintenance",
+    "plansCreated": "Plans that will be created",
+    "plansCreatedNone": "This model has no plans yet: the machine shows No plan until the model has one.",
+    "machineAdded": "{machine} added · {plans, plural, =0 {no plans} one {# plan created} other {# plans created}}.",
+    "noMachinesLead": "Add the first machine: the model's plans create its tasks automatically.",
+    "noMachinesOther": "The Team Lead adds the machines.",
+    "errorMachineArea": "Choose the area.",
+    "errorMachineModel": "Choose the machine model.",
+    "errorMachineName": "Type the machine's name.",
+    "errorMachineNameLong": "Use 40 characters at most.",
+    "errorMachineDuplicate": "There is already a machine with this name in {area}.",
+    "errorHoursRequired": "Type the current counter reading: some plans run on hours.",
+    "errorHoursInvalid": "Type the hours in numbers only, for example 12480.",
+    "errorStartDate": "Choose the date of the last maintenance.",
+    "errorStartDateFuture": "The last maintenance can't be after today.",
+    "errorStartHours": "Type the counter at the last maintenance.",
+    "errorStartHoursAbove": "It can't be more than the current counter reading.",
+    "errorMachineStale": "The area or the model changed meanwhile. Check your choices and try again."
   }
 }

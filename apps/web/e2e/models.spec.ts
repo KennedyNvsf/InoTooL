@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { addDays, lisbonDate } from '@inotool/domain'
+
 import { LOCALE_COOKIE } from '@/i18n/locale'
 
 import { hasLocalSupabase, NO_SUPABASE_REASON, storageStateFor } from './harness/people'
@@ -14,6 +16,14 @@ const MODEL = '00000000-0000-4000-8000-000000003001'
 const CONTINUOS = '00000000-0000-4000-8000-000000001002'
 const F2 = '00000000-0000-4000-8000-000000002002'
 const CONT4 = '00000000-0000-4000-8000-000000004006'
+/** Laminador · Rieter: one plan, «Limpeza e afinação», every 30 days (seed). */
+const LAMINADOR = '00000000-0000-4000-8000-000000003002'
+
+/** «16/12/2026»: a Lisbon calendar date as the app prints it. */
+function shortDate(isoDate: string): string {
+  const [year, month, day] = isoDate.split('-')
+  return `${day ?? ''}/${month ?? ''}/${year ?? ''}`
+}
 
 test.describe('machine models', () => {
   test.skip(!hasLocalSupabase, NO_SUPABASE_REASON)
@@ -143,6 +153,52 @@ test.describe('machine models', () => {
 
     await machinePage.reload()
     await expect(machinePage.getByRole('complementary').getByText(name)).toHaveCount(0)
+    await lead.close()
+  })
+
+  test('a Team Lead adds a machine and sees its tasks and health (#62)', async ({
+    browser,
+    baseURL,
+  }, testInfo) => {
+    const name = `Lam${`${testInfo.retry}${Date.now()}`.slice(-6)}`
+    const lead = await browser.newContext({ storageState: storageStateFor('team_lead') })
+    await lead.addCookies([{ name: LOCALE_COOKIE, value: 'pt', url: baseURL ?? '' }])
+    const page = await lead.newPage()
+    await page.goto(`/settings/models?model=${LAMINADOR}&tab=machines`)
+    const main = page.getByRole('main')
+    const panel = page.getByRole('complementary')
+    await expect(main.getByRole('tab', { name: /Máquinas/, selected: true })).toBeVisible()
+
+    // TL-07: the model's sector and its first area are chosen; the name shows its prefix.
+    await main.getByRole('link', { name: 'Adicionar máquina' }).click()
+    await expect(panel.getByText('Laminadores · Fiação 1')).toBeVisible()
+    await panel.getByLabel('Nome').fill(name)
+    await expect(panel.getByText(`Aparece como F1 · ${name} em todo o InoTooL.`)).toBeVisible()
+    await panel.getByLabel('Leitura atual do contador').fill('1200')
+    const today = lisbonDate(new Date())
+    await expect(panel.getByText(shortDate(addDays(today, 30)))).toBeVisible()
+
+    // The machine was cleaned 25 days ago: its first deadline is in 5 days.
+    await panel.getByRole('switch', { name: 'Começar os planos hoje' }).click()
+    await panel.getByLabel('Última manutenção').fill(addDays(today, -25))
+    await expect(panel.getByText(shortDate(addDays(today, 5)))).toBeVisible()
+    await panel.getByRole('button', { name: 'Adicionar máquina' }).click()
+    await expect(page.getByText(`F1 · ${name} adicionada · 1 plano criado.`)).toBeVisible()
+
+    // Its row: health from its new task; the row opens its panel on Setores with the plan.
+    const row = main.getByRole('link', { name: new RegExp(`F1 · ${name}`) })
+    await expect(row).toContainText('Em dia')
+    await expect(row).toContainText('em 5 dias')
+    await row.click()
+    await expect(page).toHaveURL(/\/sectors\?.*panel=machine/)
+    await expect(page.getByRole('complementary').getByText('Limpeza e afinação')).toBeVisible()
+
+    // The same name in the same area is refused, with focus on the name.
+    await page.goto(`/settings/models?model=${LAMINADOR}&tab=machines&edit=new-machine`)
+    await panel.getByLabel('Nome').fill(name)
+    await panel.getByRole('button', { name: 'Adicionar máquina' }).click()
+    await expect(panel.getByText('Já existe uma máquina com este nome em Fiação 1.')).toBeVisible()
+    await expect(panel.getByLabel('Nome')).toBeFocused()
     await lead.close()
   })
 

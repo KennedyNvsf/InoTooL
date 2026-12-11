@@ -16,6 +16,7 @@ import { RadioCards } from '@/components/ui/radio-cards'
 import { Select, SelectItem } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toaster'
+import type { FloorNavSector } from '@/features/floor/types'
 import { PagePanel } from '@/features/shell/right-panel'
 
 import {
@@ -27,6 +28,7 @@ import {
   type ModelResult,
   type PlanResult,
 } from './actions'
+import { AddMachinePanel, initialMachineDraft } from './add-machine-panel'
 import { FieldPreview } from './field-preview'
 import {
   draftFromPlan,
@@ -55,25 +57,48 @@ function errorFor(t: Translate, result: ModelResult): string | null {
 
 /**
  * The Team Lead's panels on Modelos de máquina (#60): the field editor of TL-05 (`?field=<id>`
- * or `?field=new`) and «Adicionar modelo» (`?edit=new-model`, not drawn in Figma: TD-027). Docked
- * beside the content from 1440 px, floating at 1280–1439 px, a sheet below.
+ * or `?field=new`), «Adicionar modelo» (`?edit=new-model`, not drawn in Figma: TD-027) and
+ * TL-07 «Adicionar máquina» (`?edit=new-machine`, optionally `&sector=&area=` from Setores, #62).
+ * Docked beside the content from 1440 px, floating at 1280–1439 px, a sheet below.
  */
 export function ModelPanels({
   model,
+  models,
   sectors,
+  floor,
 }: {
   model: MachineModel | null
+  models: readonly MachineModel[]
   sectors: readonly { id: string; name: string }[]
+  floor: readonly FloorNavSector[]
 }) {
   const params = useSearchParams()
   const router = useRouter()
   const hrefWith = useSettingsHref()
   const close = () => {
-    router.replace(hrefWith({ field: null, plan: null, edit: null }), { scroll: false })
+    router.replace(hrefWith({ field: null, plan: null, edit: null, sector: null, area: null }), {
+      scroll: false,
+    })
   }
 
   if (params.get('edit') === 'new-model' && sectors.length > 0) {
     return <NewModelPanel sectors={sectors} defaultSectorId={model?.sectorId} onClose={close} />
+  }
+  if (params.get('edit') === 'new-machine' && floor.length > 0) {
+    const wanted = {
+      sectorId: params.get('sector'),
+      areaId: params.get('area'),
+      templateId: model?.id ?? null,
+    }
+    return (
+      <AddMachinePanel
+        key={`${wanted.sectorId ?? ''}:${wanted.areaId ?? ''}:${wanted.templateId ?? ''}`}
+        floor={floor}
+        models={models}
+        initial={initialMachineDraft(floor, models, wanted)}
+        onClose={close}
+      />
+    )
   }
   const planParam = params.get('plan')
   if (model && planParam) {

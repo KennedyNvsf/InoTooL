@@ -6,7 +6,15 @@ import { getCurrentPerson, initialsOf } from '@/lib/auth/current-person'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 
 import { getFloor, toHealth } from './queries'
-import type { AreaMachine, Assignee, MachineDetail, MachinePlan, PlanTask } from './types'
+import type {
+  AreaMachine,
+  Assignee,
+  FloorMachine,
+  MachineDetail,
+  MachinePlan,
+  ModelMachineRow,
+  PlanTask,
+} from './types'
 
 /**
  * Machines of one area and one machine's panel (#64), read with the person's own session.
@@ -106,7 +114,42 @@ export async function getAreaMachines(
     .find((sector) => sector.id === sectorId)
     ?.areas.find((candidate) => candidate.id === areaId)
   if (!area) return null
-  const ids = area.machines.map((machine) => machine.id)
+  return withTasks(area.machines)
+}
+
+/**
+ * The machines of one model across the floor, in floor order: sector, then area, then position
+ * (the Máquinas tab of TL-05 / TL-07, #62).
+ */
+export async function getModelMachines(templateId: string): Promise<ModelMachineRow[]> {
+  const { sectors } = await getFloor()
+  const placed = sectors.flatMap((sector) =>
+    sector.areas.flatMap((area) =>
+      area.machines
+        .filter((machine) => machine.templateId === templateId)
+        .map((machine) => ({
+          machine,
+          areaCode: area.shortCode,
+          sectorId: sector.id,
+          areaId: area.id,
+        })),
+    ),
+  )
+  const rows = await withTasks(placed.map((entry) => entry.machine))
+  return rows.map((row, index) => {
+    const place = placed[index]
+    return {
+      ...row,
+      areaCode: place?.areaCode ?? '',
+      sectorId: place?.sectorId ?? '',
+      areaId: place?.areaId ?? '',
+    }
+  })
+}
+
+/** Adds what comes from tasks the reader may see: last maintenance, hours left, assignee. */
+async function withTasks(machines: readonly FloorMachine[]): Promise<AreaMachine[]> {
+  const ids = machines.map((machine) => machine.id)
   if (ids.length === 0) return []
 
   const supabase = await createSupabaseServerClient()
@@ -123,7 +166,7 @@ export async function getAreaMachines(
     ]),
   ])
 
-  return area.machines.map((machine) => {
+  return machines.map((machine) => {
     const mine = tasks.filter((task) => task.machine_id === machine.id)
     const mineOpen = mine.filter((task) => isOpen(task.status))
     const current = hours.get(machine.id)?.reading

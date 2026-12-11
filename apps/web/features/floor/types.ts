@@ -9,6 +9,7 @@ export type FloorMachine = {
   id: string
   name: string
   health: HealthState
+  templateId: string
   /** Model name of the machine's template, «Contínuo · Rieter». */
   model: string
   /** Nearest day-based deadline of its open tasks (`machine_health`, readable by everyone). */
@@ -104,6 +105,9 @@ export type AreaMachine = FloorMachine & {
   hoursLeft: number | null
   assignee: Assignee
 }
+
+/** A machine on a model's Máquinas tab (TL-07): the area code and where its panel opens. */
+export type ModelMachineRow = AreaMachine & { areaCode: string; sectorId: string; areaId: string }
 
 /** The open task of one plan, when the reader may see it (tasks RLS, brief §3). */
 export type PlanTask = {
