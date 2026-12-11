@@ -778,6 +778,7 @@
     "errorUpload": "Não foi possível carregar o PDF. Tente de novo.",
     "errorStillUploading": "Espere que o PDF acabe de carregar.",
     "errorGone": "Este guia já foi removido. A página foi atualizada.",
-    "errorGeneric": "Não foi possível guardar. Tente outra vez."
+    "errorGeneric": "Não foi possível guardar. Tente outra vez.",
+    "playVideo": "Ver o vídeo"
   }
 }

@@ -778,6 +778,7 @@
     "errorUpload": "The PDF couldn't be uploaded. Try again.",
     "errorStillUploading": "Wait for the PDF to finish uploading.",
     "errorGone": "This guide was already removed. The page was refreshed.",
-    "errorGeneric": "Couldn't save. Try again."
+    "errorGeneric": "Couldn't save. Try again.",
+    "playVideo": "Play the video"
   }
 }

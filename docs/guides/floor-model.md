@@ -310,8 +310,9 @@ which no screen had written yet):
    doesn't start with `%PDF-`, the object is deleted and the panel says «Este ficheiro não é um
    PDF». Then it writes the guide and replaces its plan links. A PDF dropped before saving (× or
    Cancelar) is deleted with `discardUploadAction`; a replaced PDF is deleted after the save.
-4. **Viewing:** a card opens the guide in the panel (`?guide=<id>`). The video plays in a
-   `youtube-nocookie.com` embed (the only frame host the CSP allows). «Abrir PDF» goes to
+4. **Viewing:** a card opens the guide in the panel (`?guide=<id>`). The video shows a play button
+   first and loads the `youtube-nocookie.com` player (the only frame host the CSP allows) only when
+   pressed: nothing comes from YouTube until then. «Abrir PDF» goes to
    `/guides/<id>/pdf`, a route handler that reads the guide with the person's session and
    redirects (303, `no-store`) to a 5-minute signed URL, so the device's own viewer opens it. The
    file is never public. The in-app paged viewer of TC-04 needs pdf.js and is TD-032.

@@ -1,6 +1,6 @@
 'use client'
 
-import { CirclePlay, ExternalLink, FileText, Upload, X } from 'lucide-react'
+import { CirclePlay, ExternalLink, FileText, Play, Upload, X } from 'lucide-react'
 import type { Route } from 'next'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -176,16 +176,7 @@ function GuideViewer({
         {videoId ? (
           <section className="flex flex-col gap-2">
             <h3 className="type-overline text-text-tertiary">{t('video')}</h3>
-            <div className="aspect-video overflow-hidden rounded-md border border-border-default bg-bg-subtle">
-              <iframe
-                src={youtubeEmbedUrl(videoId)}
-                title={t('videoTitle', { title: guide.title })}
-                className="size-full"
-                allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                referrerPolicy="strict-origin-when-cross-origin"
-                loading="lazy"
-              />
-            </div>
+            <VideoPlayer id={videoId} title={guide.title} />
           </section>
         ) : null}
         {guide.file ? (
@@ -287,6 +278,7 @@ function GuideEditor({
   const hrefWith = useGuidesHref()
   const formRef = useRef<HTMLDivElement>(null)
   const fileInput = useRef<HTMLInputElement>(null)
+  const chooseButton = useRef<HTMLButtonElement>(null)
   const abort = useRef<AbortController | null>(null)
   const startModel =
     guide?.templateId ??
@@ -318,7 +310,7 @@ function GuideEditor({
     setFieldError({ field, message })
     const target =
       field === 'file'
-        ? fileInput.current
+        ? chooseButton.current
         : formRef.current?.querySelector<HTMLInputElement>(`input[name="${field}"]`)
     target?.focus()
   }
@@ -512,6 +504,8 @@ function GuideEditor({
           <h3 className="type-overline text-text-tertiary">{t('pdfFile')}</h3>
           <input
             ref={fileInput}
+            // The visible «Escolher PDF» button opens it; kept out of the Tab order.
+            tabIndex={-1}
             type="file"
             accept="application/pdf,.pdf"
             className="sr-only"
@@ -526,6 +520,7 @@ function GuideEditor({
           {upload.state === 'idle' ? (
             <button
               type="button"
+              ref={chooseButton}
               onClick={() => fileInput.current?.click()}
               className={cn(
                 'flex min-h-20 w-full flex-col items-center justify-center gap-1 rounded-md border border-dashed px-4 py-3 text-center transition-colors duration-(--duration-hover) ease-standard hover:bg-bg-subtle',
@@ -625,5 +620,44 @@ function GuideEditor({
         </section>
       </div>
     </PagePanel>
+  )
+}
+
+/**
+ * The video loads only when asked: a play button first, then the youtube-nocookie player. Nothing
+ * is fetched from YouTube until then (floor Wi-Fi, privacy), and the third-party player's own
+ * markup stays out of the page until someone wants it.
+ */
+function VideoPlayer({ id, title }: { id: string; title: string }) {
+  const t = useTranslations('guides')
+  const [playing, setPlaying] = useState(false)
+  return (
+    <div className="aspect-video overflow-hidden rounded-md border border-border-default bg-bg-subtle">
+      {playing ? (
+        <iframe
+          src={`${youtubeEmbedUrl(id)}&autoplay=1`}
+          title={t('videoTitle', { title })}
+          className="size-full"
+          allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+          referrerPolicy="strict-origin-when-cross-origin"
+        />
+      ) : (
+        <button
+          type="button"
+          onClick={() => {
+            setPlaying(true)
+          }}
+          className="flex size-full flex-col items-center justify-center gap-2 text-text-primary transition-colors duration-(--duration-hover) ease-standard hover:bg-bg-muted"
+        >
+          <span
+            aria-hidden="true"
+            className="flex size-12 items-center justify-center rounded-full bg-action-primary text-action-primary-text [&_svg]:size-5"
+          >
+            <Play />
+          </span>
+          <span className="type-label">{t('playVideo')}</span>
+        </button>
+      )}
+    </div>
   )
 }
