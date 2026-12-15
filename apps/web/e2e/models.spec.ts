@@ -18,6 +18,8 @@ const F2 = '00000000-0000-4000-8000-000000002002'
 const CONT4 = '00000000-0000-4000-8000-000000004006'
 /** Laminador · Rieter: one plan, «Limpeza e afinação», every 30 days (seed). */
 const LAMINADOR = '00000000-0000-4000-8000-000000003002'
+const LAMINADORES = '00000000-0000-4000-8000-000000001001'
+const F1 = '00000000-0000-4000-8000-000000002001'
 
 /** «16/12/2026»: a Lisbon calendar date as the app prints it. */
 function shortDate(isoDate: string): string {
@@ -200,6 +202,53 @@ test.describe('machine models', () => {
     await expect(panel.getByText('Já existe uma máquina com este nome em Fiação 1.')).toBeVisible()
     await expect(panel.getByLabel('Nome')).toBeFocused()
     await lead.close()
+  })
+
+  test('a Team Lead adds a machine from a populated sector and lands on it (#78)', async ({
+    browser,
+    baseURL,
+  }, testInfo) => {
+    const name = `Lam${`${testInfo.retry}${Date.now()}`.slice(-5)}9`
+    const lead = await browser.newContext({ storageState: storageStateFor('team_lead') })
+    await lead.addCookies([{ name: LOCALE_COOKIE, value: 'pt', url: baseURL ?? '' }])
+    const page = await lead.newPage()
+    await page.goto(`/sectors?sector=${LAMINADORES}`)
+    const main = page.getByRole('main')
+
+    // Cancelar goes back to the sector.
+    await main.getByRole('link', { name: 'Adicionar máquina' }).click()
+    const panel = page.getByRole('complementary')
+    await expect(panel.getByText('Laminadores · Fiação 1')).toBeVisible()
+    await panel.getByRole('button', { name: 'Cancelar' }).click()
+    await expect(page).toHaveURL(
+      (url) => url.pathname === '/sectors' && url.searchParams.get('sector') === LAMINADORES,
+    )
+
+    // Saving opens the new machine's panel in its area.
+    await main.getByRole('link', { name: 'Adicionar máquina' }).click()
+    await panel.getByLabel('Nome').fill(name)
+    await panel.getByLabel('Leitura atual do contador').fill('800')
+    await panel.getByRole('button', { name: 'Adicionar máquina' }).click()
+    await expect(page).toHaveURL(
+      (url) =>
+        url.pathname === '/sectors' &&
+        url.searchParams.get('sector') === LAMINADORES &&
+        url.searchParams.get('area') === F1 &&
+        url.searchParams.get('panel') === 'machine',
+    )
+    await expect(
+      page.getByRole('complementary').getByRole('heading', { name: `F1 · ${name}` }),
+    ).toBeVisible()
+    await lead.close()
+
+    // A técnico sees the sector without the button.
+    const tecnico = await browser.newContext({ storageState: storageStateFor('tecnico') })
+    await tecnico.addCookies([{ name: LOCALE_COOKIE, value: 'pt', url: baseURL ?? '' }])
+    const other = await tecnico.newPage()
+    await other.goto(`/sectors?sector=${LAMINADORES}&area=${F1}`)
+    await expect(other.getByRole('heading', { level: 1, name: 'Fiação 1' })).toBeVisible()
+    await expect(other.getByRole('link', { name: 'Adicionar máquina' })).toHaveCount(0)
+    await tecnico.close()
   })
 
   test('a técnico sees the models but not the actions or the panel', async ({

@@ -157,8 +157,10 @@ warning. The tab is in the URL (`?tab=plans`), so the header's primary action fo
 The Máquinas tab (`?tab=machines`) lists the model's machines across the floor with health,
 «Próxima» and the hours left, using the same rows as an area list (`MachineList`); each row
 opens the machine's panel on Setores. «Adicionar máquina» opens TL-07 (Figma `155:2785`,
-`?edit=new-machine`). Setores links to the same panel from an empty sector or area, with
-`&sector=<id>&area=<id>` so that sector and area start chosen.
+`?edit=new-machine`). Setores links to the same panel from every sector and area (#78): the
+header of a sector or area with machines, or the empty state of one without. The link carries
+`&sector=<id>&area=<id>` so that sector and area start chosen, and `&from=sectors`, so saving
+opens the new machine's panel in its area and Cancelar goes back to where the Team Lead was.
 
 **Runtime flow:**
 

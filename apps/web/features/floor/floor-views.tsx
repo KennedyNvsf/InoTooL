@@ -228,10 +228,16 @@ function createdLine(sector: FloorSector, t: Translate, locale: 'pt' | 'en') {
 
 /**
  * «Adicionar máquina» opens TL-07 on Modelos de máquina, where the panel is drawn, with this
- * sector and area chosen (#62).
+ * sector and area chosen (#62). `from=sectors` sends the Team Lead back here: to the new
+ * machine's panel after saving, or to this sector or area on Cancelar (#78).
  */
 export function addMachineHref(sectorId: string, areaId: string): Route {
-  const params = new URLSearchParams({ edit: 'new-machine', sector: sectorId, area: areaId })
+  const params = new URLSearchParams({
+    edit: 'new-machine',
+    sector: sectorId,
+    area: areaId,
+    from: 'sectors',
+  })
   return `/settings/models?${params.toString()}` as Route
 }
 
@@ -261,15 +267,26 @@ export async function SectorDetail({ sector, isLead }: { sector: FloorSector; is
         summary={summary}
         actions={
           isLead ? (
-            <Button variant="secondary" asChild>
-              <Link
-                href={hrefFor({ sector: sector.id, edit: `sector:${sector.id}` })}
-                scroll={false}
-              >
-                <Pencil aria-hidden="true" className="size-4" />
-                {t('editSector')}
-              </Link>
-            </Button>
+            <>
+              <Button variant="secondary" asChild>
+                <Link
+                  href={hrefFor({ sector: sector.id, edit: `sector:${sector.id}` })}
+                  scroll={false}
+                >
+                  <Pencil aria-hidden="true" className="size-4" />
+                  {t('editSector')}
+                </Link>
+              </Button>
+              {/* An empty sector offers it in its empty state instead (#78). */}
+              {machines > 0 && firstArea ? (
+                <Button asChild>
+                  <Link href={addMachineHref(sector.id, firstArea.id)}>
+                    <Plus aria-hidden="true" className="size-4" />
+                    {t('addMachine')}
+                  </Link>
+                </Button>
+              ) : null}
+            </>
           ) : undefined
         }
       />
