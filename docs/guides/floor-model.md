@@ -280,6 +280,32 @@ example data (`?panel=machine&machine=<id>`, `&as=tecnico`).
 - **`external_key`:** a stable, lowercase ID (generated as `m-` plus 12 hex characters when not
   given) for future MQTT topics (ADR-010). It doesn't change when a machine is renamed or moved.
 
+## Archiving, restoring and deleting machines (#79)
+
+Agreed with the lead on 15 Dec 2026. All three are `security definer` functions that check the
+Team Lead (migration `20261215100000_machine_lifecycle.sql`); the screens come with #80.
+
+| Function                 | What it does                                                                            | Refused when                                                   |
+| ------------------------ | --------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `archive_machine(id)`    | `is_active = false`, `archived_at/by` set; `machines_sync_tasks` cancels its open tasks | not the Team Lead (42501); not on the floor (P0002)            |
+| `restore_machine(id)`    | Back on the floor; each active plan opens a new cycle from today                        | name taken in the area meanwhile (23505); not archived (P0002) |
+| `delete_machine(id)`     | Removes its tasks, readings and the machine in one transaction                          | any maintenance done on it (`machine_has_history`, 55000)      |
+| `can_delete_machine(id)` | Whether to offer «Eliminar»: Team Lead and no history                                   | —                                                              |
+
+- **Archive is the normal action.** The machine leaves every list, the tree and health (all
+  queries read `is_active`), and its history stays: readings, closed and cancelled tasks, and
+  the logs M4 adds.
+- **History** is any task closed as done, the record of maintenance now and once logs exist.
+  A machine with history can only be archived.
+- **Names:** unique per area among machines on the floor only (`machines_area_name_active_key`,
+  a partial unique index), so an archived «Cont9» frees the name.
+- **Readings stay append-only.** `delete_machine` is the one exception: it sets a
+  transaction-local setting that the append-only trigger accepts for that machine only;
+  nobody holds a delete privilege on `hour_readings` anyway.
+- A `before update` trigger keeps `archived_at/by` in step with `is_active` whatever path
+  switches a machine off, and a CHECK keeps them consistent.
+- Tests: `supabase/tests/database/170_machine_lifecycle.test.sql`.
+
 ## Guides (#63)
 
 Guias (TL-10, Figma `161:3246`) is the library of PDF manuals and company YouTube videos. A guide

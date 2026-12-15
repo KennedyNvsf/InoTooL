@@ -288,6 +288,8 @@ export type Database = {
       }
       machines: {
         Row: {
+          archived_at: string | null
+          archived_by: string | null
           created_at: string
           created_by: string | null
           external_key: string
@@ -302,6 +304,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          archived_at?: string | null
+          archived_by?: string | null
           created_at?: string
           created_by?: string | null
           external_key?: string
@@ -315,6 +319,8 @@ export type Database = {
           working_area_id: string
         }
         Update: {
+          archived_at?: string | null
+          archived_by?: string | null
           created_at?: string
           created_by?: string | null
           external_key?: string
@@ -328,6 +334,13 @@ export type Database = {
           working_area_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: 'machines_archived_by_fkey'
+            columns: ['archived_by']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
           {
             foreignKeyName: 'machines_area_in_sector_fkey'
             columns: ['sector_id', 'working_area_id']
@@ -904,6 +917,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      archive_machine: { Args: { p_machine_id: string }; Returns: undefined }
       claim_notifications: {
         Args: { p_lease?: string; p_limit?: number; p_max_attempts?: number }
         Returns: {
@@ -919,6 +933,7 @@ export type Database = {
           recipient_name: string
         }[]
       }
+      can_delete_machine: { Args: { p_machine_id: string }; Returns: boolean }
       complete_first_access: {
         Args: { p_email_enabled: boolean }
         Returns: undefined
@@ -952,6 +967,7 @@ export type Database = {
         }
         Returns: string
       }
+      delete_machine: { Args: { p_machine_id: string }; Returns: undefined }
       end_other_sessions: { Args: { p_keep_session: string }; Returns: number }
       enqueue_notification: {
         Args: {
@@ -1002,6 +1018,7 @@ export type Database = {
         Args: { p_machine_id: string; p_read_at?: string; p_reading: number }
         Returns: string
       }
+      restore_machine: { Args: { p_machine_id: string }; Returns: undefined }
       team_create_profile: {
         Args: {
           p_email: string
