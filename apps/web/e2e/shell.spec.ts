@@ -64,16 +64,49 @@ test.describe('app shell', () => {
     await expect(page).not.toHaveURL(/panel=/)
   })
 
-  test('the sectors tree starts closed and opens on click (#50)', async ({ page }, testInfo) => {
+  test('the sectors tree starts closed and the chevron folds without navigating (#50, #77)', async ({
+    page,
+  }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop-chromium', 'The tree shows from 1280 px.')
-    await page.goto(AREA_URL)
+    await page.goto('/sectors')
     const tree = page.getByRole('navigation', { name: 'Machines' })
-    const sector = tree.getByRole('button', { name: /Laminadores/ })
-    await expect(sector).toHaveAttribute('aria-expanded', 'false')
-    await expect(tree.getByRole('button', { name: /Fiação 1/ })).toHaveCount(0)
+    await expect(tree.getByRole('link', { name: 'All sectors' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    const chevron = tree.getByRole('button', { name: 'Show or hide the areas of Laminadores' })
+    await expect(chevron).toHaveAttribute('aria-expanded', 'false')
+    await expect(tree.getByRole('link', { name: /Fiação 1/ })).toHaveCount(0)
+    await chevron.click()
+    await expect(chevron).toHaveAttribute('aria-expanded', 'true')
+    await expect(tree.getByRole('link', { name: /Fiação 1/ }).first()).toBeVisible()
+    await expect(page).toHaveURL(/\/sectors$/)
+  })
+
+  test('a sector name in the tree opens that sector (#77)', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop-chromium', 'The tree shows from 1280 px.')
+    await page.goto('/sectors')
+    const tree = page.getByRole('navigation', { name: 'Machines' })
+    const sector = tree.getByRole('link', { name: /Contínuos/ })
     await sector.click()
-    await expect(sector).toHaveAttribute('aria-expanded', 'true')
-    await expect(tree.getByRole('button', { name: /Fiação 1/ }).first()).toBeVisible()
+    await expect(page).toHaveURL(new RegExp(`sector=${CONTINUOS}$`))
+    await expect(page.getByRole('heading', { level: 1, name: 'Contínuos' })).toBeVisible()
+    await expect(sector).toHaveAttribute('aria-current', 'page')
+    await expect(tree.getByRole('link', { name: /Fiação 2/ })).toBeVisible()
+  })
+
+  test('a machine opened from the list opens and marks its path in the tree (#77)', async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop-chromium', 'The tree shows from 1280 px.')
+    await page.goto(`/sectors?sector=${CONTINUOS}&area=${F2}`)
+    const tree = page.getByRole('navigation', { name: 'Machines' })
+    await page
+      .getByRole('main')
+      .getByRole('link', { name: /F2 · Cont4/ })
+      .click()
+    await expect(page).toHaveURL(new RegExp(`machine=${CONT4}`))
+    await expect(tree.getByRole('link', { name: /Cont4/ })).toHaveAttribute('aria-current', 'true')
   })
 
   test('a link to a machine opens its path in the tree (#50)', async ({ page }, testInfo) => {
@@ -114,7 +147,7 @@ test.describe('app shell', () => {
     test.skip(testInfo.project.name !== 'desktop-chromium', 'The tree shows from 1280 px.')
     await page.goto(AREA_URL)
     const tree = page.getByRole('navigation', { name: 'Machines' })
-    await tree.getByRole('button', { name: /Laminadores/ }).click()
+    // Laminadores is open: the URL shows one of its areas (#77).
     const area = tree.getByRole('link', { name: /Fiação 2/ })
     await area.click()
 

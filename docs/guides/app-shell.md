@@ -78,6 +78,12 @@ component next to `machine-panel.tsx`, and a branch in `RightPanel`.
 - **Tab bar** (phone): As minhas tarefas («Tarefas») · Setores · Guias · Perfil.
 - Which items a person sees will follow their role once sign-in exists (M2).
 - **Sector switcher** in the top bar shows only on sector pages (`hasSectorContext`).
+- **Sidebar tree** (desktop, Setores): «Todos os setores» opens the overview. On a sector or an
+  area, the name opens that view and the chevron only folds (#53, #77). Branches start closed;
+  the path to what the URL shows (sector, area, machine) opens as the URL changes, so a machine
+  opened from the list or a link is always visible and marked in the tree. The state is adjusted
+  during render, not in an effect, so there's no closed frame; a manual fold stays until the
+  path changes again.
 - **Search** (⌘K) and **notifications** are triggers only; their popovers say when the
   feature arrives (M3, M2). The user menu has Perfil and a disabled Sair until sign-in.
 
@@ -86,11 +92,19 @@ component next to `machine-panel.tsx`, and a branch in `RightPanel`.
 - Skip link «Saltar para o conteúdo» is the first Tab stop and focuses `<main id="main">`.
 - Landmarks: `header` (top bar or app bar), `nav` «Principal» (rail or tab bar), `nav`
   «Máquinas» (tree), `main`, `aside` (docked panel). One H1 per page, in the page header.
-- Tree branches are disclosure buttons (`aria-expanded`); machines are links with
-  `aria-current` when selected. It is a nested list, not an ARIA tree widget: Tab moves
+- Tree branches have a disclosure button (the chevron, `aria-expanded`, named «Mostrar ou
+  esconder…») beside a link to the sector or area; links carry `aria-current` when current. It is a nested list, not an ARIA tree widget: Tab moves
   through it, with no extra keys to learn.
 - Every shell screen, with and without the panel, is in the e2e harness; `e2e/shell.spec.ts`
   checks the URL state, Esc and focus return, the skip link and the landmarks.
+
+## Pointer cursor
+
+Tailwind 4 gives `<button>` the default arrow. A base rule in `globals.css` restores the pointer
+on every enabled button and on the roles Radix uses for clickable items (tab, option, menuitem,
+radio, checkbox, switch), and on labels wrapping an enabled input. Disabled controls keep the
+arrow (#77). Don't add `cursor-pointer` per component; don't set `cursor-default` on clickable
+items.
 
 ## Decisions and trade-offs
 

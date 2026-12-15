@@ -58,7 +58,7 @@ export function MenuItem({
   return (
     <DropdownMenu.Item
       className={cn(
-        'flex min-h-control-lg cursor-default items-center gap-2.5 rounded-sm py-2 pr-2.5 pl-2 type-m-body outline-none select-none desktop:min-h-control-md desktop:type-body',
+        'flex min-h-control-lg items-center gap-2.5 rounded-sm py-2 pr-2.5 pl-2 type-m-body outline-none select-none desktop:min-h-control-md desktop:type-body',
         'data-disabled:text-action-disabled-text data-highlighted:bg-bg-muted [&_svg]:size-4 [&_svg]:shrink-0',
         destructive
           ? 'text-status-danger-fg [&_svg]:text-status-danger-fg'
