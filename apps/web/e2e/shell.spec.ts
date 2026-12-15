@@ -159,7 +159,13 @@ test.describe('app shell', () => {
     await expect(page).toHaveURL(new RegExp(`area=${F2}`))
     await expect(page.getByRole('heading', { level: 1, name: 'Fiação 2' })).toBeVisible()
     await expect(area).toHaveAttribute('aria-current', 'page')
-    await expect(tree.getByRole('link', { name: /Lam1/ })).toBeVisible()
+    // Lam1 is also in Fiação 1, which stays open from the previous URL: check under Fiação 2.
+    // The sector's item contains Fiação 2 too; the area's own item is the last match.
+    const f2 = tree
+      .getByRole('listitem')
+      .filter({ has: page.getByRole('link', { name: /^Fiação 2/ }) })
+      .last()
+    await expect(f2.getByRole('link', { name: /Lam1/ })).toBeVisible()
   })
 
   test('the skip link is the first stop and moves focus to the main content', async ({ page }) => {
