@@ -137,6 +137,15 @@ async function AreaView({
         summary={t('areaSummary', { machines: machines.length, dueSoon, overdue })}
         actions={
           <>
+            {/* An empty area offers it in its empty state instead (#78). */}
+            {isLead && machines.length > 0 ? (
+              <Button variant="secondary" asChild>
+                <Link href={addMachineHref(sector.id, area.id)}>
+                  <Plus aria-hidden="true" />
+                  {t('addMachine')}
+                </Link>
+              </Button>
+            ) : null}
             <Button variant="secondary" icon={<Download />}>
               {t('export')}
             </Button>

@@ -1,7 +1,8 @@
 'use client'
 
 import { Calendar, Gauge, Info } from 'lucide-react'
-import { useRouter } from 'next/navigation'
+import type { Route } from 'next'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { useRef, useState, useTransition } from 'react'
 
@@ -107,6 +108,7 @@ export function AddMachinePanel({
   const locale = useLocale() === 'en' ? 'en' : 'pt'
   const router = useRouter()
   const hrefWith = useSettingsHref()
+  const fromSectors = useSearchParams().get('from') === 'sectors'
   const formRef = useRef<HTMLDivElement>(null)
   const [now] = useState(() => new Date())
   const [draft, setDraft] = useState<MachineDraft>(initial)
@@ -189,6 +191,17 @@ export function AddMachinePanel({
           plans: result.plans,
         }),
       )
+      if (fromSectors) {
+        // Back where the Team Lead started (#78): the new machine's panel in its area.
+        const params = new URLSearchParams({
+          sector: checked.value.sectorId,
+          area: checked.value.areaId,
+          panel: 'machine',
+          machine: result.id,
+        })
+        router.push(`/sectors?${params.toString()}` as Route)
+        return
+      }
       router.replace(
         hrefWith({
           model: checked.value.templateId,
@@ -196,6 +209,7 @@ export function AddMachinePanel({
           edit: null,
           sector: null,
           area: null,
+          from: null,
           field: null,
           plan: null,
         }),

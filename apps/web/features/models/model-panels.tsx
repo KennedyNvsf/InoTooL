@@ -1,6 +1,7 @@
 'use client'
 
 import { Calendar, Gauge } from 'lucide-react'
+import type { Route } from 'next'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { useId, useRef, useState, useTransition, type RefObject } from 'react'
@@ -78,9 +79,19 @@ export function ModelPanels({
   const router = useRouter()
   const hrefWith = useSettingsHref()
   const close = () => {
-    router.replace(hrefWith({ field: null, plan: null, edit: null, sector: null, area: null }), {
-      scroll: false,
-    })
+    // Opened from Setores (#78): Cancelar goes back to that sector or area.
+    const sector = params.get('sector')
+    if (params.get('from') === 'sectors' && sector) {
+      const back = new URLSearchParams({ sector })
+      const area = params.get('area')
+      if (area) back.set('area', area)
+      router.push(`/sectors?${back.toString()}` as Route)
+      return
+    }
+    router.replace(
+      hrefWith({ field: null, plan: null, edit: null, sector: null, area: null, from: null }),
+      { scroll: false },
+    )
   }
 
   if (params.get('edit') === 'new-model' && sectors.length > 0) {
