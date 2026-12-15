@@ -239,7 +239,8 @@
     "areaEmpty": "Ainda não há máquinas em {area}",
     "areaEmptyBody": "O Team Lead adiciona as máquinas de cada área.",
     "assignedHidden": "Atribuída",
-    "addMachine": "Adicionar máquina"
+    "addMachine": "Adicionar máquina",
+    "toggleSector": "Mostrar ou esconder as áreas de {name}"
   },
   "offline": {
     "title": "Sem ligação",

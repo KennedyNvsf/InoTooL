@@ -18,11 +18,11 @@ import { panelTriggerKey, readPanel, withPanel } from './panel-url'
 
 /**
  * Sidebar tree (Figma Tree item 19:100): Sector → Working area → Machine, desktop only
- * (1280 px and up), from the database (#64): a sector or area added on Setores shows here on
- * the next render. Sectors and areas start closed and fold open on click, with a count; only
- * the path to a machine selected through the URL starts open (#50). A machine shows its health
- * mark and the days to its next maintenance, and opens its panel. The area code is implied by
- * the tree, so machines show only their name here. Indents of 24 and 44 px are the drawn values.
+ * (1280 px and up), from the database (#64). «Todos os setores» opens the overview. On sectors
+ * and areas the name opens that view and the chevron only folds (#53, #77). Branches start
+ * closed; the path to what the URL shows (sector, area, machine) opens and stays in step as the
+ * URL changes (#77). A machine shows its health mark and the days to its next maintenance, and
+ * opens its panel. Indents of 24 and 44 px are the drawn values.
  */
 export function MachineTree({ sectors }: { sectors: readonly FloorSector[] }) {
   const t = useTranslations('shell')
@@ -47,39 +47,67 @@ export function MachineTree({ sectors }: { sectors: readonly FloorSector[] }) {
       className="hidden w-sidebar shrink-0 overflow-y-auto border-r border-border-default px-2 py-4 desktop:block"
     >
       <ul className="flex flex-col gap-0.5">
-        {sectors.map((sector) => (
-          <Branch
-            key={sector.id}
-            label={sector.name}
-            count={sectorMachines(sector).length}
-            level="sector"
-            defaultOpen={selected?.sectorId === sector.id}
+        <li>
+          <Link
+            href="/sectors"
+            scroll={false}
+            aria-current={!currentSector ? 'page' : undefined}
+            className={cn(
+              rowClasses,
+              'pl-2 type-label-sm',
+              !currentSector
+                ? 'bg-bg-selected text-text-brand'
+                : 'text-text-primary hover:bg-bg-muted',
+            )}
           >
-            {sector.areas.map((area) => (
-              <Branch
-                key={area.id}
-                label={area.name}
-                count={area.machines.length}
-                level="area"
-                defaultOpen={selected?.sectorId === sector.id && selected.areaId === area.id}
-                href={`?${new URLSearchParams({ sector: sector.id, area: area.id }).toString()}`}
-                current={currentSector === sector.id && currentArea === area.id}
-              >
-                {area.machines.map((machine) => (
-                  <MachineLeaf
-                    key={machine.id}
-                    machine={machine}
-                    href={withPanel(areaParams(sector.id, area.id), {
-                      kind: 'machine',
-                      machineId: machine.id,
-                    })}
-                    selected={selected?.machine.id === machine.id}
-                  />
-                ))}
-              </Branch>
-            ))}
-          </Branch>
-        ))}
+            <span className="min-w-0 flex-1 truncate">{t('allSectors')}</span>
+          </Link>
+        </li>
+        {sectors.map((sector) => {
+          const inSector = currentSector === sector.id || selected?.sectorId === sector.id
+          return (
+            <Branch
+              key={sector.id}
+              label={sector.name}
+              toggleLabel={t('toggleSector', { name: sector.name })}
+              count={sectorMachines(sector).length}
+              level="sector"
+              active={inSector}
+              href={`?${new URLSearchParams({ sector: sector.id }).toString()}`}
+              current={currentSector === sector.id && !currentArea}
+            >
+              {sector.areas.map((area) => {
+                const inArea =
+                  (currentSector === sector.id && currentArea === area.id) ||
+                  (selected?.sectorId === sector.id && selected.areaId === area.id)
+                return (
+                  <Branch
+                    key={area.id}
+                    label={area.name}
+                    toggleLabel={t('toggleArea', { name: area.name })}
+                    count={area.machines.length}
+                    level="area"
+                    active={inArea}
+                    href={`?${new URLSearchParams({ sector: sector.id, area: area.id }).toString()}`}
+                    current={currentSector === sector.id && currentArea === area.id}
+                  >
+                    {area.machines.map((machine) => (
+                      <MachineLeaf
+                        key={machine.id}
+                        machine={machine}
+                        href={withPanel(areaParams(sector.id, area.id), {
+                          kind: 'machine',
+                          machineId: machine.id,
+                        })}
+                        selected={selected?.machine.id === machine.id}
+                      />
+                    ))}
+                  </Branch>
+                )
+              })}
+            </Branch>
+          )
+        })}
       </ul>
     </nav>
   )
@@ -100,31 +128,36 @@ const rowClasses =
 
 function Branch({
   label,
+  toggleLabel,
   count,
   level,
-  defaultOpen,
+  active,
   href,
-  current = false,
+  current,
   children,
 }: {
   label: string
+  /** Accessible name of the chevron, which only folds. */
+  toggleLabel: string
   count: number
   level: 'sector' | 'area'
-  /** Closed unless it holds the machine selected in the URL. */
-  defaultOpen: boolean
-  /** Areas: the name shows that area in the middle view; the chevron only folds (#53). */
-  href?: string
-  current?: boolean
+  /** On the path to what the URL shows: opens when it becomes so (#77). */
+  active: boolean
+  /** The name opens this sector or area in the middle view. */
+  href: string
+  current: boolean
   children: ReactNode
 }) {
-  const t = useTranslations('shell')
-  const [open, setOpen] = useState(defaultOpen)
-  const chevron = (
-    <ChevronDown
-      aria-hidden="true"
-      className={cn('size-4 shrink-0 text-icon-default', !open && '-rotate-90')}
-    />
-  )
+  const [open, setOpen] = useState(active)
+  // Follow the URL: when this branch comes onto the selected path, open it. Adjusting state
+  // during render (not in an effect) avoids a closed frame; a manual fold stays until the path
+  // changes again.
+  const [wasActive, setWasActive] = useState(active)
+  if (active !== wasActive) {
+    setWasActive(active)
+    if (active) setOpen(true)
+  }
+
   // On the current (bg/selected) row tertiary drops below 4.5:1, so it steps up (TD-014).
   const countLabel = (
     <span className={cn('type-mono-sm', current ? 'text-text-secondary' : 'text-text-tertiary')}>
@@ -134,53 +167,38 @@ function Branch({
 
   return (
     <li>
-      {href ? (
-        <div className={cn(rowClasses, 'gap-0 pr-0 pl-4')}>
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-label={t('toggleArea', { name: label })}
-            onClick={() => {
-              setOpen((value) => !value)
-            }}
-            className="flex size-control-sm shrink-0 items-center justify-center rounded-sm hover:bg-bg-muted"
-          >
-            {chevron}
-          </button>
-          <Link
-            href={href as Route}
-            scroll={false}
-            aria-current={current ? 'page' : undefined}
-            onClick={() => {
-              setOpen(true)
-            }}
-            className={cn(
-              'flex h-full min-w-0 flex-1 items-center gap-2 rounded-sm pr-2 pl-1 type-body-dense',
-              current ? 'bg-bg-selected text-text-brand' : 'text-text-primary hover:bg-bg-muted',
-            )}
-          >
-            <span className="min-w-0 flex-1 truncate">{label}</span>
-            {countLabel}
-          </Link>
-        </div>
-      ) : (
+      <div className={cn(rowClasses, 'gap-0 pr-0', level === 'sector' ? 'pl-0' : 'pl-4')}>
         <button
           type="button"
           aria-expanded={open}
+          aria-label={toggleLabel}
           onClick={() => {
             setOpen((value) => !value)
           }}
+          className="flex size-control-sm shrink-0 items-center justify-center rounded-sm hover:bg-bg-muted"
+        >
+          <ChevronDown
+            aria-hidden="true"
+            className={cn('size-4 shrink-0 text-icon-default', !open && '-rotate-90')}
+          />
+        </button>
+        <Link
+          href={href as Route}
+          scroll={false}
+          aria-current={current ? 'page' : undefined}
+          onClick={() => {
+            setOpen(true)
+          }}
           className={cn(
-            rowClasses,
-            level === 'sector' ? 'pl-2 type-label-sm' : 'pl-6 type-body-dense',
-            'text-text-primary hover:bg-bg-muted',
+            'flex h-full min-w-0 flex-1 items-center gap-2 rounded-sm pr-2 pl-1',
+            level === 'sector' ? 'type-label-sm' : 'type-body-dense',
+            current ? 'bg-bg-selected text-text-brand' : 'text-text-primary hover:bg-bg-muted',
           )}
         >
-          {chevron}
           <span className="min-w-0 flex-1 truncate">{label}</span>
           {countLabel}
-        </button>
-      )}
+        </Link>
+      </div>
       {open ? <ul className="flex flex-col gap-0.5 pt-0.5">{children}</ul> : null}
     </li>
   )

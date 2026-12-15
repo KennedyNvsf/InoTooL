@@ -97,7 +97,7 @@ export function SelectItem({ className, children, ...props }: SelectItemProps) {
   return (
     <SelectPrimitive.Item
       className={cn(
-        'flex min-h-control-lg cursor-default items-center gap-2.5 rounded-sm py-2 pr-2.5 pl-2 type-m-body text-text-primary outline-none select-none desktop:min-h-control-md desktop:type-body',
+        'flex min-h-control-lg items-center gap-2.5 rounded-sm py-2 pr-2.5 pl-2 type-m-body text-text-primary outline-none select-none desktop:min-h-control-md desktop:type-body',
         'data-highlighted:bg-bg-muted data-[state=checked]:bg-bg-selected data-[state=checked]:text-text-brand',
         'data-disabled:text-action-disabled-text',
         className,
