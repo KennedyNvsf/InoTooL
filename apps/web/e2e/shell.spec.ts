@@ -128,7 +128,12 @@ test.describe('app shell', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Fiação 1' })).toBeVisible()
     const tree = page.getByRole('navigation', { name: 'Machines' })
     await tree.getByRole('button', { name: /Contínuos/ }).click()
-    await tree.getByRole('button', { name: 'Show or hide the machines in Fiação 2' }).click()
+    // Fiação 2 is in both sectors, and Laminadores is open (the URL shows its F1, #77):
+    // take the one under Contínuos.
+    const continuos = tree.getByRole('listitem').filter({
+      has: page.getByRole('link', { name: /^Contínuos/ }),
+    })
+    await continuos.getByRole('button', { name: 'Show or hide the machines in Fiação 2' }).click()
     await tree.getByRole('link', { name: /Cont4/ }).click()
 
     await expect(page).toHaveURL(new RegExp(`sector=${CONTINUOS}&area=${F2}`))
