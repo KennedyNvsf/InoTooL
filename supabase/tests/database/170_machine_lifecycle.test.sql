@@ -35,9 +35,10 @@ begin
 end;
 $$;
 
-create function pg_temp.machine(p_name text) returns uuid language sql as $$
+-- Both ML1s are created in one transaction (same created_at), so pick by state, not by time.
+create function pg_temp.machine(p_name text, p_active boolean default true) returns uuid language sql as $$
   select id from public.machines where working_area_id = 'abababab-5555-4000-8000-000000000001'
-    and name = p_name order by created_at desc limit 1;
+    and name = p_name and is_active = p_active;
 $$;
 
 select pg_temp.act_as('abababab-0000-4000-8000-0000000000aa');
@@ -57,24 +58,23 @@ select is(public.can_delete_machine(pg_temp.machine('ML1')), false, 'a técnico 
 select pg_temp.act_as('abababab-0000-4000-8000-0000000000aa');
 select lives_ok(format('select public.archive_machine(%L)', pg_temp.machine('ML1')), 'the Team Lead archives a machine');
 reset role;
-select is((select is_active from public.machines where name = 'ML1'), false, 'it leaves the floor');
-select ok((select archived_at is not null from public.machines where name = 'ML1'), 'it records when');
-select is((select archived_by from public.machines where name = 'ML1'),
+select is((select is_active from public.machines where id = pg_temp.machine('ML1', false)), false, 'it leaves the floor');
+select ok((select archived_at is not null from public.machines where id = pg_temp.machine('ML1', false)), 'it records when');
+select is((select archived_by from public.machines where id = pg_temp.machine('ML1', false)),
   'abababab-0000-4000-8000-0000000000aa'::uuid, 'and who archived it');
-select is((select count(*)::int from public.tasks where machine_id = pg_temp.machine('ML1')
+select is((select count(*)::int from public.tasks where machine_id = pg_temp.machine('ML1', false)
   and status in ('scheduled', 'due_soon', 'due', 'overdue')), 0, 'its open tasks are cancelled');
-select is((select count(*)::int from public.hour_readings where machine_id = pg_temp.machine('ML1')), 1,
+select is((select count(*)::int from public.hour_readings where machine_id = pg_temp.machine('ML1', false)), 1,
   'its readings stay');
 select pg_temp.act_as('abababab-0000-4000-8000-0000000000aa');
-select throws_ok(format('select public.archive_machine(%L)', pg_temp.machine('ML1')),
+select throws_ok(format('select public.archive_machine(%L)', pg_temp.machine('ML1', false)),
   'P0002', null, 'an archived machine cannot be archived again');
 
 -- The name is free; restoring while it's taken is refused.
 select lives_ok($$select public.create_machine('abababab-3333-4000-8000-000000000001',
   'abababab-5555-4000-8000-000000000001', 'abababab-4444-4000-8000-000000000001', 'ML1', 50)$$,
   'an archived machine frees its name in the area');
-select throws_ok(format('select public.restore_machine(%L)',
-  (select id from public.machines where name = 'ML1' and not is_active)),
+select throws_ok(format('select public.restore_machine(%L)', pg_temp.machine('ML1', false)),
   '23505', null, 'restoring is refused while the name is taken');
 
 -- Delete: allowed for a machine without maintenance; removes its tasks and readings.
@@ -85,7 +85,7 @@ select is((select count(*)::int from public.machines where name = 'ML1' and is_a
 
 -- Restore.
 select pg_temp.act_as('abababab-0000-4000-8000-0000000000aa');
-select lives_ok(format('select public.restore_machine(%L)', pg_temp.machine('ML1')), 'the Team Lead restores it');
+select lives_ok(format('select public.restore_machine(%L)', pg_temp.machine('ML1', false)), 'the Team Lead restores it');
 reset role;
 select is((select archived_at from public.machines where name = 'ML1'), null, 'it is back on the floor');
 select is((select count(*)::int from public.tasks where machine_id = pg_temp.machine('ML1')
@@ -108,7 +108,7 @@ reset role;
 select throws_ok(format('delete from public.hour_readings where machine_id = %L', pg_temp.machine('ML1')),
   '42501', null, 'readings cannot be deleted directly');
 update public.machines set is_active = false where id = pg_temp.machine('ML1');
-select ok((select archived_at is not null from public.machines where name = 'ML1'),
+select ok((select archived_at is not null from public.machines where id = pg_temp.machine('ML1', false)),
   'switching a machine off directly records the archive time');
 
 select * from finish();
