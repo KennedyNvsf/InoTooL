@@ -306,6 +306,26 @@ Team Lead (migration `20261215100000_machine_lifecycle.sql`); the screens come w
   switches a machine off, and a CHECK keeps them consistent.
 - Tests: `supabase/tests/database/170_machine_lifecycle.test.sql`.
 
+**Screens (#80, not drawn in Figma: TD-033).** For the Team Lead the machine panel ends with
+«Gerir máquina»:
+
+- **Editar máquina** (`?edit=machine:<id>`) replaces the machine panel with a form: name, area
+  within the machine's sector, model. It's a plain update under the Team Lead's write policy:
+  the area must be linked to the sector (FK) and the name free among active machines in the
+  area. A new model shows a note that the open tasks are replaced (`machines_sync_tasks`
+  cancels them and opens the new model's plans from today). Saving returns to the machine's
+  panel in its (possibly new) area.
+- **Arquivar máquina** asks first, with the number of open tasks it cancels, then returns to
+  the area without the machine.
+- **Eliminar máquina** appears only when `can_delete_machine` says so, with an irreversible
+  confirmation.
+- **Máquinas arquivadas · N** on the sector page lists the sector's archived machines with
+  when and by whom, and «Restaurar». If the name was reused meanwhile, restoring says so.
+
+Actions: `features/floor/machine-actions.ts`; components: `features/floor/machine-manage.tsx`;
+query: `getArchivedMachines` in `machine-queries.ts`; e2e: «a Team Lead edits, archives,
+restores and deletes a machine» in `e2e/models.spec.ts`.
+
 ## Guides (#63)
 
 Guias (TL-10, Figma `161:3246`) is the library of PDF manuals and company YouTube videos. A guide

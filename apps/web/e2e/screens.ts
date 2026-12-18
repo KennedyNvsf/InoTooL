@@ -73,6 +73,12 @@ export const screens: readonly Screen[] = [
     path: '/sectors?sector=00000000-0000-4000-8000-000000001001&area=00000000-0000-4000-8000-000000002001&panel=machine&machine=00000000-0000-4000-8000-000000004003',
     role: 'team_lead',
   },
+  // #80: «Editar máquina» in place of the machine panel.
+  {
+    name: 'sectors · edit machine',
+    path: '/sectors?sector=00000000-0000-4000-8000-000000001002&area=00000000-0000-4000-8000-000000002002&panel=machine&machine=00000000-0000-4000-8000-000000004006&edit=machine:00000000-0000-4000-8000-000000004006',
+    role: 'team_lead',
+  },
   // Definições › Modelos de máquina TL-05 / TL-11 from the database (#60), restored in #61.
   { name: 'models', path: '/settings/models', role: 'team_lead' },
   { name: 'models (técnico)', path: '/settings/models', role: 'tecnico' },

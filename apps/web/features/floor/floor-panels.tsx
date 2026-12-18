@@ -24,6 +24,7 @@ import {
   renameSectorAction,
   type FloorResult,
 } from './actions'
+import { EditMachinePanel, type EditableMachine } from './machine-manage'
 import { readFloorEdit, type FloorSector, type WorkingArea } from './types'
 
 type Translate = ReturnType<typeof useTranslations<'floor'>>
@@ -43,14 +44,21 @@ function errorFor(
 /**
  * The Team Lead's sector and area forms (#59). Figma draws no form for these, so they use the
  * nearest drawn pattern, the right panel (sheet below 1280 px) as on Team TL-03 (TD-025). Which
- * panel is open lives in the URL (`?edit=new-sector | new-area | sector:<id> | area:<id>`).
+ * panel is open lives in the URL (`?edit=new-sector | new-area | sector:<id> | area:<id>`), and
+ * since #80 `machine:<id>` for «Editar máquina».
  */
 export function FloorPanels({
   sectors,
   areas,
+  editMachine = null,
+  machineModels = [],
 }: {
   sectors: readonly FloorSector[]
   areas: readonly WorkingArea[]
+  /** The machine `?edit=machine:<id>` opens (#80), read by the page. */
+  editMachine?: EditableMachine | null
+  /** Models of that machine's sector, for its model picker. */
+  machineModels?: readonly { id: string; name: string }[]
 }) {
   const params = useSearchParams()
   const router = useRouter()
@@ -114,6 +122,17 @@ export function FloorPanels({
       ).length
       return <EditAreaPanel key={area.id} area={area} sharedBy={sharedBy} onClose={close} />
     }
+  }
+  if (edit?.kind === 'machine' && editMachine?.id === edit.id) {
+    return (
+      <EditMachinePanel
+        key={editMachine.id}
+        machine={editMachine}
+        areas={sectors.find((sector) => sector.id === editMachine.sectorId)?.areas ?? []}
+        models={machineModels}
+        onClose={close}
+      />
+    )
   }
   // Keeps the panel mounted so it can animate out.
   return (

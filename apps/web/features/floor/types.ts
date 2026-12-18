@@ -70,6 +70,8 @@ export type FloorEdit =
   | { kind: 'new-area' }
   | { kind: 'sector'; id: string }
   | { kind: 'area'; id: string }
+  /** «Editar máquina» (#80). */
+  | { kind: 'machine'; id: string }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -80,7 +82,9 @@ export function isUuid(value: string | null | undefined): value is string {
 export function readFloorEdit(value: string | null): FloorEdit | null {
   if (value === 'new-sector' || value === 'new-area') return { kind: value }
   const [kind, id] = (value ?? '').split(':')
-  if ((kind === 'sector' || kind === 'area') && id && UUID.test(id)) return { kind, id }
+  if ((kind === 'sector' || kind === 'area' || kind === 'machine') && id && UUID.test(id)) {
+    return { kind, id }
+  }
   return null
 }
 
@@ -147,6 +151,20 @@ export type MachineDetail = {
   assignee: Assignee
   /** Mirrors `record_hours_reading`: Team Lead; técnico with sector access or an assigned task. */
   canRecordHours: boolean
+  /** Open tasks archiving would cancel (all of them, for the Team Lead). */
+  openTasks: number
+  /** `can_delete_machine`: Team Lead and no maintenance done yet (#79). */
+  canDelete: boolean
+}
+
+/** A machine in a sector's «Máquinas arquivadas» list (#80). */
+export type ArchivedMachine = {
+  id: string
+  name: string
+  areaCode: string
+  model: string
+  archivedAt: string
+  archivedBy: string | null
 }
 
 /** Sectors and their areas only, for the top-bar switcher on every page. */

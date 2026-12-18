@@ -8,9 +8,15 @@ import { EmptyState } from '@/components/states/empty-state'
 import { Button } from '@/components/ui/button'
 import { FloorPanels } from '@/features/floor/floor-panels'
 import { addMachineHref, SectorDetail, SectorsOverview } from '@/features/floor/floor-views'
-import { getAreaMachines, getMachineDetail } from '@/features/floor/machine-queries'
+import { MachineManage } from '@/features/floor/machine-manage'
+import {
+  getArchivedMachines,
+  getAreaMachines,
+  getMachineDetail,
+} from '@/features/floor/machine-queries'
 import { getFloor } from '@/features/floor/queries'
-import { isUuid, type FloorSector } from '@/features/floor/types'
+import { isUuid, machineLabel, readFloorEdit, type FloorSector } from '@/features/floor/types'
+import { getModels } from '@/features/models/queries'
 import { MachineList } from '@/features/shell/machine-list'
 import {
   MachinePanelBody,
@@ -75,7 +81,20 @@ export default async function SectorsPage({ searchParams }: SectorsPageProps) {
   if ((sectorId && !sector) || (areaId && !area)) notFound()
 
   const panel = readPanel(params)
-  const machine = panel && isUuid(panel.machineId) ? await getMachineDetail(panel.machineId) : null
+  const edit = isLead ? readFloorEdit(params.get('edit')) : null
+  const machineId = edit?.kind === 'machine' ? edit.id : panel?.machineId
+  const machine = machineId && isUuid(machineId) ? await getMachineDetail(machineId) : null
+  // «Editar máquina» replaces the machine panel while it's open (#80).
+  const editing = edit?.kind === 'machine' && machine ? machine : null
+  const [models, archived] = await Promise.all([
+    editing ? getModels() : Promise.resolve([]),
+    isLead && sector && !area ? getArchivedMachines(sector.id) : Promise.resolve([]),
+  ])
+  const editHref = (id: string) => {
+    const next = new URLSearchParams(params)
+    next.set('edit', `machine:${id}`)
+    return `/sectors?${next.toString()}` as Route
+  }
 
   return (
     <>
@@ -88,17 +107,55 @@ export default async function SectorsPage({ searchParams }: SectorsPageProps) {
           isLead={isLead}
         />
       ) : sector ? (
-        <SectorDetail sector={sector} isLead={isLead} />
+        <SectorDetail sector={sector} isLead={isLead} archived={archived} />
       ) : (
         <SectorsOverview sectors={sectors} isLead={isLead} />
       )}
-      {isLead ? <FloorPanels sectors={sectors} areas={areas} /> : null}
+      {isLead ? (
+        <FloorPanels
+          sectors={sectors}
+          areas={areas}
+          editMachine={
+            editing
+              ? {
+                  id: editing.id,
+                  name: editing.name,
+                  sectorId: editing.sectorId,
+                  sectorName: editing.sectorName,
+                  areaId: editing.areaId,
+                  templateId: editing.templateId,
+                  openTasks: editing.openTasks,
+                }
+              : null
+          }
+          machineModels={models
+            .filter((model) => model.sectorId === editing?.sectorId)
+            .map((model) => ({ id: model.id, name: model.name }))}
+        />
+      ) : null}
       <RightPanel
         content={
-          machine
+          machine && !editing
             ? {
                 ...machinePanelHeading(machine),
-                body: <MachinePanelBody machine={machine} />,
+                body: (
+                  <div className="flex flex-col gap-6">
+                    <MachinePanelBody machine={machine} />
+                    {isLead ? (
+                      <MachineManage
+                        machine={{
+                          id: machine.id,
+                          label: machineLabel(machine.areaCode, machine.name),
+                          sectorId: machine.sectorId,
+                          areaId: machine.areaId,
+                          openTasks: machine.openTasks,
+                          canDelete: machine.canDelete,
+                        }}
+                        editHref={editHref(machine.id)}
+                      />
+                    ) : null}
+                  </div>
+                ),
                 footer: <MachinePanelFooter templateId={machine.templateId} />,
               }
             : null

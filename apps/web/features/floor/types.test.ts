@@ -63,7 +63,15 @@ describe('the edit parameter', () => {
   it('ignores anything else', () => {
     expect(readFloorEdit(null)).toBeNull()
     expect(readFloorEdit('sector:not-a-uuid')).toBeNull()
-    expect(readFloorEdit('machine:0f8fad5b-d9cb-469f-a165-70867728950e')).toBeNull()
+    expect(readFloorEdit('plan:0f8fad5b-d9cb-469f-a165-70867728950e')).toBeNull()
+    expect(readFloorEdit('machine:not-a-uuid')).toBeNull()
+  })
+
+  it('reads «Editar máquina» (#80)', () => {
+    expect(readFloorEdit('machine:0f8fad5b-d9cb-469f-a165-70867728950e')).toEqual({
+      kind: 'machine',
+      id: '0f8fad5b-d9cb-469f-a165-70867728950e',
+    })
   })
 })
 
