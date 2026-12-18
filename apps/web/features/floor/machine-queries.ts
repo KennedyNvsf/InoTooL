@@ -7,6 +7,7 @@ import { createSupabaseServerClient } from '@/lib/supabase/server'
 
 import { getFloor, toHealth } from './queries'
 import type {
+  ArchivedMachine,
   AreaMachine,
   Assignee,
   FloorMachine,
@@ -259,6 +260,10 @@ export async function getMachineDetail(machineId: string): Promise<MachineDetail
   })
 
   const health = healthResult.data?.[0]
+  const { data: canDelete } =
+    me.role === 'team_lead'
+      ? await supabase.rpc('can_delete_machine', { p_machine_id: machine.id })
+      : { data: false }
   return {
     id: machine.id,
     name: machine.name,
@@ -278,5 +283,35 @@ export async function getMachineDetail(machineId: string): Promise<MachineDetail
     assignee: assigneeOf(nearest(open)?.assigned_to ?? null, names),
     canRecordHours:
       me.role === 'team_lead' || (me.role === 'tecnico' && (hasAccess || assignedToMe)),
+    openTasks: open.length,
+    canDelete: canDelete === true,
   }
+}
+
+/**
+ * A sector's archived machines, newest first (#80), for the Team Lead's «Máquinas arquivadas»
+ * list. Machines are readable by everyone active; the archiver's name only by the Team Lead.
+ */
+export async function getArchivedMachines(sectorId: string): Promise<ArchivedMachine[]> {
+  const supabase = await createSupabaseServerClient()
+  const { data } = await supabase
+    .from('machines')
+    .select(
+      'id, name, archived_at, archived_by, working_areas (short_code), machine_templates!machines_template_in_sector_fkey (model_name)',
+    )
+    .eq('sector_id', sectorId)
+    .eq('is_active', false)
+    .order('archived_at', { ascending: false })
+  const rows = data ?? []
+  const names = await assigneeNames(supabase, [
+    ...new Set(rows.flatMap((row) => (row.archived_by ? [row.archived_by] : []))),
+  ])
+  return rows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    areaCode: row.working_areas.short_code,
+    model: row.machine_templates.model_name,
+    archivedAt: row.archived_at ?? '',
+    archivedBy: row.archived_by ? (names.get(row.archived_by) ?? null) : null,
+  }))
 }

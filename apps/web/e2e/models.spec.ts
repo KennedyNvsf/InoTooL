@@ -162,7 +162,8 @@ test.describe('machine models', () => {
     browser,
     baseURL,
   }, testInfo) => {
-    const name = `Lam${`${testInfo.retry}${Date.now()}`.slice(-6)}`
+    // «Nv…», not «Lam…»: other specs find seed machines like «Lam3» by name.
+    const name = `Nv${`${testInfo.retry}${Date.now()}`.slice(-6)}`
     const lead = await browser.newContext({ storageState: storageStateFor('team_lead') })
     await lead.addCookies([{ name: LOCALE_COOKIE, value: 'pt', url: baseURL ?? '' }])
     const page = await lead.newPage()
@@ -208,7 +209,7 @@ test.describe('machine models', () => {
     browser,
     baseURL,
   }, testInfo) => {
-    const name = `Lam${`${testInfo.retry}${Date.now()}`.slice(-5)}9`
+    const name = `Nv${`${testInfo.retry}${Date.now()}`.slice(-5)}9`
     const lead = await browser.newContext({ storageState: storageStateFor('team_lead') })
     await lead.addCookies([{ name: LOCALE_COOKIE, value: 'pt', url: baseURL ?? '' }])
     const page = await lead.newPage()
@@ -249,6 +250,69 @@ test.describe('machine models', () => {
     await expect(other.getByRole('heading', { level: 1, name: 'Fiação 1' })).toBeVisible()
     await expect(other.getByRole('link', { name: 'Adicionar máquina' })).toHaveCount(0)
     await tecnico.close()
+  })
+
+  test('a Team Lead edits, archives, restores and deletes a machine (#80)', async ({
+    browser,
+    baseURL,
+  }, testInfo) => {
+    const name = `Ed${`${testInfo.retry}${Date.now()}`.slice(-5)}`
+    const renamed = `${name}b`
+    const lead = await browser.newContext({ storageState: storageStateFor('team_lead') })
+    await lead.addCookies([{ name: LOCALE_COOKIE, value: 'pt', url: baseURL ?? '' }])
+    const page = await lead.newPage()
+    const panel = page.getByRole('complementary')
+    const dialog = page.getByRole('dialog')
+
+    // A fresh machine, added from Laminadores.
+    await page.goto(`/sectors?sector=${LAMINADORES}`)
+    await page.getByRole('main').getByRole('link', { name: 'Adicionar máquina' }).click()
+    await panel.getByLabel('Nome').fill(name)
+    await panel.getByLabel('Leitura atual do contador').fill('10')
+    await panel.getByRole('button', { name: 'Adicionar máquina' }).click()
+    await expect(panel.getByRole('heading', { name: `F1 · ${name}` })).toBeVisible()
+
+    // Edit: rename it.
+    await panel.getByRole('link', { name: 'Editar máquina' }).click()
+    await expect(panel.getByRole('heading', { name: 'Editar máquina' })).toBeVisible()
+    await panel.getByLabel('Nome').fill(renamed)
+    await panel.getByRole('button', { name: 'Guardar alterações' }).click()
+    await expect(page.getByText(`F1 · ${renamed} guardada.`)).toBeVisible()
+    await expect(panel.getByRole('heading', { name: `F1 · ${renamed}` })).toBeVisible()
+
+    // Archive: it leaves the area and shows in the sector's archived list.
+    await panel.getByRole('button', { name: 'Arquivar máquina' }).click()
+    await expect(dialog.getByRole('heading', { name: `Arquivar F1 · ${renamed}?` })).toBeVisible()
+    await expect(dialog.getByRole('button', { name: 'Cancelar' })).toBeFocused()
+    await dialog.getByRole('button', { name: 'Arquivar máquina' }).click()
+    await expect(page.getByText(`F1 · ${renamed} arquivada.`)).toBeVisible()
+    await expect(
+      page.getByRole('main').getByRole('link', { name: new RegExp(`F1 · ${renamed}`) }),
+    ).toHaveCount(0)
+
+    // Restore it from the sector page.
+    await page.goto(`/sectors?sector=${LAMINADORES}`)
+    const archived = page
+      .getByRole('main')
+      .getByRole('listitem')
+      .filter({ hasText: `F1 · ${renamed}` })
+    await archived.getByRole('button', { name: `Restaurar F1 · ${renamed}` }).click()
+    await expect(page.getByText(`F1 · ${renamed} restaurada.`)).toBeVisible()
+
+    // Delete it: nothing was ever done on it.
+    await page.goto(`/sectors?sector=${LAMINADORES}&area=${F1}`)
+    await page
+      .getByRole('main')
+      .getByRole('link', { name: new RegExp(`F1 · ${renamed}`) })
+      .click()
+    await panel.getByRole('button', { name: 'Eliminar máquina' }).click()
+    await expect(dialog.getByText('Não é possível desfazer.')).toBeVisible()
+    await dialog.getByRole('button', { name: 'Eliminar máquina' }).click()
+    await expect(page.getByText(`F1 · ${renamed} eliminada.`)).toBeVisible()
+    await expect(
+      page.getByRole('main').getByRole('link', { name: new RegExp(`F1 · ${renamed}`) }),
+    ).toHaveCount(0)
+    await lead.close()
   })
 
   test('a técnico sees the models but not the actions or the panel', async ({

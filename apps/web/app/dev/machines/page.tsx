@@ -4,7 +4,14 @@ import { getTranslations } from 'next-intl/server'
 
 import type { HealthState } from '@inotool/domain'
 
-import type { AreaMachine, FloorSector, MachineDetail, MachinePlan } from '@/features/floor/types'
+import {
+  machineLabel,
+  type AreaMachine,
+  type FloorSector,
+  type MachineDetail,
+  type MachinePlan,
+} from '@/features/floor/types'
+import { MachineManage } from '@/features/floor/machine-manage'
 import { MachineList } from '@/features/shell/machine-list'
 import {
   MachinePanelBody,
@@ -107,6 +114,8 @@ function detailFor(machine: AreaMachine, tasksVisible: boolean): MachineDetail {
     sectorId: SECTOR,
     sectorName: 'Contínuos',
     templateId: machine.templateId,
+    openTasks: machine.health === 'no_plan' ? 0 : 2,
+    canDelete: false,
     model: machine.model,
     health: machine.health,
     nextDueAt: machine.nextDueAt,
@@ -164,7 +173,24 @@ export default async function MachinesPreviewPage({ searchParams }: PreviewProps
           detail
             ? {
                 ...machinePanelHeading(detail),
-                body: <MachinePanelBody machine={detail} />,
+                body: (
+                  <div className="flex flex-col gap-6">
+                    <MachinePanelBody machine={detail} />
+                    {params.get('as') !== 'tecnico' ? (
+                      <MachineManage
+                        machine={{
+                          id: detail.id,
+                          label: machineLabel(detail.areaCode, detail.name),
+                          sectorId: detail.sectorId,
+                          areaId: detail.areaId,
+                          openTasks: detail.openTasks,
+                          canDelete: detail.health === 'no_plan',
+                        }}
+                        editHref={'/dev/machines'}
+                      />
+                    ) : null}
+                  </div>
+                ),
                 footer: <MachinePanelFooter templateId={detail.templateId} />,
               }
             : null

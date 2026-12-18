@@ -13,11 +13,14 @@ import { PageHeader } from '@/features/shell/page-header'
 import { formatShortDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
+import { RestoreMachineButton } from './machine-manage'
 import {
   floorTotals,
   HEALTH_ORDER,
   healthCounts,
+  machineLabel,
   sectorMachines,
+  type ArchivedMachine,
   type FloorArea,
   type FloorSector,
 } from './types'
@@ -242,7 +245,16 @@ export function addMachineHref(sectorId: string, areaId: string): Route {
 }
 
 /** TL-09 (Figma 161:3090): one sector; the empty state until its first machine. */
-export async function SectorDetail({ sector, isLead }: { sector: FloorSector; isLead: boolean }) {
+export async function SectorDetail({
+  sector,
+  isLead,
+  archived = [],
+}: {
+  sector: FloorSector
+  isLead: boolean
+  /** The Team Lead's «Máquinas arquivadas» (#80); empty for everyone else. */
+  archived?: readonly ArchivedMachine[]
+}) {
   const t = await getTranslations('floor')
   const locale = (await getLocale()) === 'en' ? 'en' : 'pt'
   const machines = sectorMachines(sector).length
@@ -332,6 +344,38 @@ export async function SectorDetail({ sector, isLead }: { sector: FloorSector; is
           </ul>
         </section>
       )}
+      {archived.length > 0 ? (
+        <section className="flex flex-col gap-3 rounded-md border border-border-default p-5">
+          <h2 className="type-overline text-text-tertiary">
+            {t('archivedMachines', { count: archived.length })}
+          </h2>
+          <ul className="flex flex-col">
+            {archived.map((machine) => {
+              const label = machineLabel(machine.areaCode, machine.name)
+              return (
+                <li
+                  key={machine.id}
+                  className="flex flex-wrap items-center gap-3 border-b border-border-default py-3 last:border-b-0"
+                >
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="type-mono-strong text-text-primary">{label}</span>
+                    <span className="type-body-sm text-text-secondary">
+                      {machine.model} ·{' '}
+                      {machine.archivedBy
+                        ? t('archivedOnBy', {
+                            date: formatShortDate(machine.archivedAt, locale),
+                            name: machine.archivedBy,
+                          })
+                        : t('archivedOn', { date: formatShortDate(machine.archivedAt, locale) })}
+                    </span>
+                  </span>
+                  <RestoreMachineButton id={machine.id} label={label} />
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      ) : null}
     </>
   )
 }
