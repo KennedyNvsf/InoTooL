@@ -35,7 +35,7 @@ test.describe('app shell', () => {
     await page.goto(AREA_URL)
     await page
       .getByRole('main')
-      .getByRole('link', { name: /F1 · Lam3/ })
+      .getByRole('link', { name: /F1 · Lam3(?!\d)/ })
       .click()
 
     await expect(page).toHaveURL(new RegExp(`panel=machine&machine=${LAM3}`))
@@ -48,7 +48,7 @@ test.describe('app shell', () => {
 
   test('Esc closes the panel, clears the URL and returns focus to the row', async ({ page }) => {
     await page.goto(AREA_URL)
-    const row = page.getByRole('main').getByRole('link', { name: /F1 · Lam3/ })
+    const row = page.getByRole('main').getByRole('link', { name: /F1 · Lam3(?!\d)/ })
     await row.click()
     await expect(page.getByRole('heading', { name: 'F1 · Lam3', level: 2 })).toBeVisible()
 
@@ -117,7 +117,7 @@ test.describe('app shell', () => {
       'aria-expanded',
       'true',
     )
-    await expect(tree.getByRole('link', { name: /Lam3/ })).toBeVisible()
+    await expect(tree.getByRole('link', { name: /^Lam3(?!\d)/ })).toBeVisible()
   })
 
   test('a machine from another area moves the middle view to its area (#53)', async ({

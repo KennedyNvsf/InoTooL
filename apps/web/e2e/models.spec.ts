@@ -162,7 +162,8 @@ test.describe('machine models', () => {
     browser,
     baseURL,
   }, testInfo) => {
-    const name = `Lam${`${testInfo.retry}${Date.now()}`.slice(-6)}`
+    // «Nv…», not «Lam…»: other specs find seed machines like «Lam3» by name.
+    const name = `Nv${`${testInfo.retry}${Date.now()}`.slice(-6)}`
     const lead = await browser.newContext({ storageState: storageStateFor('team_lead') })
     await lead.addCookies([{ name: LOCALE_COOKIE, value: 'pt', url: baseURL ?? '' }])
     const page = await lead.newPage()
@@ -208,7 +209,7 @@ test.describe('machine models', () => {
     browser,
     baseURL,
   }, testInfo) => {
-    const name = `Lam${`${testInfo.retry}${Date.now()}`.slice(-5)}9`
+    const name = `Nv${`${testInfo.retry}${Date.now()}`.slice(-5)}9`
     const lead = await browser.newContext({ storageState: storageStateFor('team_lead') })
     await lead.addCookies([{ name: LOCALE_COOKIE, value: 'pt', url: baseURL ?? '' }])
     const page = await lead.newPage()
