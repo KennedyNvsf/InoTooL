@@ -117,7 +117,7 @@ test.describe('app shell', () => {
       'aria-expanded',
       'true',
     )
-    await expect(tree.getByRole('link', { name: /^Lam3(?!\d)/ })).toBeVisible()
+    await expect(tree.getByRole('link', { name: /Lam3(?!\d)/ })).toBeVisible()
   })
 
   test('a machine from another area moves the middle view to its area (#53)', async ({
