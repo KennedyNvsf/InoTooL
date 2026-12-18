@@ -116,6 +116,21 @@ Rules from Figma 74:2: actions done 100+ times a day never animate; exits run at
 the entrance; only transform and opacity move. With `prefers-reduced-motion`, movement becomes
 a 150 ms opacity fade (`reducedMotionTransition`), with no blur, scale, slide or stagger.
 
+### Where motion is used (#81)
+
+| What                      | How                                                                                                                                                                                                                                  |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Lists on first appearance | `animate-list-in` + `listItemStyle(index)`: fade up 4 px, 180 ms ease-out, 40 ms apart, capped at 12. Machine rows, sector cards, plan rows, guide cards. Rows added later enter the same way; existing rows don't replay on refresh |
+| Tree fold                 | Motion height + opacity (180 ms in, 120 ms out); chevron rotates with a CSS transition; branches open on load don't animate                                                                                                          |
+| Panel content             | Switching item cross-fades the body (keyed by title; 180 ms in, 120 ms out); the first open only slides                                                                                                                              |
+| Press feedback            | Buttons scale to 0.97 (components); clickable rows and cards darken to `bg/pressed`                                                                                                                                                  |
+| Reduced motion            | Every one of these becomes a 150 ms opacity fade: no movement, no stagger, no height                                                                                                                                                 |
+
+Not animated, on purpose: rows leaving a list (lists are server-rendered; an exit animation would
+need them on the client), keyboard navigation, typing. The e2e harness waits for finite
+animations to finish before its checks (`settleAnimations`), so contrast is measured at full
+opacity.
+
 ## Values that are not Figma variables
 
 These are drawn in Figma without a variable or style. They are defined once in `globals.css`

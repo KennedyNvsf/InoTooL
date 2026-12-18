@@ -9,6 +9,7 @@ import {
   overflowProblems,
   pseudoActiveProblems,
   reducedMotionProblems,
+  settleAnimations,
   report,
   watchCspViolations,
 } from './harness/checks'
@@ -38,6 +39,7 @@ for (const screen of screens) {
         const cspViolations = await watchCspViolations(page)
         const response = await page.goto(screen.path)
         expect(response?.status(), `HTTP status of ${screen.path}`).toBe(screen.status ?? 200)
+        await settleAnimations(page)
 
         // Soft assertions: one run reports every failing check, not just the first.
         const checks = {

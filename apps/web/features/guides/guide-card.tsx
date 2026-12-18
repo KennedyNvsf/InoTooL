@@ -41,7 +41,7 @@ export function GuideCard({
       aria-current={selected ? 'true' : undefined}
       className={cn(
         'flex min-h-18 items-center gap-3 rounded-md border border-border-default px-4 py-3 transition-colors duration-(--duration-hover) ease-standard',
-        selected ? 'bg-bg-selected' : 'bg-bg-default hover:bg-bg-subtle',
+        selected ? 'bg-bg-selected' : 'bg-bg-default hover:bg-bg-subtle active:bg-bg-pressed',
         className,
       )}
     >

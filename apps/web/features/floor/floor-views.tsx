@@ -11,6 +11,7 @@ import { TONE_BY_HEALTH } from '@/components/status/tone'
 import { Button } from '@/components/ui/button'
 import { PageHeader } from '@/features/shell/page-header'
 import { formatShortDate } from '@/lib/format'
+import { listItemStyle } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 import { RestoreMachineButton } from './machine-manage'
@@ -114,7 +115,7 @@ function AreaRow({ area, t, href }: { area: FloorArea; t: Translate; href?: Rout
       {href ? (
         <Link
           href={href}
-          className="flex min-h-control-lg items-center gap-2.5 rounded-sm py-2.5 hover:bg-bg-subtle desktop:min-h-0"
+          className="flex min-h-control-lg items-center gap-2.5 rounded-sm py-2.5 transition-colors duration-(--duration-hover) ease-standard hover:bg-bg-subtle active:bg-bg-pressed desktop:min-h-0"
         >
           {content}
           <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-icon-default" />
@@ -209,8 +210,10 @@ export async function SectorsOverview({
         />
       ) : (
         <div className="grid items-start gap-4 tablet:grid-cols-2 desktop:grid-cols-3">
-          {sectors.map((sector) => (
-            <SectorCard key={sector.id} sector={sector} t={t} />
+          {sectors.map((sector, index) => (
+            <div key={sector.id} className="animate-list-in" style={listItemStyle(index)}>
+              <SectorCard sector={sector} t={t} />
+            </div>
           ))}
         </div>
       )}

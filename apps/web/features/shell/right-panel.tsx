@@ -220,7 +220,26 @@ function DockedPanel({
         </div>
         <IconButton label={closeLabel} icon={<X />} onClick={onClose} size="md" />
       </div>
-      <div className="flex-1 overflow-y-auto p-5">{children}</div>
+      <div className="relative flex-1 overflow-y-auto p-5">
+        {/* Switching item (another machine, plan, field or guide) cross-fades the content
+            (brief §13: «panel states cross-fade»). Keyed by the title; the first render doesn't
+            fade, since the panel itself slides in. Reduced motion: the same fade, 150 ms. */}
+        <AnimatePresence initial={false} mode="popLayout">
+          <motion.div
+            key={title}
+            initial={{ opacity: 0 }}
+            animate={{
+              opacity: 1,
+              transition: reduceMotion
+                ? reducedMotionTransition
+                : { duration: seconds(duration.micro), ease: ease.out },
+            }}
+            exit={{ opacity: 0, transition: { duration: seconds(duration.popoverExit) } }}
+          >
+            {children}
+          </motion.div>
+        </AnimatePresence>
+      </div>
       <div className="flex items-center gap-2 border-t border-border-default px-5 py-4 [&>*:last-child]:flex-1">
         {footer}
       </div>

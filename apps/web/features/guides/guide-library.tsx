@@ -6,6 +6,7 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import { EmptyState } from '@/components/states/empty-state'
 import { Button } from '@/components/ui/button'
 import { PageHeader } from '@/features/shell/page-header'
+import { listItemStyle } from '@/lib/motion'
 
 import { GuideCard, guideHref } from './guide-card'
 import { GuideFilterSelect } from './guide-filter-select'
@@ -111,8 +112,12 @@ export async function GuideLibrary({
           <section key={group.templateId} className="@container flex flex-col gap-3">
             <h2 className="type-overline text-text-tertiary">{group.modelName}</h2>
             <ul className="grid grid-cols-1 gap-3 @xl:grid-cols-2">
-              {group.cards.map((card) => (
-                <li key={`${card.guide.id}:${card.kind}`}>
+              {group.cards.map((card, index) => (
+                <li
+                  key={`${card.guide.id}:${card.kind}`}
+                  className="animate-list-in"
+                  style={listItemStyle(index)}
+                >
                   <GuideCard
                     href={guideHref(card.guide.id, query)}
                     kind={card.kind}

@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react'
+
 /**
  * Motion tokens for `motion/react` (Figma Foundations › 06 Motion, 74:2). The same values
  * are CSS variables in app/globals.css; lib/motion.test.ts keeps the two in sync.
@@ -57,3 +59,12 @@ export const reducedMotionTransition = {
   duration: seconds(duration.reduced),
   ease: 'linear',
 } as const
+
+/**
+ * Its place in a list, for `animate-list-in` (globals.css): items fade up one after another,
+ * 40 ms apart, the first time they appear (#81).
+ */
+export function listItemStyle(index: number): CSSProperties {
+  // A CSS custom property is valid on `style`, but React's types list only known properties.
+  return { '--list-index': index } as CSSProperties
+}
