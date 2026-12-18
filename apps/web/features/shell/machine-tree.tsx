@@ -1,6 +1,7 @@
 'use client'
 
 import { ChevronDown } from 'lucide-react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import type { Route } from 'next'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
@@ -12,6 +13,7 @@ import { daysUntil } from '@inotool/domain'
 import { HealthMark } from '@/components/status/status-badge'
 import type { FloorMachine, FloorSector } from '@/features/floor/types'
 import { sectorMachines } from '@/features/floor/types'
+import { duration, ease, reducedMotionTransition, seconds } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 import { panelTriggerKey, readPanel, withPanel } from './panel-url'
@@ -149,6 +151,7 @@ function Branch({
   children: ReactNode
 }) {
   const [open, setOpen] = useState(active)
+  const reduceMotion = useReducedMotion()
   // Follow the URL: when this branch comes onto the selected path, open it. Adjusting state
   // during render (not in an effect) avoids a closed frame; a manual fold stays until the path
   // changes again.
@@ -179,7 +182,10 @@ function Branch({
         >
           <ChevronDown
             aria-hidden="true"
-            className={cn('size-4 shrink-0 text-icon-default', !open && '-rotate-90')}
+            className={cn(
+              'size-4 shrink-0 text-icon-default transition-transform duration-(--duration-micro) ease-out motion-reduce:transition-none',
+              !open && '-rotate-90',
+            )}
           />
         </button>
         <Link
@@ -199,7 +205,37 @@ function Branch({
           {countLabel}
         </Link>
       </div>
-      {open ? <ul className="flex flex-col gap-0.5 pt-0.5">{children}</ul> : null}
+      {/* Folding grows and shrinks the branch (brief §13); branches open on load don't animate.
+          Reduced motion: opacity only. */}
+      <AnimatePresence initial={false}>
+        {open ? (
+          <motion.ul
+            key="children"
+            initial={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+            animate={
+              reduceMotion
+                ? { opacity: 1, transition: reducedMotionTransition }
+                : {
+                    height: 'auto',
+                    opacity: 1,
+                    transition: { duration: seconds(duration.micro), ease: ease.out },
+                  }
+            }
+            exit={
+              reduceMotion
+                ? { opacity: 0, transition: reducedMotionTransition }
+                : {
+                    height: 0,
+                    opacity: 0,
+                    transition: { duration: seconds(duration.popoverExit), ease: ease.out },
+                  }
+            }
+            className="flex flex-col gap-0.5 overflow-hidden pt-0.5"
+          >
+            {children}
+          </motion.ul>
+        ) : null}
+      </AnimatePresence>
     </li>
   )
 }

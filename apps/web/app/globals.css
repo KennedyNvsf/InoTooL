@@ -535,6 +535,27 @@
   animation: fade-in var(--duration-reduced) linear;
 }
 
+/* Lists on first appearance (brief §13: «lists stagger 40 ms on first load only»): each item
+ * fades up 4 px, 180 ms ease-out, delayed by its index (`--list-index`, capped at 12 so a long
+ * list never makes anyone wait). React keeps existing rows mounted across refreshes, so only new
+ * rows animate afterwards: an added machine, plan or guide enters the same way (#81). Reduced
+ * motion: a 150 ms fade, no movement, no stagger. */
+@keyframes list-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@utility animate-list-in {
+  animation: list-in var(--duration-micro) var(--ease-out) both;
+  animation-delay: calc(min(var(--list-index, 0), 12) * var(--duration-stagger));
+  @media (prefers-reduced-motion: reduce) {
+    animation: fade-in var(--duration-reduced) linear both;
+    animation-delay: 0ms;
+  }
+}
+
 @utility animate-tick {
   stroke-dasharray: 24;
   animation: tick-draw var(--duration-micro) var(--ease-out);
