@@ -66,7 +66,10 @@ create index log_revisions_author_id_idx on public.log_revisions (author_id);
 -- The links the earlier migrations left for this one.
 alter table public.tasks
   add constraint tasks_done_log_fkey foreign key (done_log_id)
-  references public.maintenance_logs (id) on delete set null;
+  references public.maintenance_logs (id) on delete set null
+  -- Checked at the end of each statement as usual; deferrable so a test can close a task
+  -- with a stand-in log id inside its own transaction (120_scheduling).
+  deferrable initially immediate;
 create index tasks_done_log_id_idx on public.tasks (done_log_id);
 alter table public.hour_readings
   add constraint hour_readings_log_fkey foreign key (log_id)
@@ -85,13 +88,15 @@ stable
 security definer
 set search_path = ''
 as $$
-  select case private.current_app_role()
+  -- coalesce: an unassigned task compares as NULL, which must mean «no», never «unknown».
+  select coalesce(case private.current_app_role()
     when 'team_lead' then true
     when 'tecnico' then
-      p_task.assigned_to = (select auth.uid())
-      or private.has_sector_access((select m.sector_id from public.machines m where m.id = p_task.machine_id))
+      coalesce(p_task.assigned_to = (select auth.uid()), false)
+      or coalesce(private.has_sector_access(
+        (select m.sector_id from public.machines m where m.id = p_task.machine_id)), false)
     else false
-  end;
+  end, false);
 $$;
 revoke all on function private.can_log_task(public.tasks) from public;
 
@@ -104,13 +109,14 @@ stable
 security definer
 set search_path = ''
 as $$
-  select p_log.voided_at is null and case private.current_app_role()
+  select coalesce(p_log.voided_at is null and case private.current_app_role()
     when 'team_lead' then true
     when 'tecnico' then
-      (p_log.author_id = (select auth.uid()) and p_log.received_at > now() - interval '24 hours')
-      or private.has_sector_access((select m.sector_id from public.machines m where m.id = p_log.machine_id))
+      coalesce(p_log.author_id = (select auth.uid()) and p_log.received_at > now() - interval '24 hours', false)
+      or coalesce(private.has_sector_access(
+        (select m.sector_id from public.machines m where m.id = p_log.machine_id)), false)
     else false
-  end;
+  end, false);
 $$;
 revoke all on function private.can_correct_log(public.maintenance_logs) from public;
 

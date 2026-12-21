@@ -6,6 +6,9 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(36);
 
+-- complete_task gets stand-in log ids here; maintenance logs have their own test (180).
+set constraints public.tasks_done_log_fkey deferred;
+
 insert into auth.users (id, email, aud, role) values
   ('cccccccc-0000-4000-8000-0000000000aa', 'sc_tl@example.test', 'authenticated', 'authenticated'),
   ('cccccccc-0000-4000-8000-00000000000a', 'sc_a@example.test', 'authenticated', 'authenticated'),
