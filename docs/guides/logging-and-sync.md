@@ -1,0 +1,67 @@
+# Logging and sync
+
+The técnico's maintenance log, from the database up: how a log is saved, how it closes its
+task, the offline conflict rule, and corrections. The sync endpoint, the log form and the
+offline queue extend this guide in their tickets (#88, #91, #92).
+
+## The data (ticket #87)
+
+Migration `20261221100000_maintenance_logs.sql`.
+
+- **`maintenance_logs`**: one row per log. Its `id` is generated on the device and is the
+  idempotency key (ADR-008). It keeps the task, machine and plan, the **template version** it
+  was filled in (ADR-009: a later change to the model's fields never touches saved logs), the
+  field `values` (a JSON object keyed by field id), notes, the counter reading, the duration,
+  `recorded_at` (when the work was done, device time) and `received_at` (when the server got
+  it), the author and their app session. `is_extra` marks an offline conflict; `voided_*` is
+  for the Team Lead's void (M5).
+- **`log_revisions`**: one row per correction, with the previous values, notes and duration,
+  the author and a required reason (3–500 characters).
+- The links left open by M3 are now foreign keys: `tasks.done_log_id` and `hour_readings.log_id`.
+
+## Saving a log: `submit_log`
+
+`public.submit_log(id, task_id, template_version_id, values, recorded_at, notes?, hours?,
+duration_minutes?, app_session_id?)` returns `(log_id, outcome, next_task_id)`. One
+transaction (ADR-003):
+
+1. **Same id again** → `duplicate`, nothing changes. Another author reusing the id → 23505.
+2. **Lock the task**; unknown → P0002.
+3. **Permission** (brief §3, `private.can_log_task`): Team Lead any task; técnico tasks
+   assigned to them or in a granted sector; Consulta never → 42501.
+4. **Rules**: the template version must belong to the machine's model (22023
+   `template_version_mismatch`); `values` must be an object; `recorded_at` at most 5 minutes in
+   the future (22007).
+5. **Insert the log**, then the **counter reading** if one was given, under the usual rule: a
+   reading below the latest earlier one is refused (23514) and the whole log with it.
+6. **Task still open** → `complete_task` closes it with this log and opens the next cycle from
+   `recorded_at` and the logged hours → `saved`, with the new task's id.
+   **Task already closed** (another device got there first) → the log is kept with
+   `is_extra = true` for Team Lead review and opens nothing → `extra`.
+
+Field values are validated against the template version in the sync endpoint (#88) with the
+same Zod schema the form uses; the database checks the shape and the rules that need data.
+
+## Correcting a log: `correct_log`
+
+`public.correct_log(log_id, values, reason, notes?, duration_minutes?)`: values, notes and
+duration only. The date and the counter reading drive the schedule, so they aren't corrected
+here; a void and a new log do that (M5). Who (brief §3, `private.can_correct_log`): Team Lead
+any log; técnico their own log within 24 h of `received_at`, or any log in a granted sector;
+never a voided log. The previous values go to `log_revisions` with the reason.
+
+## Who reads logs
+
+Like tasks: Team Lead and Consulta all; a técnico their own logs and logs in granted sectors.
+Revisions follow their log. Nobody writes the tables directly; only the two functions do.
+
+A machine with any log has history (`private.machine_has_history`): it can be archived, not
+deleted (#79).
+
+## Tests
+
+`supabase/tests/database/180_maintenance_logs.test.sql`: roles and sectors, unknown task,
+future date, counter below the latest, saved log closing the task and opening the next cycle
+from the logged hours, the reading stored with the log, idempotency, the extra log on a closed
+task, template version of another model, reads per role, and corrections (roles, reason, values
+kept in the revision).
