@@ -228,6 +228,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: 'hour_readings_log_fkey'
+            columns: ['log_id']
+            isOneToOne: false
+            referencedRelation: 'maintenance_logs'
+            referencedColumns: ['id']
+          },
+          {
             foreignKeyName: 'hour_readings_machine_id_fkey'
             columns: ['machine_id']
             isOneToOne: false
@@ -239,6 +246,55 @@ export type Database = {
             columns: ['recorded_by']
             isOneToOne: false
             referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      log_revisions: {
+        Row: {
+          author_id: string
+          created_at: string
+          id: string
+          log_id: string
+          previous_duration_minutes: number | null
+          previous_notes: string | null
+          previous_values: Json
+          reason: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          created_at?: string
+          id?: string
+          log_id: string
+          previous_duration_minutes?: number | null
+          previous_notes?: string | null
+          previous_values: Json
+          reason: string
+        }
+        Update: {
+          author_id?: string
+          created_at?: string
+          id?: string
+          log_id?: string
+          previous_duration_minutes?: number | null
+          previous_notes?: string | null
+          previous_values?: Json
+          reason?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'log_revisions_author_id_fkey'
+            columns: ['author_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'log_revisions_log_id_fkey'
+            columns: ['log_id']
+            isOneToOne: false
+            referencedRelation: 'maintenance_logs'
             referencedColumns: ['id']
           },
         ]
@@ -374,6 +430,133 @@ export type Database = {
             columns: ['working_area_id']
             isOneToOne: false
             referencedRelation: 'working_areas'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      maintenance_logs: {
+        Row: {
+          app_session_id: string | null
+          author_id: string
+          duration_minutes: number | null
+          hours_reading: number | null
+          id: string
+          is_extra: boolean
+          machine_id: string
+          notes: string | null
+          plan_id: string
+          received_at: string
+          recorded_at: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          task_id: string | null
+          template_version_id: string
+          updated_at: string
+          values: Json
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          app_session_id?: string | null
+          author_id: string
+          duration_minutes?: number | null
+          hours_reading?: number | null
+          id: string
+          is_extra?: boolean
+          machine_id: string
+          notes?: string | null
+          plan_id: string
+          received_at?: string
+          recorded_at: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          task_id?: string | null
+          template_version_id: string
+          updated_at?: string
+          values?: Json
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          app_session_id?: string | null
+          author_id?: string
+          duration_minutes?: number | null
+          hours_reading?: number | null
+          id?: string
+          is_extra?: boolean
+          machine_id?: string
+          notes?: string | null
+          plan_id?: string
+          received_at?: string
+          recorded_at?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          task_id?: string | null
+          template_version_id?: string
+          updated_at?: string
+          values?: Json
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'maintenance_logs_app_session_id_fkey'
+            columns: ['app_session_id']
+            isOneToOne: false
+            referencedRelation: 'app_sessions'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'maintenance_logs_author_id_fkey'
+            columns: ['author_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'maintenance_logs_machine_id_fkey'
+            columns: ['machine_id']
+            isOneToOne: false
+            referencedRelation: 'machines'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'maintenance_logs_plan_id_fkey'
+            columns: ['plan_id']
+            isOneToOne: false
+            referencedRelation: 'plans'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'maintenance_logs_reviewed_by_fkey'
+            columns: ['reviewed_by']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'maintenance_logs_task_id_fkey'
+            columns: ['task_id']
+            isOneToOne: false
+            referencedRelation: 'tasks'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'maintenance_logs_template_version_id_fkey'
+            columns: ['template_version_id']
+            isOneToOne: false
+            referencedRelation: 'template_versions'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'maintenance_logs_voided_by_fkey'
+            columns: ['voided_by']
+            isOneToOne: false
+            referencedRelation: 'profiles'
             referencedColumns: ['id']
           },
         ]
@@ -822,6 +1005,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: 'tasks_done_log_fkey'
+            columns: ['done_log_id']
+            isOneToOne: false
+            referencedRelation: 'maintenance_logs'
+            referencedColumns: ['id']
+          },
+          {
             foreignKeyName: 'tasks_assigned_to_fkey'
             columns: ['assigned_to']
             isOneToOne: false
@@ -942,6 +1132,16 @@ export type Database = {
         Args: { p_id: string; p_provider_message_id: string }
         Returns: boolean
       }
+      correct_log: {
+        Args: {
+          p_duration_minutes?: number
+          p_log_id: string
+          p_notes?: string
+          p_reason: string
+          p_values: Json
+        }
+        Returns: undefined
+      }
       create_machine: {
         Args: {
           p_area_id: string
@@ -1019,6 +1219,24 @@ export type Database = {
         Returns: string
       }
       restore_machine: { Args: { p_machine_id: string }; Returns: undefined }
+      submit_log: {
+        Args: {
+          p_app_session_id?: string
+          p_duration_minutes?: number
+          p_hours?: number
+          p_id: string
+          p_notes?: string
+          p_recorded_at: string
+          p_task_id: string
+          p_template_version_id: string
+          p_values: Json
+        }
+        Returns: {
+          log_id: string
+          next_task_id: string
+          outcome: string
+        }[]
+      }
       team_create_profile: {
         Args: {
           p_email: string
