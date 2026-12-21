@@ -8,6 +8,7 @@ import { daysUntil } from '@inotool/domain'
 import { StatusBadge } from '@/components/status/status-badge'
 import { Avatar } from '@/components/ui/avatar'
 import { formatHours, formatShortDate } from '@/lib/format'
+import { listItemStyle } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 import { machineLabel, type AreaMachine } from '@/features/floor/types'
@@ -51,11 +52,15 @@ export async function MachineList({ machines, hrefFor, selectedId }: MachineList
         <span className="w-4" />
       </div>
       <ul>
-        {machines.map((machine) => {
+        {machines.map((machine, index) => {
           const selected = machine.id === selectedId
           const label = machineLabel(machine.areaCode, machine.name)
           return (
-            <li key={machine.id} className="border-b border-border-default last:border-b-0">
+            <li
+              key={machine.id}
+              className="animate-list-in border-b border-border-default last:border-b-0"
+              style={listItemStyle(index)}
+            >
               <Link
                 href={hrefFor(machine.id)}
                 scroll={false}
@@ -63,7 +68,9 @@ export async function MachineList({ machines, hrefFor, selectedId }: MachineList
                 data-panel-trigger={panelTriggerKey({ kind: 'machine', machineId: machine.id })}
                 className={cn(
                   'flex min-h-14 items-center gap-4 px-4 py-3 transition-colors duration-(--duration-hover) ease-standard',
-                  selected ? 'bg-bg-selected' : 'bg-bg-default hover:bg-bg-subtle',
+                  selected
+                    ? 'bg-bg-selected'
+                    : 'bg-bg-default hover:bg-bg-subtle active:bg-bg-pressed',
                 )}
               >
                 <span className="flex w-28 shrink-0">

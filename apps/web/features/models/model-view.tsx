@@ -11,6 +11,7 @@ import { Tag } from '@/components/ui/tag'
 import type { ModelMachineRow } from '@/features/floor/types'
 import { MachineList } from '@/features/shell/machine-list'
 import { PageHeader } from '@/features/shell/page-header'
+import { listItemStyle } from '@/lib/motion'
 
 import { FieldList } from './field-list'
 import { DuplicateModelButton, ModelSwitcher, ModelTabs, PlanRowLink } from './model-controls'
@@ -250,7 +251,7 @@ function PlanList({
 }) {
   return (
     <ul className="@container overflow-hidden rounded-md border border-border-default bg-bg-default">
-      {model.plans.map((plan) => {
+      {model.plans.map((plan, index) => {
         const Icon = PLAN_ICON[planModeOf(plan)]
         const body = (
           <>
@@ -284,7 +285,11 @@ function PlanList({
           </>
         )
         return (
-          <li key={plan.id} className="border-b border-border-default last:border-b-0">
+          <li
+            key={plan.id}
+            className="animate-list-in border-b border-border-default last:border-b-0"
+            style={listItemStyle(index)}
+          >
             {isLead ? (
               <PlanRowLink modelId={model.id} planId={plan.id}>
                 {body}

@@ -97,6 +97,19 @@ export async function clippedTextProblems(page: Page): Promise<string[]> {
   })()`)
 }
 
+/**
+ * Waits for entrance animations (list stagger, panel slide, fades) to finish, so the checks see
+ * the settled page: contrast and clipping are measured at full opacity. Endless animations
+ * (loaders, skeletons) are skipped (#81).
+ */
+export async function settleAnimations(page: Page): Promise<void> {
+  await page.evaluate(`Promise.all(
+    document.getAnimations()
+      .filter((animation) => animation.effect && animation.effect.getTiming().iterations !== Infinity)
+      .map((animation) => animation.finished.catch(() => undefined)),
+  )`)
+}
+
 const TRANSFORM_PROPERTIES = ['transform', 'translate', 'scale', 'rotate']
 
 /**

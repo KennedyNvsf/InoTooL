@@ -139,7 +139,8 @@ export function PlanRowLink({
       aria-current={selected ? 'true' : undefined}
       className={cn(
         'flex min-h-16 items-center gap-3 px-3 py-2.5',
-        selected ? 'bg-bg-selected' : 'hover:bg-bg-muted',
+        'transition-colors duration-(--duration-hover) ease-standard',
+        selected ? 'bg-bg-selected' : 'hover:bg-bg-muted active:bg-bg-pressed',
       )}
     >
       {children}
