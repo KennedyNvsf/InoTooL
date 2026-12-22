@@ -14,6 +14,9 @@ import {
 import { MachineManage } from '@/features/floor/machine-manage'
 import { MachineList } from '@/features/shell/machine-list'
 import {
+  HoursPanelBody,
+  HoursPanelFooter,
+  hoursPanelHeading,
   MachinePanelBody,
   MachinePanelFooter,
   machinePanelHeading,
@@ -153,6 +156,13 @@ export default async function MachinesPreviewPage({ searchParams }: PreviewProps
     (candidate) => panel?.kind === 'machine' && candidate.id === panel.machineId,
   )
   const detail = machine ? detailFor(machine, params.get('as') !== 'tecnico') : null
+  const stepHref = (step: string | null) => {
+    const next = new URLSearchParams(params)
+    if (step) next.set('step', step)
+    else next.delete('step')
+    return `/dev/machines?${next.toString()}` as Route
+  }
+  const hoursStep = detail?.canRecordHours === true && params.get('step') === 'hours'
 
   return (
     <div className="relative flex h-dvh overflow-hidden">
@@ -172,30 +182,36 @@ export default async function MachinesPreviewPage({ searchParams }: PreviewProps
       <div id={PAGE_PANEL_SLOT} className="contents" />
       <RightPanel
         content={
-          detail
+          detail && hoursStep
             ? {
-                ...machinePanelHeading(detail),
-                body: (
-                  <div className="flex flex-col gap-6">
-                    <MachinePanelBody machine={detail} />
-                    {params.get('as') !== 'tecnico' ? (
-                      <MachineManage
-                        machine={{
-                          id: detail.id,
-                          label: machineLabel(detail.areaCode, detail.name),
-                          sectorId: detail.sectorId,
-                          areaId: detail.areaId,
-                          openTasks: detail.openTasks,
-                          canDelete: detail.health === 'no_plan',
-                        }}
-                        editHref={'/dev/machines'}
-                      />
-                    ) : null}
-                  </div>
-                ),
-                footer: <MachinePanelFooter templateId={detail.templateId} />,
+                ...(await hoursPanelHeading(detail)),
+                body: <HoursPanelBody machine={detail} backHref={stepHref(null)} />,
+                footer: <HoursPanelFooter />,
               }
-            : null
+            : detail
+              ? {
+                  ...machinePanelHeading(detail),
+                  body: (
+                    <div className="flex flex-col gap-6">
+                      <MachinePanelBody machine={detail} hoursHref={stepHref('hours')} />
+                      {params.get('as') !== 'tecnico' ? (
+                        <MachineManage
+                          machine={{
+                            id: detail.id,
+                            label: machineLabel(detail.areaCode, detail.name),
+                            sectorId: detail.sectorId,
+                            areaId: detail.areaId,
+                            openTasks: detail.openTasks,
+                            canDelete: detail.health === 'no_plan',
+                          }}
+                          editHref={'/dev/machines'}
+                        />
+                      ) : null}
+                    </div>
+                  ),
+                  footer: <MachinePanelFooter templateId={detail.templateId} />,
+                }
+              : null
         }
       />
     </div>

@@ -1,4 +1,4 @@
-import { BookOpen } from 'lucide-react'
+import { BookOpen, Gauge } from 'lucide-react'
 import type { Route } from 'next'
 import Link from 'next/link'
 import { getLocale, getTranslations } from 'next-intl/server'
@@ -17,7 +17,7 @@ import {
 import { formatHours, formatShortDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
-import { RecordHoursForm } from './record-hours-form'
+import { HOURS_FORM_ID, RecordHoursForm, type HoursPlan } from './record-hours-form'
 
 type Translate = Awaited<ReturnType<typeof getTranslations<'shell'>>>
 type AppLocale = 'pt' | 'en'
@@ -119,10 +119,16 @@ function PlanRow({
 /**
  * The machine panel (#64; Figma TL-02 41:907 «Detalhes» and «Planos de manutenção»): health and
  * the next deadline, the machine's facts, each plan with its open deadline, and «Registar horas»
- * for people who may record hours. Server-rendered from the database; the form is the only
- * client part.
+ * (TC-12, a step of this panel) for people who may record hours. Server-rendered.
  */
-export async function MachinePanelBody({ machine }: { machine: MachineDetail }) {
+export async function MachinePanelBody({
+  machine,
+  hoursHref,
+}: {
+  machine: MachineDetail
+  /** TC-12, the panel's «Registar horas» step (#93). */
+  hoursHref?: Route
+}) {
   const t = await getTranslations('shell')
   const locale: AppLocale = (await getLocale()) === 'en' ? 'en' : 'pt'
   const now = new Date()
@@ -211,12 +217,13 @@ export async function MachinePanelBody({ machine }: { machine: MachineDetail }) 
         )}
       </section>
 
-      {machine.canRecordHours ? (
-        <RecordHoursForm
-          key={machine.currentHours?.readAt ?? 'none'}
-          machineId={machine.id}
-          lastReading={machine.currentHours?.reading ?? null}
-        />
+      {machine.canRecordHours && hoursHref ? (
+        <Button variant="secondary" asChild className="self-start">
+          <Link href={hoursHref} scroll={false}>
+            <Gauge aria-hidden="true" />
+            {t('panel.recordHours')}
+          </Link>
+        </Button>
       ) : null}
     </div>
   )
@@ -240,5 +247,46 @@ export async function MachinePanelFooter({ templateId }: { templateId: string })
       </Button>
       <Button>{t('panel.logMaintenance')}</Button>
     </>
+  )
+}
+
+/** TC-12's heading: «Registar horas», the machine and its model. */
+export async function hoursPanelHeading(
+  machine: MachineDetail,
+): Promise<{ title: string; subtitle: string }> {
+  const t = await getTranslations('shell')
+  return {
+    title: t('panel.recordHours'),
+    subtitle: `${machineLabel(machine.areaCode, machine.name)} · ${machine.model}`,
+  }
+}
+
+/** TC-12 (#93): the reading form, with the machine's hour-based plans and their open deadline. */
+export function HoursPanelBody({ machine, backHref }: { machine: MachineDetail; backHref: Route }) {
+  const plans: HoursPlan[] = machine.tasksVisible
+    ? machine.plans.flatMap((plan) =>
+        plan.intervalHours !== null && plan.task !== null && plan.task.dueHours !== null
+          ? [{ id: plan.id, name: plan.name, dueHours: plan.task.dueHours }]
+          : [],
+      )
+    : []
+  return (
+    <RecordHoursForm
+      key={machine.currentHours?.readAt ?? 'none'}
+      machineId={machine.id}
+      lastReading={machine.currentHours}
+      plans={plans}
+      backHref={backHref}
+    />
+  )
+}
+
+/** «Guardar leitura» fills the action bar and submits the form in the body. */
+export async function HoursPanelFooter() {
+  const t = await getTranslations('shell')
+  return (
+    <Button type="submit" form={HOURS_FORM_ID}>
+      {t('panel.saveReading')}
+    </Button>
   )
 }

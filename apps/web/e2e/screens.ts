@@ -191,6 +191,10 @@ export const screens: readonly Screen[] = [
     path: '/dev/machines?panel=machine&machine=00000000-0000-4000-8000-0000000d4004',
   },
   {
+    name: 'machines · preview hours',
+    path: '/dev/machines?panel=machine&machine=00000000-0000-4000-8000-0000000d4004&step=hours',
+  },
+  {
     name: 'machines · preview panel (técnico)',
     path: '/dev/machines?panel=machine&machine=00000000-0000-4000-8000-0000000d4004&as=tecnico',
   },

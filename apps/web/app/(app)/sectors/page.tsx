@@ -19,6 +19,9 @@ import { isUuid, machineLabel, readFloorEdit, type FloorSector } from '@/feature
 import { getModels } from '@/features/models/queries'
 import { MachineList } from '@/features/shell/machine-list'
 import {
+  HoursPanelBody,
+  HoursPanelFooter,
+  hoursPanelHeading,
   MachinePanelBody,
   MachinePanelFooter,
   machinePanelHeading,
@@ -91,6 +94,15 @@ export default async function SectorsPage({ searchParams }: SectorsPageProps) {
     editing ? getModels() : Promise.resolve([]),
     isLead && sector && !area ? getArchivedMachines(sector.id) : Promise.resolve([]),
   ])
+  // TC-12 is a step of the machine panel (#93): `&step=hours`, and back without it.
+  const stepHref = (step: string | null) => {
+    const next = new URLSearchParams(params)
+    if (step) next.set('step', step)
+    else next.delete('step')
+    return `/sectors?${next.toString()}` as Route
+  }
+  const hoursStep = machine?.canRecordHours === true && params.get('step') === 'hours'
+
   const editHref = (id: string) => {
     const next = new URLSearchParams(params)
     next.set('edit', `machine:${id}`)
@@ -136,30 +148,36 @@ export default async function SectorsPage({ searchParams }: SectorsPageProps) {
       ) : null}
       <RightPanel
         content={
-          machine && !editing
+          machine && !editing && hoursStep
             ? {
-                ...machinePanelHeading(machine),
-                body: (
-                  <div className="flex flex-col gap-6">
-                    <MachinePanelBody machine={machine} />
-                    {isLead ? (
-                      <MachineManage
-                        machine={{
-                          id: machine.id,
-                          label: machineLabel(machine.areaCode, machine.name),
-                          sectorId: machine.sectorId,
-                          areaId: machine.areaId,
-                          openTasks: machine.openTasks,
-                          canDelete: machine.canDelete,
-                        }}
-                        editHref={editHref(machine.id)}
-                      />
-                    ) : null}
-                  </div>
-                ),
-                footer: <MachinePanelFooter templateId={machine.templateId} />,
+                ...(await hoursPanelHeading(machine)),
+                body: <HoursPanelBody machine={machine} backHref={stepHref(null)} />,
+                footer: <HoursPanelFooter />,
               }
-            : null
+            : machine && !editing
+              ? {
+                  ...machinePanelHeading(machine),
+                  body: (
+                    <div className="flex flex-col gap-6">
+                      <MachinePanelBody machine={machine} hoursHref={stepHref('hours')} />
+                      {isLead ? (
+                        <MachineManage
+                          machine={{
+                            id: machine.id,
+                            label: machineLabel(machine.areaCode, machine.name),
+                            sectorId: machine.sectorId,
+                            areaId: machine.areaId,
+                            openTasks: machine.openTasks,
+                            canDelete: machine.canDelete,
+                          }}
+                          editHref={editHref(machine.id)}
+                        />
+                      ) : null}
+                    </div>
+                  ),
+                  footer: <MachinePanelFooter templateId={machine.templateId} />,
+                }
+              : null
         }
       />
     </>
