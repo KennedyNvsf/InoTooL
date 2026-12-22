@@ -11,6 +11,7 @@ import { PAGE_PANEL_SLOT } from '@/features/shell/panel-url'
 import { SkipLink } from '@/features/shell/skip-link'
 import { TopBar } from '@/features/shell/top-bar'
 import { getCurrentPerson } from '@/lib/auth/current-person'
+import { SyncEngine } from '@/features/logs/sync-status'
 import { getServerEnv } from '@/lib/env/server'
 
 /**
@@ -36,6 +37,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     <SharedSessionTimer idleMs={idleMs}>
       <div className="flex h-dvh flex-col bg-bg-default">
         <SentryUser id={person.id} />
+        {/* Sends the device's log queue (#92). */}
+        <SyncEngine personId={person.id} />
         <SkipLink />
         <TopBar user={user} floor={floor} />
         <PhoneAppBar user={user} />

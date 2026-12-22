@@ -160,13 +160,46 @@ error with an icon and text, and moves focus to the first. It then posts one log
 `/api/sync/logs`. The log id is created once per form, so «Tentar de novo» after a dropped
 connection can never save twice. Results: `saved`, `duplicate` and `extra` go to the done step
 (an extra log says the task was already done and the Team Lead will review it); field errors and
-«abaixo da última leitura» go back to the fields; anything else shows a banner. With no
-connection the log isn't kept yet: the offline queue (#92) takes over that path.
+«abaixo da última leitura» go back to the fields; anything else shows a banner. Since #92
+the form saves through the offline queue (below).
 
 **Done (TC-06, `LogDoneBody`).** «Manutenção registada» with the machine's next deadline (date
 and hours, from the cycle the log opened), the new status, and the log as saved: author and
 time, counter, duration, «4 de 4 itens», the other values with their units, notes. The footer
 returns to the list or opens the next task. «Corrigir» comes with TC-14 (#94).
+
+## The offline queue (#92)
+
+Every log, online or offline, goes through one IndexedDB queue (`features/logs/queue.ts`, with
+`idb`) before it is sent (ADR-008, brief §10). The rules are pure functions in
+`queue-logic.ts`, unit tested:
+
+- `nextBatch`: this person's pending logs, oldest `recordedAt` first, at most 50 per request.
+- `sortResults`: `saved`, `duplicate` and `extra` leave the device (`extra` is also an offline
+  conflict); `retry` stays pending; `invalid`, `forbidden`, `notFound`, `hoursBelowPrevious`
+  and `idTaken` stay, marked failed with the reason, because the técnico must act.
+- `queueStatus`: the counter for this person, and `stale` once a pending log is over 12 h old.
+
+Each entry keeps its `authorId`. On a shared tablet the queue holds several people's logs, and
+only the author's own session sends them, so nobody's log is ever sent under someone else's
+name.
+
+**Sending.** `flushQueue(authorId)` runs one send at a time (a second call joins the first) and
+loops until the queue is empty or a request fails. `SyncEngine`, mounted once in the app layout,
+calls it when the app opens, on `online`, when the tab becomes visible, and every 30 s while
+anything is pending. There's no Background Sync, because iOS has none. After a background send
+it refreshes the page data, and each conflict shows a toast saying the Team Lead will review it.
+
+**The form.** «Guardar registo» puts the log in the queue, then flushes. If the server answers
+for this log, the form behaves as in #91; a refusal is taken back off the queue so the técnico
+fixes it in the form. If nothing came back, the log stays queued and the panel shows TC-11
+(`QueuedLogDone`) from what was typed, with no page load: pages are never cached (#9), so
+offline the técnico stays in the open panel. The footer switches to «Tarefas» through a small
+store (`markQueued`), because it renders apart from the form.
+
+**The counter.** `SyncBanner` sits under «Sem ligação» at the top of the content: «N registos por
+enviar», a warning after 12 h, or «N registos não foram aceites». Gaps against Figma are in
+TD-035.
 
 ## Tests
 
