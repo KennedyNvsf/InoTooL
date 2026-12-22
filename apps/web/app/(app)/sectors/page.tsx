@@ -82,7 +82,8 @@ export default async function SectorsPage({ searchParams }: SectorsPageProps) {
 
   const panel = readPanel(params)
   const edit = isLead ? readFloorEdit(params.get('edit')) : null
-  const machineId = edit?.kind === 'machine' ? edit.id : panel?.machineId
+  const machineId =
+    edit?.kind === 'machine' ? edit.id : panel?.kind === 'machine' ? panel.machineId : undefined
   const machine = machineId && isUuid(machineId) ? await getMachineDetail(machineId) : null
   // «Editar máquina» replaces the machine panel while it's open (#80).
   const editing = edit?.kind === 'machine' && machine ? machine : null

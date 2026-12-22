@@ -87,3 +87,26 @@ export function weekStart(now: Date): string {
   date.setUTCDate(date.getUTCDate() - back)
   return date.toISOString().slice(0, 10)
 }
+
+/** One task for its panel (TC-03, #90). */
+export type TaskDetail = {
+  id: string
+  status: OpenTaskStatus | 'done' | 'cancelled'
+  title: string
+  intervalDays: number | null
+  intervalHours: number | null
+  machineId: string
+  machineLabel: string
+  model: string
+  sectorId: string
+  areaId: string
+  dueAt: string | null
+  dueHours: number | null
+  currentHours: { reading: number; readAt: string } | null
+  assignee: Assignee
+  lastDone: { at: string; hours: number | null } | null
+  guides: { guideId: string; title: string; kind: 'pdf' | 'video'; size: number | null }[]
+  /** Mirrors `submit_log`: Team Lead any; técnico assigned or in a granted sector. */
+  canLog: boolean
+  templateVersionId: string | null
+}

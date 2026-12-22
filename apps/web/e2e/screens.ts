@@ -126,6 +126,7 @@ export const screens: readonly Screen[] = [
   { name: 'my tasks · preview', path: '/dev/my-tasks' },
   { name: 'my tasks · preview empty', path: '/dev/my-tasks?empty=1' },
   { name: 'my tasks · preview done', path: '/dev/my-tasks?group=done' },
+  { name: 'my tasks · preview task', path: '/dev/my-tasks?panel=task&task=t1' },
   { name: 'guides (técnico)', path: '/guides', role: 'tecnico' },
   { name: 'guides · add guide', path: '/guides?edit=new', role: 'team_lead' },
   { name: 'team', path: '/team', role: 'team_lead' },

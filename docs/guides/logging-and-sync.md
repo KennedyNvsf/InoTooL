@@ -125,6 +125,23 @@ live in the URL (`?group=today | upcoming | sector | done`). Until the task scre
 task opens its machine's panel on Setores. Preview without Supabase: `/dev/my-tasks`
 (`?empty=1`, `?group=`).
 
+## The task panel (#90)
+
+A task opens in the right panel on «As minhas tarefas» (`?panel=task&task=<id>`; Figma TC-03,
+and the tablet panel in TC-07): a sheet below 1280 px, docked or floating above. The panel URL
+helpers (`features/shell/panel-url.ts`) now carry `machine` or `task`, so a link, an email or a
+push notification can open either.
+
+`getTaskDetail` reads the task with the person's own session (RLS decides; nothing shows
+otherwise), its machine and model, the plan's interval, the latest reading, the last
+maintenance on this machine and plan the reader may see, and the plan's guides (#63). The panel
+shows the status and deadline, the details and the guides as cards (each opens the Guias
+panel). The footer has «Ver guia» (the plan's first guide) and «Registar manutenção» for whoever
+may log it (same rule as `submit_log`). The form itself arrives with #91; until then the button
+is disabled.
+
+Not yet: «Atribuída por» and the machine's notes (M5, TD-034).
+
 ## Tests
 
 - `features/tasks/types.test.ts`: the «Para hoje» rule, ordering, health and the Monday of the

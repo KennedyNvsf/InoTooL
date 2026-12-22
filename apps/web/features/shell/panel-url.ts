@@ -1,27 +1,38 @@
 /**
- * The right panel lives in the URL (CLAUDE.md, Rendering): `?panel=machine&machine=<machine id>`.
- * A reload, a shared link, an email or a push notification opens the same panel. Other query
- * parameters (the selected area, filters) are kept.
+ * The right panel lives in the URL (CLAUDE.md, Rendering): `?panel=machine&machine=<machine id>`
+ * on Setores, `?panel=task&task=<task id>` on As minhas tarefas (#90). A reload, a shared link,
+ * an email or a push notification opens the same panel. Other query parameters (the selected
+ * area, filters) are kept.
  */
 export const PANEL_PARAM = 'panel'
 
-export type PanelKind = 'machine'
+export type PanelKind = 'machine' | 'task'
 
-export type PanelState = { kind: 'machine'; machineId: string }
+export type PanelState = { kind: 'machine'; machineId: string } | { kind: 'task'; taskId: string }
 
-const PANEL_KEYS: Record<PanelKind, string> = { machine: 'machine' }
+const PANEL_KEYS: Record<PanelKind, string> = { machine: 'machine', task: 'task' }
 
 export function readPanel(params: URLSearchParams): PanelState | null {
   const kind = params.get(PANEL_PARAM)
-  if (kind !== 'machine') return null
-  const machineId = params.get(PANEL_KEYS.machine)
-  return machineId ? { kind, machineId } : null
+  if (kind === 'machine') {
+    const machineId = params.get(PANEL_KEYS.machine)
+    return machineId ? { kind, machineId } : null
+  }
+  if (kind === 'task') {
+    const taskId = params.get(PANEL_KEYS.task)
+    return taskId ? { kind, taskId } : null
+  }
+  return null
+}
+
+function panelId(panel: PanelState): string {
+  return panel.kind === 'machine' ? panel.machineId : panel.taskId
 }
 
 export function withPanel(params: URLSearchParams, panel: PanelState): string {
   const next = new URLSearchParams(params)
   next.set(PANEL_PARAM, panel.kind)
-  next.set(PANEL_KEYS[panel.kind], panel.machineId)
+  next.set(PANEL_KEYS[panel.kind], panelId(panel))
   return `?${next.toString()}`
 }
 
@@ -38,7 +49,7 @@ export function withoutPanel(params: URLSearchParams): string {
  * return to it when the panel closes.
  */
 export function panelTriggerKey(panel: PanelState): string {
-  return `${panel.kind}:${panel.machineId}`
+  return `${panel.kind}:${panelId(panel)}`
 }
 
 /** Where a page's own panel renders, beside the content like the right panel (app layout). */
