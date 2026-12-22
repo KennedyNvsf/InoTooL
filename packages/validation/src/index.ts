@@ -7,3 +7,11 @@ export {
   type TemplateField,
   type TemplateFields,
 } from './template-fields'
+export {
+  SYNC_BATCH_MAX,
+  syncBatchSchema,
+  syncLogSchema,
+  type SyncBatch,
+  type SyncLog,
+  type SyncResult,
+} from './sync-logs'

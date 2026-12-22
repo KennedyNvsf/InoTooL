@@ -1,6 +1,15 @@
 export { BUSINESS_TIME_ZONE } from './time'
 export { HEALTH_STATES, machineHealth, type HealthState, type OpenTaskStatus } from './health'
 export {
+  checkLogValues,
+  hoursFromLogValues,
+  LOG_TEXT_MAX,
+  type LogField,
+  type LogValue,
+  type LogValueError,
+  type LogValuesCheck,
+} from './log-values'
+export {
   addDays,
   cycleProgress,
   daysUntil,
