@@ -138,7 +138,15 @@ function TaskItem({
         <span className="hidden w-32 shrink-0 flex-col @2xl:flex">
           <span className="type-mono text-text-primary">{deadline.date ?? deadline.relative}</span>
           {deadline.date ? (
-            <span className="type-mono-sm text-text-tertiary">{deadline.relative}</span>
+            // On the selected (bg/selected) row tertiary drops below 4.5:1 (TD-014).
+            <span
+              className={cn(
+                'type-mono-sm',
+                selected ? 'text-text-secondary' : 'text-text-tertiary',
+              )}
+            >
+              {deadline.relative}
+            </span>
           ) : null}
         </span>
         <span className="hidden w-28 shrink-0 @2xl:flex">
