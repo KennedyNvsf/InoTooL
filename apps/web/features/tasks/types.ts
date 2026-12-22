@@ -1,0 +1,89 @@
+import { lisbonDate, type HealthState } from '@inotool/domain'
+
+import type { Assignee } from '@/features/floor/types'
+
+/**
+ * «As minhas tarefas» (TC-02 / TC-07 / TC-08, #89): the open tasks a técnico is meant to do,
+ * grouped the way the floor works: today, the next days, and what is due in their sectors.
+ */
+
+export type OpenTaskStatus = 'scheduled' | 'due_soon' | 'due' | 'overdue'
+
+export type MyTask = {
+  id: string
+  status: OpenTaskStatus
+  /** Plan name: what has to be done. */
+  title: string
+  intervalDays: number | null
+  intervalHours: number | null
+  machineId: string
+  /** «F2 · Cont4». */
+  machineLabel: string
+  sectorId: string
+  sectorName: string
+  areaId: string
+  dueAt: string | null
+  /** Hours left to the hour-based deadline; negative past it. */
+  hoursLeft: number | null
+  assignee: Assignee
+  assignedToMe: boolean
+}
+
+export type DoneTask = {
+  logId: string
+  title: string
+  machineLabel: string
+  recordedAt: string
+}
+
+export type TaskGroupKey = 'today' | 'upcoming' | 'sector' | 'done'
+
+export type MyTasks = {
+  today: MyTask[]
+  upcoming: MyTask[]
+  /** Due or due soon in the person's granted sectors and not assigned to them, by sector. */
+  sectors: { id: string; name: string; tasks: MyTask[] }[]
+  doneThisWeek: DoneTask[]
+  /** Sectors the person has access to, with their active machine count (sidebar). */
+  access: { id: string; name: string; machines: number }[]
+}
+
+export function readTaskGroup(value: string | null): TaskGroupKey | null {
+  return value === 'today' || value === 'upcoming' || value === 'sector' || value === 'done'
+    ? value
+    : null
+}
+
+/** A task's status as the health badge shows it. */
+export function taskHealth(status: OpenTaskStatus): HealthState {
+  if (status === 'overdue') return 'overdue'
+  if (status === 'due' || status === 'due_soon') return 'due_soon'
+  return 'ok'
+}
+
+/**
+ * «Para hoje»: due or overdue now, or due on today's date (Lisbon) or earlier. Everything else
+ * assigned to the person is «Próximos dias».
+ */
+export function isForToday(task: Pick<MyTask, 'status' | 'dueAt'>, now: Date): boolean {
+  if (task.status === 'due' || task.status === 'overdue') return true
+  return task.dueAt !== null && lisbonDate(new Date(task.dueAt)) <= lisbonDate(now)
+}
+
+/** Soonest first: by date, then by hours left; undated last. */
+export function bySoonest(a: MyTask, b: MyTask): number {
+  if (a.dueAt && b.dueAt) return a.dueAt.localeCompare(b.dueAt)
+  if (a.dueAt) return -1
+  if (b.dueAt) return 1
+  return (a.hoursLeft ?? Infinity) - (b.hoursLeft ?? Infinity)
+}
+
+/** Monday of the current Lisbon week, as `YYYY-MM-DD` («Concluídas · semana»). */
+export function weekStart(now: Date): string {
+  const today = lisbonDate(now)
+  const weekday = new Date(`${today}T12:00:00Z`).getUTCDay() // 0 = Sunday
+  const back = (weekday + 6) % 7
+  const date = new Date(`${today}T12:00:00Z`)
+  date.setUTCDate(date.getUTCDate() - back)
+  return date.toISOString().slice(0, 10)
+}
