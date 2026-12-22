@@ -149,7 +149,9 @@ export default async function MachinesPreviewPage({ searchParams }: PreviewProps
   params.set('sector', SECTOR)
   params.set('area', F2)
   const panel = readPanel(params)
-  const machine = MACHINES.find((candidate) => candidate.id === panel?.machineId)
+  const machine = MACHINES.find(
+    (candidate) => panel?.kind === 'machine' && candidate.id === panel.machineId,
+  )
   const detail = machine ? detailFor(machine, params.get('as') !== 'tecnico') : null
 
   return (

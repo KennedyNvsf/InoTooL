@@ -837,6 +837,21 @@
     "doneWeek": "Done this week",
     "doneEmpty": "Nothing done yet this week",
     "doneEmptyBody": "Logs you save from Monday show here.",
-    "loading": "Loading the tasks…"
+    "loading": "Loading the tasks…",
+    "closed": "This task is already closed.",
+    "details": "Details",
+    "machine": "Machine",
+    "model": "Model",
+    "plan": "Plan",
+    "deadline": "Due",
+    "or": "{a} or {b}",
+    "hoursNow": "Current hours",
+    "hoursRead": "{hours} h · read on {date}",
+    "assignee": "Assignee",
+    "last": "Last",
+    "guides": "Guides · {count}",
+    "guidesNone": "This plan has no guides yet.",
+    "viewGuide": "View guide",
+    "logMaintenance": "Log maintenance"
   }
 }

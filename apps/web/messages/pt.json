@@ -837,6 +837,21 @@
     "doneWeek": "Concluídas esta semana",
     "doneEmpty": "Ainda nada concluído esta semana",
     "doneEmptyBody": "Os registos que guardar a partir de segunda-feira aparecem aqui.",
-    "loading": "A carregar as tarefas…"
+    "loading": "A carregar as tarefas…",
+    "closed": "Esta tarefa já está fechada.",
+    "details": "Detalhes",
+    "machine": "Máquina",
+    "model": "Modelo",
+    "plan": "Plano",
+    "deadline": "Prazo",
+    "or": "{a} ou {b}",
+    "hoursNow": "Horas atuais",
+    "hoursRead": "{hours} h · lidas a {date}",
+    "assignee": "Responsável",
+    "last": "Última",
+    "guides": "Guias · {count}",
+    "guidesNone": "Este plano ainda não tem guias.",
+    "viewGuide": "Ver guia",
+    "logMaintenance": "Registar manutenção"
   }
 }

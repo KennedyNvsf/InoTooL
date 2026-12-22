@@ -30,7 +30,7 @@ export function MachineTree({ sectors }: { sectors: readonly FloorSector[] }) {
   const t = useTranslations('shell')
   const params = useSearchParams()
   const panel = readPanel(params)
-  const selected = findMachine(sectors, panel?.machineId)
+  const selected = findMachine(sectors, panel?.kind === 'machine' ? panel.machineId : undefined)
   const currentSector = params.get('sector')
   const currentArea = params.get('area')
 

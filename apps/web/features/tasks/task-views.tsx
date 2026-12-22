@@ -9,6 +9,8 @@ import { Avatar } from '@/components/ui/avatar'
 import { nextLong } from '@/features/shell/machine-list'
 import { formatHours, formatShortDate } from '@/lib/format'
 import { listItemStyle } from '@/lib/motion'
+import { cn } from '@/lib/utils'
+import { panelTriggerKey, withPanel } from '@/features/shell/panel-url'
 
 import { taskHealth, type DoneTask, type MyTask, type MyTasks, type TaskGroupKey } from './types'
 
@@ -16,18 +18,10 @@ type Shell = Awaited<ReturnType<typeof getTranslations<'shell'>>>
 type Translate = Awaited<ReturnType<typeof getTranslations<'tasks'>>>
 type Models = Awaited<ReturnType<typeof getTranslations<'models'>>>
 
-/**
- * Where a task opens. Until the task screen (TC-03, #90) exists, its machine's panel on Setores,
- * which lists the plan, its deadline and «Registar horas».
- */
-function taskHref(task: MyTask): Route {
-  const params = new URLSearchParams({
-    sector: task.sectorId,
-    area: task.areaId,
-    panel: 'machine',
-    machine: task.machineId,
-  })
-  return `/sectors?${params.toString()}` as Route
+/** A task opens in the panel (TC-03, #90), keeping the group filter. */
+function taskHref(task: MyTask, group: TaskGroupKey | null): Route {
+  const params = new URLSearchParams(group ? { group } : {})
+  return `/my-tasks${withPanel(params, { kind: 'task', taskId: task.id })}` as Route
 }
 
 /** «A cada 90 dias», «A cada 1500 h», «A cada 30 dias ou 600 h». */
@@ -69,6 +63,8 @@ function due(ts: Shell, task: MyTask, locale: 'pt' | 'en', now: Date) {
  */
 function TaskItem({
   task,
+  group,
+  selected,
   index,
   ts,
   t,
@@ -78,6 +74,8 @@ function TaskItem({
   numbers,
 }: {
   task: MyTask
+  group: TaskGroupKey | null
+  selected: boolean
   index: number
   ts: Shell
   t: Translate
@@ -98,8 +96,14 @@ function TaskItem({
   return (
     <li className="animate-list-in" style={listItemStyle(index)}>
       <Link
-        href={taskHref(task)}
-        className="flex items-center gap-3 rounded-md border border-border-default bg-bg-default px-4 py-3 transition-colors duration-(--duration-hover) ease-standard hover:bg-bg-subtle active:bg-bg-pressed @2xl:gap-4"
+        href={taskHref(task, group)}
+        scroll={false}
+        aria-current={selected ? 'true' : undefined}
+        data-panel-trigger={panelTriggerKey({ kind: 'task', taskId: task.id })}
+        className={cn(
+          'flex items-center gap-3 rounded-md border border-border-default px-4 py-3 transition-colors duration-(--duration-hover) ease-standard @2xl:gap-4',
+          selected ? 'bg-bg-selected' : 'bg-bg-default hover:bg-bg-subtle active:bg-bg-pressed',
+        )}
       >
         <span
           aria-hidden="true"
@@ -134,7 +138,15 @@ function TaskItem({
         <span className="hidden w-32 shrink-0 flex-col @2xl:flex">
           <span className="type-mono text-text-primary">{deadline.date ?? deadline.relative}</span>
           {deadline.date ? (
-            <span className="type-mono-sm text-text-tertiary">{deadline.relative}</span>
+            // On the selected (bg/selected) row tertiary drops below 4.5:1 (TD-014).
+            <span
+              className={cn(
+                'type-mono-sm',
+                selected ? 'text-text-secondary' : 'text-text-tertiary',
+              )}
+            >
+              {deadline.relative}
+            </span>
           ) : null}
         </span>
         <span className="hidden w-28 shrink-0 @2xl:flex">
@@ -196,9 +208,12 @@ function Group({
 export async function MyTaskGroups({
   tasks,
   group,
+  selectedId = null,
 }: {
   tasks: MyTasks
   group: TaskGroupKey | null
+  /** The task open in the panel, marked in the list. */
+  selectedId?: string | null
 }) {
   const t = await getTranslations('tasks')
   const ts = await getTranslations('shell')
@@ -214,6 +229,8 @@ export async function MyTaskGroups({
         <TaskItem
           key={task.id}
           task={task}
+          group={group}
+          selected={task.id === selectedId}
           index={index}
           ts={ts}
           t={t}
