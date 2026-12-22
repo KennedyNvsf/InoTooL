@@ -142,6 +142,32 @@ is disabled.
 
 Not yet: «Atribuída por» and the machine's notes (M5, TD-034).
 
+## The log form and done state (#91)
+
+The task panel has three steps in the URL (`&step=log`, `&step=done&log=<id>`); closing the
+panel clears them with the panel (`panel-url.ts`).
+
+**Form (TC-05, `features/tasks/log-form.tsx`, a client island).** Built from the task's
+template version (the latest when the form opens; the log keeps that version, ADR-009):
+«Verificação» for the check fields, «Valores» for the rest (choice as a select, date as a
+date input, the counter with its gauge and «Anterior: 36 992 h a 23/07 (+1 420 h)» as the
+técnico types), then the fixed Data (today, never later), Duração (minutes, optional) and Notas.
+«Guardar registo» sits in the panel's action bar and submits the form through the `form`
+attribute.
+
+On submit the form runs `checkLogValues` (the same rules as the endpoint), marks every field in
+error with an icon and text, and moves focus to the first. It then posts one log to
+`/api/sync/logs`. The log id is created once per form, so «Tentar de novo» after a dropped
+connection can never save twice. Results: `saved`, `duplicate` and `extra` go to the done step
+(an extra log says the task was already done and the Team Lead will review it); field errors and
+«abaixo da última leitura» go back to the fields; anything else shows a banner. With no
+connection the log isn't kept yet: the offline queue (#92) takes over that path.
+
+**Done (TC-06, `LogDoneBody`).** «Manutenção registada» with the machine's next deadline (date
+and hours, from the cycle the log opened), the new status, and the log as saved: author and
+time, counter, duration, «4 de 4 itens», the other values with their units, notes. The footer
+returns to the list or opens the next task. «Corrigir» comes with TC-14 (#94).
+
 ## Tests
 
 - `features/tasks/types.test.ts`: the «Para hoje» rule, ordering, health and the Monday of the

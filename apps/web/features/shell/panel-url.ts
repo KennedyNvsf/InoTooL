@@ -36,10 +36,14 @@ export function withPanel(params: URLSearchParams, panel: PanelState): string {
   return `?${next.toString()}`
 }
 
+/** A task panel's step (`log`, `done`) and the saved log's id, cleared with the panel (#91). */
+const PANEL_EXTRA_KEYS = ['step', 'log'] as const
+
 export function withoutPanel(params: URLSearchParams): string {
   const next = new URLSearchParams(params)
   next.delete(PANEL_PARAM)
   for (const key of Object.values(PANEL_KEYS)) next.delete(key)
+  for (const key of PANEL_EXTRA_KEYS) next.delete(key)
   const query = next.toString()
   return query ? `?${query}` : ''
 }
