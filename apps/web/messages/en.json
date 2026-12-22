@@ -815,5 +815,28 @@
     "errorGone": "This guide was already removed. The page was refreshed.",
     "errorGeneric": "Couldn't save. Try again.",
     "playVideo": "Play the video"
+  },
+  "tasks": {
+    "title": "My tasks",
+    "filters": "Task filters",
+    "all": "All",
+    "todayNav": "For today",
+    "upcomingNav": "Next days",
+    "sectorNav": "In my sector",
+    "doneNav": "Done · this week",
+    "mySectors": "{count, plural, one {My sector} other {My sectors}}",
+    "today": "For today",
+    "upcoming": "Next days",
+    "inSector": "In {sector}",
+    "inSectorHint": "You can log these tasks because you have access to the sector.",
+    "assignedTo": "Assigned to {name}",
+    "assignedCount": "{count, plural, =0 {none assigned to you} one {# assigned to you} other {# assigned to you}}",
+    "accessTo": "access: {sectors}",
+    "emptyTitle": "No tasks for today",
+    "emptyBody": "When the Team Lead assigns you maintenance, it shows here.",
+    "doneWeek": "Done this week",
+    "doneEmpty": "Nothing done yet this week",
+    "doneEmptyBody": "Logs you save from Monday show here.",
+    "loading": "Loading the tasks…"
   }
 }

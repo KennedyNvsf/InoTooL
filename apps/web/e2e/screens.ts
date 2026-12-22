@@ -121,6 +121,11 @@ export const screens: readonly Screen[] = [
   },
   { name: 'tasks', path: '/tasks', role: 'team_lead' },
   { name: 'guides', path: '/guides', role: 'team_lead' },
+  // As minhas tarefas (#89): the real page per role, and the preview with Figma data.
+  { name: 'my tasks (técnico)', path: '/my-tasks', role: 'tecnico' },
+  { name: 'my tasks · preview', path: '/dev/my-tasks' },
+  { name: 'my tasks · preview empty', path: '/dev/my-tasks?empty=1' },
+  { name: 'my tasks · preview done', path: '/dev/my-tasks?group=done' },
   { name: 'guides (técnico)', path: '/guides', role: 'tecnico' },
   { name: 'guides · add guide', path: '/guides?edit=new', role: 'team_lead' },
   { name: 'team', path: '/team', role: 'team_lead' },

@@ -105,8 +105,30 @@ online or offline (ADR-008). The device sends a batch from its queue:
 
 A failed log never stops the ones after it.
 
+## As minhas tarefas (#89)
+
+The técnico's starting point (`/my-tasks`; Figma TC-02 phone, TC-07 tablet, TC-08 laptop, TC-09
+empty, TC-10 loading). `getMyTasks` (`features/tasks/queries.ts`) reads open tasks with the
+person's own session, so RLS already limits them to their own and their granted sectors'
+tasks; the grouping happens on the server:
+
+- **Para hoje:** assigned to them and due or overdue, or due on today's date or earlier (Lisbon).
+- **Próximos dias:** the rest assigned to them, soonest first (date, then hours left).
+- **No setor …:** due soon, due or overdue in a granted sector and not assigned to them, with
+  the hint «Pode registar estas tarefas porque tem acesso ao setor». Scheduled cycles further
+  out stay off the list so a sector never floods it.
+- **Concluídas · semana:** their logs since Monday (Lisbon), from the sidebar filter.
+
+Each task is a card on phones and a row from tablets (the list's own width decides). Another
+person's name shows only to the Team Lead; a técnico sees «Atribuída» (profiles RLS). Filters
+live in the URL (`?group=today | upcoming | sector | done`). Until the task screen (#90), a
+task opens its machine's panel on Setores. Preview without Supabase: `/dev/my-tasks`
+(`?empty=1`, `?group=`).
+
 ## Tests
 
+- `features/tasks/types.test.ts`: the «Para hoje» rule, ordering, health and the Monday of the
+  Lisbon week.
 - `features/logs/sync-server.test.ts`: order, the hours field and session, invalid values
   without a database call, and each refusal mapped to its status.
 - `packages/domain/src/log-values.test.ts`: every field type's rules.

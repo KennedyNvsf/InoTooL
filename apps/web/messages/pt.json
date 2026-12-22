@@ -815,5 +815,28 @@
     "errorGone": "Este guia já foi removido. A página foi atualizada.",
     "errorGeneric": "Não foi possível guardar. Tente outra vez.",
     "playVideo": "Ver o vídeo"
+  },
+  "tasks": {
+    "title": "As minhas tarefas",
+    "filters": "Filtros das tarefas",
+    "all": "Todas",
+    "todayNav": "Para hoje",
+    "upcomingNav": "Próximos dias",
+    "sectorNav": "No meu setor",
+    "doneNav": "Concluídas · semana",
+    "mySectors": "{count, plural, one {O meu setor} other {Os meus setores}}",
+    "today": "Para hoje",
+    "upcoming": "Próximos dias",
+    "inSector": "No setor {sector}",
+    "inSectorHint": "Pode registar estas tarefas porque tem acesso ao setor.",
+    "assignedTo": "Atribuída a {name}",
+    "assignedCount": "{count, plural, =0 {nenhuma atribuída a si} one {# atribuída a si} other {# atribuídas a si}}",
+    "accessTo": "acesso: {sectors}",
+    "emptyTitle": "Sem tarefas para hoje",
+    "emptyBody": "Quando o Team Lead lhe atribuir uma manutenção, aparece aqui.",
+    "doneWeek": "Concluídas esta semana",
+    "doneEmpty": "Ainda nada concluído esta semana",
+    "doneEmptyBody": "Os registos que guardar a partir de segunda-feira aparecem aqui.",
+    "loading": "A carregar as tarefas…"
   }
 }
