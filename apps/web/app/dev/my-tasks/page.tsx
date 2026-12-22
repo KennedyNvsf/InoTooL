@@ -3,10 +3,26 @@ import { notFound } from 'next/navigation'
 import { PageHeader } from '@/features/shell/page-header'
 import { PAGE_PANEL_SLOT, readPanel } from '@/features/shell/panel-url'
 import { RightPanel } from '@/features/shell/right-panel'
-import { TaskPanelBody, TaskPanelFooter, taskPanelHeading } from '@/features/tasks/task-panel'
+import type { TemplateField } from '@inotool/validation'
+
+import { LogForm } from '@/features/tasks/log-form'
+import {
+  LogDoneBody,
+  LogDoneFooter,
+  LogFormFooter,
+  TaskPanelBody,
+  TaskPanelFooter,
+  taskPanelHeading,
+} from '@/features/tasks/task-panel'
 import { MyTaskGroups } from '@/features/tasks/task-views'
 import { TasksSidebar } from '@/features/tasks/tasks-sidebar'
-import { readTaskGroup, type MyTask, type MyTasks, type TaskDetail } from '@/features/tasks/types'
+import {
+  readTaskGroup,
+  type LogSummary,
+  type MyTask,
+  type MyTasks,
+  type TaskDetail,
+} from '@/features/tasks/types'
 import { devRoutesEnabled } from '@/lib/dev-routes'
 
 const DAY_MS = 86_400_000
@@ -98,6 +114,56 @@ const DETAIL: TaskDetail = {
   templateVersionId: null,
 }
 
+/** TC-05 (64:592): the Contínuo · Rieter log fields. */
+const FIELDS: TemplateField[] = [
+  { id: 'fusos', type: 'check', label: 'Fusos lubrificados', required: true },
+  { id: 'oleo', type: 'check', label: 'Nível de óleo verificado', required: true },
+  { id: 'fugas', type: 'check', label: 'Fugas inspecionadas', required: true },
+  { id: 'zona', type: 'check', label: 'Zona dos fusos limpa', required: false },
+  {
+    id: 'contador',
+    type: 'number',
+    label: 'Leitura do contador',
+    required: true,
+    decimals: 0,
+    updatesHours: true,
+  },
+  {
+    id: 'lubrificante',
+    type: 'number',
+    label: 'Lubrificante aplicado',
+    required: false,
+    unit: 'ml',
+  },
+]
+
+/** TC-06 (64:728). */
+const SUMMARY: LogSummary = {
+  id: 'l1',
+  machineLabel: 'F2 · Cont4',
+  title: 'Lubrificação dos fusos',
+  authorName: 'J. Ferreira',
+  recordedAt: new Date().toISOString(),
+  receivedAt: new Date().toISOString(),
+  hours: 38412,
+  durationMinutes: 45,
+  notes: 'Ruído no fuso 112 resolvido após lubrificação. Sem fugas.',
+  checks: { done: 4, total: 4 },
+  values: [{ label: 'Lubrificante aplicado', value: '250 ml' }],
+  isExtra: false,
+  next: {
+    status: 'scheduled',
+    dueAt: new Date(Date.now() + 90 * DAY_MS).toISOString(),
+    dueHours: 39912,
+  },
+}
+
+/** Read once when the module loads, not during render. */
+const PREVIOUS_READING = {
+  reading: 36992,
+  readAt: new Date(Date.now() - 90 * DAY_MS).toISOString(),
+}
+
 const EMPTY: MyTasks = { ...TASKS, today: [], upcoming: [] }
 
 type PreviewProps = { searchParams: Promise<Record<string, string | string[] | undefined>> }
@@ -141,13 +207,46 @@ export default async function MyTasksPreviewPage({ searchParams }: PreviewProps)
       </main>
       <RightPanel
         content={
-          open
-            ? {
-                ...(await taskPanelHeading(open)),
-                body: <TaskPanelBody task={open} />,
-                footer: <TaskPanelFooter task={open} />,
-              }
-            : null
+          !open
+            ? null
+            : params['step'] === 'log'
+              ? {
+                  title: 'Registar manutenção',
+                  subtitle: 'F2 · Cont4 · Lubrificação dos fusos',
+                  body: (
+                    <LogForm
+                      taskId="t1"
+                      templateVersionId="00000000-0000-4000-8000-0000000d7001"
+                      model="Contínuo · Rieter"
+                      fields={FIELDS}
+                      previousReading={PREVIOUS_READING}
+                      doneHref="/dev/my-tasks?panel=task&task=t1&step=done&log={log}"
+                    />
+                  ),
+                  footer: <LogFormFooter backHref="/dev/my-tasks?panel=task&task=t1" />,
+                }
+              : params['step'] === 'done'
+                ? {
+                    title: SUMMARY.title,
+                    subtitle: 'F2 · Cont4 · Concluída',
+                    body: <LogDoneBody log={SUMMARY} />,
+                    footer: (
+                      <LogDoneFooter
+                        listHref="/dev/my-tasks"
+                        nextHref="/dev/my-tasks?panel=task&task=t1"
+                      />
+                    ),
+                  }
+                : {
+                    ...(await taskPanelHeading(open)),
+                    body: <TaskPanelBody task={open} />,
+                    footer: (
+                      <TaskPanelFooter
+                        task={open}
+                        logHref="/dev/my-tasks?panel=task&task=t1&step=log"
+                      />
+                    ),
+                  }
         }
       />
       <div id={PAGE_PANEL_SLOT} className="contents" />

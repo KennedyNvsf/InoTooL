@@ -110,3 +110,26 @@ export type TaskDetail = {
   canLog: boolean
   templateVersionId: string | null
 }
+
+/** The saved log for the done state (TC-06, #91). */
+export type LogSummary = {
+  id: string
+  machineLabel: string
+  title: string
+  authorName: string
+  recordedAt: string
+  receivedAt: string
+  hours: number | null
+  durationMinutes: number | null
+  notes: string | null
+  /** «4 de 4 itens». */
+  checks: { done: number; total: number }
+  /** The other values with their field labels and units, in field order. */
+  values: { label: string; value: string }[]
+  isExtra: boolean
+  /** The cycle the log opened, if any. */
+  next: { status: OpenTaskStatus; dueAt: string | null; dueHours: number | null } | null
+}
+
+/** The log form's id: the panel footer's «Guardar registo» submits it (`form` attribute). */
+export const LOG_FORM_ID = 'log-form'

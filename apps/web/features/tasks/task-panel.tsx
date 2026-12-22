@@ -1,4 +1,5 @@
-import { BookOpen, ClipboardPen } from 'lucide-react'
+import { BookOpen, Check, ClipboardPen } from 'lucide-react'
+import type { Route } from 'next'
 import Link from 'next/link'
 import { getLocale, getTranslations } from 'next-intl/server'
 
@@ -9,8 +10,9 @@ import { GuideCard, guideHref } from '@/features/guides/guide-card'
 import { formatFileSize } from '@/features/guides/types'
 import { nextLong } from '@/features/shell/machine-list'
 import { formatHours, formatShortDate } from '@/lib/format'
+import { cn } from '@/lib/utils'
 
-import { taskHealth, type TaskDetail } from './types'
+import { LOG_FORM_ID, taskHealth, type LogSummary, type TaskDetail } from './types'
 
 /** «Lubrificação dos fusos» · «F2 · Cont4 · A cada 90 dias». */
 export async function taskPanelHeading(task: TaskDetail) {
@@ -159,7 +161,7 @@ export async function TaskPanelBody({ task }: { task: TaskDetail }) {
  * secondary and one primary (Figma Action bar). Only someone who may log the task sees the
  * primary action.
  */
-export async function TaskPanelFooter({ task }: { task: TaskDetail }) {
+export async function TaskPanelFooter({ task, logHref }: { task: TaskDetail; logHref: Route }) {
   const t = await getTranslations('tasks')
   const first = task.guides[0]
   return (
@@ -172,10 +174,151 @@ export async function TaskPanelFooter({ task }: { task: TaskDetail }) {
           </Link>
         </Button>
       ) : null}
-      {/* The log form arrives with #91; until then the action keeps its place, disabled. */}
       {task.canLog ? (
-        <Button icon={<ClipboardPen />} disabled>
-          {t('logMaintenance')}
+        <Button asChild>
+          <Link href={logHref} scroll={false}>
+            <ClipboardPen aria-hidden="true" />
+            {t('logMaintenance')}
+          </Link>
+        </Button>
+      ) : null}
+    </>
+  )
+}
+
+/** TC-05's action bar: submits the log form in the panel body (`form` attribute). */
+export async function LogFormFooter({ backHref }: { backHref: Route }) {
+  const t = await getTranslations('logForm')
+  return (
+    <>
+      <Button variant="secondary" asChild>
+        <Link href={backHref} scroll={false}>
+          {t('back')}
+        </Link>
+      </Button>
+      <Button type="submit" form={LOG_FORM_ID}>
+        {t('save')}
+      </Button>
+    </>
+  )
+}
+
+/**
+ * TC-06 (Figma 64:728, #91): «Manutenção registada», the machine's next deadline, and the log as
+ * saved. An extra log (the task was already closed by another device) says so instead.
+ */
+export async function LogDoneBody({ log }: { log: LogSummary }) {
+  const t = await getTranslations('logForm')
+  const ts = await getTranslations('shell')
+  const locale = (await getLocale()) === 'en' ? 'en' : 'pt'
+  const now = new Date()
+  const nextParts = log.next
+    ? [
+        log.next.dueAt ? formatShortDate(log.next.dueAt, locale) : null,
+        log.next.dueHours !== null ? `${formatHours(log.next.dueHours, locale)} h` : null,
+      ].filter((part): part is string => part !== null)
+    : []
+  const time = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'pt-PT', {
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'Europe/Lisbon',
+  })
+
+  return (
+    <div className="flex flex-col gap-6">
+      <section
+        className={cn(
+          'flex flex-col gap-1.5 rounded-md p-4',
+          log.isExtra ? 'bg-status-warning-bg' : 'bg-status-ok-bg',
+        )}
+      >
+        <h3 className="flex items-center gap-2 type-heading text-text-primary">
+          <Check aria-hidden="true" className="size-5 shrink-0 text-status-ok-dot" />
+          {log.isExtra ? t('doneExtraTitle') : t('doneTitle')}
+        </h3>
+        <p className="type-body text-text-primary">
+          {log.isExtra
+            ? t('doneExtraBody')
+            : nextParts.length > 0
+              ? t('doneBody', {
+                  machine: log.machineLabel,
+                  next:
+                    nextParts.length === 2
+                      ? t('or', { a: nextParts[0] ?? '', b: nextParts[1] ?? '' })
+                      : (nextParts[0] ?? ''),
+                })
+              : t('doneBodyNoNext', { machine: log.machineLabel })}
+        </p>
+      </section>
+      {log.next ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusBadge health={taskHealth(log.next.status)} />
+          <span className="type-mono-sm text-text-secondary">
+            {[
+              log.next.dueAt ? formatShortDate(log.next.dueAt, locale) : null,
+              nextLong(ts, log.next.dueAt, now),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </span>
+        </div>
+      ) : null}
+      <section className="flex flex-col">
+        <h3 className="pb-1 type-overline text-text-tertiary">{t('log')}</h3>
+        <dl>
+          <DetailRow
+            label={t('loggedBy')}
+            value={`${log.authorName} · ${time.format(new Date(log.recordedAt))}`}
+          />
+          {log.hours !== null ? (
+            <DetailRow label={t('counter')} value={`${formatHours(log.hours, locale)} h`} mono />
+          ) : null}
+          {log.durationMinutes !== null ? (
+            <DetailRow
+              label={t('duration')}
+              value={t('minutesValue', { count: log.durationMinutes })}
+              mono
+            />
+          ) : null}
+          {log.checks.total > 0 ? (
+            <DetailRow
+              label={t('verification')}
+              value={t('checksDone', { done: log.checks.done, total: log.checks.total })}
+            />
+          ) : null}
+          {log.values.map((value) => (
+            <DetailRow key={value.label} label={value.label} value={value.value} />
+          ))}
+          {log.notes ? <DetailRow label={t('notes')} value={log.notes} /> : null}
+        </dl>
+      </section>
+    </div>
+  )
+}
+
+/** «Tarefas» (back to the list) and «Próxima tarefa» when there is one. */
+export async function LogDoneFooter({
+  listHref,
+  nextHref,
+}: {
+  listHref: Route
+  nextHref: Route | null
+}) {
+  const t = await getTranslations('logForm')
+  return (
+    <>
+      <Button variant="secondary" asChild>
+        <Link href={listHref} scroll={false}>
+          {t('toTasks')}
+        </Link>
+      </Button>
+      {nextHref ? (
+        <Button asChild>
+          <Link href={nextHref} scroll={false}>
+            {t('nextTask')}
+          </Link>
         </Button>
       ) : null}
     </>

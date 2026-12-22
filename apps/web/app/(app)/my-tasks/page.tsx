@@ -1,17 +1,29 @@
-import type { Metadata } from 'next'
+import type { Metadata, Route } from 'next'
+import type { ReactNode } from 'react'
 import { redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 
 import { isUuid } from '@/features/floor/types'
 import { PageHeader } from '@/features/shell/page-header'
-import { readPanel } from '@/features/shell/panel-url'
+import { readPanel, withPanel } from '@/features/shell/panel-url'
 import { RightPanel } from '@/features/shell/right-panel'
-import { TaskPanelBody, TaskPanelFooter, taskPanelHeading } from '@/features/tasks/task-panel'
+import { LogForm } from '@/features/tasks/log-form'
+import { getLogSummary, getTemplateFields } from '@/features/tasks/log-queries'
+import {
+  LogDoneBody,
+  LogDoneFooter,
+  LogFormFooter,
+  TaskPanelBody,
+  TaskPanelFooter,
+  taskPanelHeading,
+} from '@/features/tasks/task-panel'
 import { getTaskDetail } from '@/features/tasks/task-queries'
 import { getMyTasks } from '@/features/tasks/queries'
 import { MyTaskGroups } from '@/features/tasks/task-views'
 import { readTaskGroup } from '@/features/tasks/types'
 import { getCurrentPerson } from '@/lib/auth/current-person'
+
+type PanelContent = { title: string; subtitle?: string; body: ReactNode; footer: ReactNode }
 
 type MyTasksPageProps = { searchParams: Promise<Record<string, string | string[] | undefined>> }
 
@@ -41,11 +53,70 @@ export default async function MyTasksPage({ searchParams }: MyTasksPageProps) {
   )
   const open =
     panel?.kind === 'task' && isUuid(panel.taskId) ? await getTaskDetail(panel.taskId, me) : null
-  const [tasks, t, locale] = await Promise.all([
+  const [tasks, t, tl, locale] = await Promise.all([
     getMyTasks(me),
     getTranslations('tasks'),
+    getTranslations('logForm'),
     getLocale(),
   ])
+  const step = params['step']
+  const logParam = params['log']
+
+  // Links inside the panel keep the group filter.
+  const base = new URLSearchParams(group ? { group } : {})
+  const taskUrl = (taskId: string, extra: Record<string, string> = {}): Route => {
+    const next = new URLSearchParams(withPanel(base, { kind: 'task', taskId }).slice(1))
+    for (const [key, value] of Object.entries(extra)) next.set(key, value)
+    return `/my-tasks?${next.toString()}` as Route
+  }
+  const listUrl = `/my-tasks${base.size > 0 ? `?${base.toString()}` : ''}` as Route
+
+  let content: PanelContent | null = null
+  if (open && step === 'log' && open.canLog && open.templateVersionId) {
+    const fields = await getTemplateFields(open.templateVersionId)
+    if (fields) {
+      content = {
+        title: tl('title'),
+        subtitle: `${open.machineLabel} · ${open.title}`,
+        body: (
+          <LogForm
+            taskId={open.id}
+            templateVersionId={open.templateVersionId}
+            model={open.model}
+            fields={fields}
+            previousReading={open.currentHours}
+            doneHref={taskUrl(open.id, { step: 'done', log: '{log}' }).replace(
+              '%7Blog%7D',
+              '{log}',
+            )}
+          />
+        ),
+        footer: <LogFormFooter backHref={taskUrl(open.id)} />,
+      }
+    }
+  } else if (open && step === 'done' && typeof logParam === 'string' && isUuid(logParam)) {
+    const log = await getLogSummary(logParam, me)
+    if (log) {
+      const next = [
+        ...tasks.today,
+        ...tasks.upcoming,
+        ...tasks.sectors.flatMap((s) => s.tasks),
+      ].find((candidate) => candidate.id !== open.id)
+      content = {
+        title: log.title,
+        subtitle: `${log.machineLabel} · ${tl('doneSubtitle')}`,
+        body: <LogDoneBody log={log} />,
+        footer: <LogDoneFooter listHref={listUrl} nextHref={next ? taskUrl(next.id) : null} />,
+      }
+    }
+  }
+  if (open && !content) {
+    content = {
+      ...(await taskPanelHeading(open)),
+      body: <TaskPanelBody task={open} />,
+      footer: <TaskPanelFooter task={open} logHref={taskUrl(open.id, { step: 'log' })} />,
+    }
+  }
 
   const date = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'pt-PT', {
     weekday: 'long',
@@ -67,17 +138,7 @@ export default async function MyTasksPage({ searchParams }: MyTasksPageProps) {
     <>
       <PageHeader overline={date} title={t('title')} summary={summary} />
       <MyTaskGroups tasks={tasks} group={group} selectedId={open?.id ?? null} />
-      <RightPanel
-        content={
-          open
-            ? {
-                ...(await taskPanelHeading(open)),
-                body: <TaskPanelBody task={open} />,
-                footer: <TaskPanelFooter task={open} />,
-              }
-            : null
-        }
-      />
+      <RightPanel content={content} />
     </>
   )
 }
