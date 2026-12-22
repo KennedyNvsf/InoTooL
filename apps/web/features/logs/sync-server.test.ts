@@ -55,7 +55,7 @@ const saved = (id: string): RpcResult => ({
 
 describe('syncLogs', () => {
   it('applies logs in the order the work was done', async () => {
-    const { client, calls } = fakeSupabase((args) => saved(String(args.p_id)))
+    const { client, calls } = fakeSupabase((args) => saved(String(args['p_id'])))
     const batch: SyncBatch = {
       logs: [
         log('b', '2027-01-05T10:00:00Z', { fusos: true, contador: 100 }),
@@ -63,7 +63,7 @@ describe('syncLogs', () => {
       ],
     }
     const results = await syncLogs(client, batch, null)
-    expect(calls.map((call) => call.p_id)).toEqual(['a', 'b'])
+    expect(calls.map((call) => call['p_id'])).toEqual(['a', 'b'])
     expect(results).toEqual([
       { id: 'a', status: 'saved', nextTaskId: 'next' },
       { id: 'b', status: 'saved', nextTaskId: 'next' },
@@ -71,7 +71,7 @@ describe('syncLogs', () => {
   })
 
   it('sends the hours from the field that updates them, and the session when known', async () => {
-    const { client, calls } = fakeSupabase((args) => saved(String(args.p_id)))
+    const { client, calls } = fakeSupabase((args) => saved(String(args['p_id'])))
     await syncLogs(
       client,
       { logs: [log('a', '2027-01-05T09:00:00Z', { fusos: true, contador: 39912 })] },
@@ -81,7 +81,7 @@ describe('syncLogs', () => {
   })
 
   it('refuses invalid values without calling the database, and goes on with the rest', async () => {
-    const { client, calls } = fakeSupabase((args) => saved(String(args.p_id)))
+    const { client, calls } = fakeSupabase((args) => saved(String(args['p_id'])))
     const results = await syncLogs(
       client,
       {
@@ -105,7 +105,7 @@ describe('syncLogs', () => {
     const codes = ['42501', 'P0002', '23514', '23505', 'XX000']
     const { client } = fakeSupabase((args) => ({
       data: null,
-      error: { code: codes[Number(String(args.p_id))] ?? 'XX000', message: 'x' },
+      error: { code: codes[Number(String(args['p_id']))] ?? 'XX000', message: 'x' },
     }))
     const results = await syncLogs(
       client,
