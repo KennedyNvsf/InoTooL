@@ -898,6 +898,19 @@
     "minutesValue": "{count} min",
     "checksDone": "{done} de {total} itens",
     "toTasks": "Tarefas",
-    "nextTask": "Próxima tarefa"
+    "nextTask": "Próxima tarefa",
+    "queuedTitle": "Guardado neste dispositivo",
+    "queuedBody": "Enviamos automaticamente quando houver ligação. Para si, a tarefa já está concluída.",
+    "notSent": "Por enviar",
+    "errorStorage": "Este dispositivo não conseguiu guardar o registo. Tente de novo; se continuar, avise o Team Lead."
+  },
+  "sync": {
+    "pendingTitle": "{count, plural, one {# registo por enviar} other {# registos por enviar}}",
+    "pendingBody": "Enviamos automaticamente quando houver ligação.",
+    "staleTitle": "{count, plural, one {# registo por enviar há mais de 12 h} other {# registos por enviar há mais de 12 h}}",
+    "staleBody": "Abra a app com ligação à rede para os enviar. Até lá ficam só neste dispositivo.",
+    "failedTitle": "{count, plural, one {# registo não foi aceite} other {# registos não foram aceites}}",
+    "failedBody": "Ficam guardados neste dispositivo. Avise o Team Lead para os rever.",
+    "conflict": "Registo enviado. A tarefa já tinha sido concluída noutro dispositivo: o Team Lead vai rever."
   }
 }

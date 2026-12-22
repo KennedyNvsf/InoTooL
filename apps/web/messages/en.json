@@ -898,6 +898,19 @@
     "minutesValue": "{count} min",
     "checksDone": "{done} of {total} items",
     "toTasks": "Tasks",
-    "nextTask": "Next task"
+    "nextTask": "Next task",
+    "queuedTitle": "Saved on this device",
+    "queuedBody": "We'll send it automatically when there's a connection. For you, the task is already done.",
+    "notSent": "Not sent yet",
+    "errorStorage": "This device couldn't store the log. Try again; if it keeps failing, tell the Team Lead."
+  },
+  "sync": {
+    "pendingTitle": "{count, plural, one {# log not sent yet} other {# logs not sent yet}}",
+    "pendingBody": "We'll send them automatically when there's a connection.",
+    "staleTitle": "{count, plural, one {# log not sent for over 12 h} other {# logs not sent for over 12 h}}",
+    "staleBody": "Open the app with a network connection to send them. Until then they're only on this device.",
+    "failedTitle": "{count, plural, one {# log wasn't accepted} other {# logs weren't accepted}}",
+    "failedBody": "They're kept on this device. Tell the Team Lead to review them.",
+    "conflict": "Log sent. The task had already been done on another device: the Team Lead will review it."
   }
 }

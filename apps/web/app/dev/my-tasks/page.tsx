@@ -5,6 +5,8 @@ import { PAGE_PANEL_SLOT, readPanel } from '@/features/shell/panel-url'
 import { RightPanel } from '@/features/shell/right-panel'
 import type { TemplateField } from '@inotool/validation'
 
+import { OfflineBanner } from '@/components/states/offline-banner'
+import { SyncBanner, SyncEngine } from '@/features/logs/sync-status'
 import { LogForm } from '@/features/tasks/log-form'
 import {
   LogDoneBody,
@@ -198,6 +200,10 @@ export default async function MyTasksPreviewPage({ searchParams }: PreviewProps)
         access={tasks.access}
       />
       <main className="flex min-w-0 flex-1 flex-col gap-5 overflow-y-auto px-4 py-6 tablet:px-6 desktop:px-8 desktop:py-8">
+        {/* The device's queue and its counter, as in the app shell (#92). */}
+        <SyncEngine personId="p1" />
+        <OfflineBanner />
+        <SyncBanner />
         <PageHeader
           overline="Quarta-feira · 21 out 2026"
           title="As minhas tarefas"
@@ -220,10 +226,19 @@ export default async function MyTasksPreviewPage({ searchParams }: PreviewProps)
                       model="Contínuo · Rieter"
                       fields={FIELDS}
                       previousReading={PREVIOUS_READING}
+                      author={{ id: 'p1', name: 'J. Ferreira' }}
+                      machineLabel="F2 · Cont4"
+                      title="Lubrificação dos fusos"
                       doneHref="/dev/my-tasks?panel=task&task=t1&step=done&log={log}"
                     />
                   ),
-                  footer: <LogFormFooter backHref="/dev/my-tasks?panel=task&task=t1" />,
+                  footer: (
+                    <LogFormFooter
+                      taskId="t1"
+                      backHref="/dev/my-tasks?panel=task&task=t1"
+                      listHref="/dev/my-tasks"
+                    />
+                  ),
                 }
               : params['step'] === 'done'
                 ? {

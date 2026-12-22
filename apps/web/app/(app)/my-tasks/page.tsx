@@ -85,13 +85,16 @@ export default async function MyTasksPage({ searchParams }: MyTasksPageProps) {
             model={open.model}
             fields={fields}
             previousReading={open.currentHours}
+            author={{ id: me.id, name: me.fullName }}
+            machineLabel={open.machineLabel}
+            title={open.title}
             doneHref={taskUrl(open.id, { step: 'done', log: '{log}' }).replace(
               '%7Blog%7D',
               '{log}',
             )}
           />
         ),
-        footer: <LogFormFooter backHref={taskUrl(open.id)} />,
+        footer: <LogFormFooter taskId={open.id} backHref={taskUrl(open.id)} listHref={listUrl} />,
       }
     }
   } else if (open && step === 'done' && typeof logParam === 'string' && isUuid(logParam)) {

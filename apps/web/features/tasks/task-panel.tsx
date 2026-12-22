@@ -12,7 +12,8 @@ import { nextLong } from '@/features/shell/machine-list'
 import { formatHours, formatShortDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
-import { LOG_FORM_ID, taskHealth, type LogSummary, type TaskDetail } from './types'
+import { LogFormActions } from './queued-done'
+import { taskHealth, type LogSummary, type TaskDetail } from './types'
 
 /** «Lubrificação dos fusos» · «F2 · Cont4 · A cada 90 dias». */
 export async function taskPanelHeading(task: TaskDetail) {
@@ -186,21 +187,17 @@ export async function TaskPanelFooter({ task, logHref }: { task: TaskDetail; log
   )
 }
 
-/** TC-05's action bar: submits the log form in the panel body (`form` attribute). */
-export async function LogFormFooter({ backHref }: { backHref: Route }) {
-  const t = await getTranslations('logForm')
-  return (
-    <>
-      <Button variant="secondary" asChild>
-        <Link href={backHref} scroll={false}>
-          {t('back')}
-        </Link>
-      </Button>
-      <Button type="submit" form={LOG_FORM_ID}>
-        {t('save')}
-      </Button>
-    </>
-  )
+/** TC-05's action bar (switches to «Tarefas» once the log is saved on the device, TC-11). */
+export function LogFormFooter({
+  taskId,
+  backHref,
+  listHref,
+}: {
+  taskId: string
+  backHref: Route
+  listHref: Route
+}) {
+  return <LogFormActions taskId={taskId} backHref={backHref} listHref={listHref} />
 }
 
 /**

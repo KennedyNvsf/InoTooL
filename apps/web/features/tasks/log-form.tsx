@@ -4,9 +4,15 @@ import { Calendar, Clock, Gauge, TriangleAlert } from 'lucide-react'
 import type { Route } from 'next'
 import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
-import { useRef, useState, type SyntheticEvent } from 'react'
+import { useEffect, useRef, useState, type SyntheticEvent } from 'react'
 
-import { checkLogValues, lisbonDate, lisbonWallTime, type LogValueError } from '@inotool/domain'
+import {
+  checkLogValues,
+  hoursFromLogValues,
+  lisbonDate,
+  lisbonWallTime,
+  type LogValueError,
+} from '@inotool/domain'
 import type { SyncResult, TemplateField } from '@inotool/validation'
 
 import { Banner } from '@/components/states/banner'
@@ -17,6 +23,10 @@ import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toaster'
 import { formatHours, formatShortDate } from '@/lib/format'
 
+import { dropFromQueue, enqueue, flushQueue } from '@/features/logs/queue'
+import type { LocalLogSummary } from '@/features/logs/queue-logic'
+
+import { markQueued, QueuedLogDone } from './queued-done'
 import { LOG_FORM_ID } from './types'
 
 type Translate = ReturnType<typeof useTranslations<'logForm'>>
@@ -55,7 +65,8 @@ function label(field: TemplateField): string {
  * «Registar manutenção» (TC-05, Figma 64:592; #91), built from the task's template version
  * (ADR-009). Checks run as in the sync endpoint (`checkLogValues`); the first field in error
  * gets focus. The log id is made once per form, so sending again after a dropped connection
- * can never save twice (ADR-008). Saved → the done state (TC-06) in the same panel.
+ * can never save twice (ADR-008). Every log is put in the device's queue first (#92), then sent:
+ * saved → the done state (TC-06); not sent → TC-11 in place, sent later by the sync engine.
  */
 export function LogForm({
   taskId,
@@ -64,6 +75,9 @@ export function LogForm({
   fields,
   previousReading,
   doneHref,
+  author,
+  machineLabel,
+  title,
 }: {
   taskId: string
   templateVersionId: string
@@ -72,6 +86,9 @@ export function LogForm({
   previousReading: { reading: number; readAt: string } | null
   /** The done state's URL, with `{log}` for the saved log's id. */
   doneHref: string
+  author: { id: string; name: string }
+  machineLabel: string
+  title: string
 }) {
   const t = useTranslations('logForm')
   const locale = useLocale() === 'en' ? 'en' : 'pt'
@@ -89,6 +106,15 @@ export function LogForm({
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [banner, setBanner] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [queued, setQueued] = useState<LocalLogSummary | null>(null)
+
+  // Leaving the form (another task, closing the panel) resets the footer.
+  useEffect(
+    () => () => {
+      markQueued(null)
+    },
+    [],
+  )
 
   const checks = fields.filter((field) => field.type === 'check')
   const others = fields.filter((field) => field.type !== 'check')
@@ -139,39 +165,74 @@ export function LogForm({
     }
 
     logId.current ??= crypto.randomUUID()
+    const id = logId.current
     const recordedAt =
       date === today ? new Date().toISOString() : lisbonWallTime(date, 12).toISOString()
+    const trimmed = notes.trim()
+    const summary: LocalLogSummary = {
+      taskId,
+      machineLabel,
+      title,
+      authorName: author.name,
+      recordedAt,
+      hours: hoursFromLogValues(fields, checked.values),
+      durationMinutes: minutes ?? null,
+      notes: trimmed || null,
+      checks: {
+        done: checks.filter((field) => checked.values[field.id] === true).length,
+        total: checks.length,
+      },
+      values: others.flatMap((field) => {
+        if (field.type === 'number' && field.updatesHours) return []
+        const value = checked.values[field.id]
+        if (value === undefined || value === '') return []
+        const unit = field.type === 'number' && field.unit ? ` ${field.unit}` : ''
+        return [{ label: field.label, value: `${String(value)}${unit}` }]
+      }),
+    }
+
     saving.current = true
     setBusy(true)
     try {
-      const response = await fetch('/api/sync/logs', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          logs: [
-            {
-              id: logId.current,
-              taskId,
-              templateVersionId,
-              values: checked.values,
-              recordedAt,
-              ...(notes.trim() ? { notes: notes.trim() } : {}),
-              ...(minutes === undefined ? {} : { durationMinutes: minutes }),
-            },
-          ],
-        }),
+      // Every log goes through the device's queue first (ADR-008): nothing typed is lost if
+      // the connection drops mid-request.
+      await enqueue({
+        log: {
+          id,
+          taskId,
+          templateVersionId,
+          values: checked.values,
+          recordedAt,
+          ...(trimmed ? { notes: trimmed } : {}),
+          ...(minutes === undefined ? {} : { durationMinutes: minutes }),
+        },
+        authorId: author.id,
+        summary,
+        queuedAt: new Date().toISOString(),
+        state: 'pending',
       })
-      if (!response.ok) throw new Error(String(response.status))
-      const body: unknown = await response.json()
-      const result = readResult(body)
-      if (!result) throw new Error('no result')
-      handle(result)
     } catch {
-      setBanner(t('errorOffline'))
-    } finally {
+      setBanner(t('errorStorage'))
       saving.current = false
       setBusy(false)
+      return
     }
+
+    const sent = await flushQueue(author.id)
+    const result = sent.results.get(id)
+    saving.current = false
+    setBusy(false)
+    if (!result || result.status === 'retry') {
+      // Not sent: kept on the device and sent when the connection returns (TC-11).
+      setQueued(summary)
+      markQueued(taskId)
+      return
+    }
+    if (result.status !== 'saved' && result.status !== 'duplicate' && result.status !== 'extra') {
+      // Refused while the técnico is still here: take it back into the form to fix.
+      await dropFromQueue(id)
+    }
+    handle(result)
   }
 
   const handle = (result: SyncResult) => {
@@ -218,6 +279,8 @@ export function LogForm({
         setBanner(t('errorOffline'))
     }
   }
+
+  if (queued) return <QueuedLogDone summary={queued} />
 
   return (
     <form
@@ -358,16 +421,4 @@ export function LogForm({
       </fieldset>
     </form>
   )
-}
-
-function readResult(body: unknown): SyncResult | null {
-  if (typeof body !== 'object' || body === null || !('results' in body)) return null
-  const { results } = body
-  if (!Array.isArray(results)) return null
-  const first: unknown = results[0]
-  if (typeof first !== 'object' || first === null || !('status' in first) || !('id' in first)) {
-    return null
-  }
-  // The shape comes from our own endpoint (SyncResult); status and id are checked above.
-  return first as SyncResult
 }
