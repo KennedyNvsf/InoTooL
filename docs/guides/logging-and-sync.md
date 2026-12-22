@@ -58,10 +58,60 @@ Revisions follow their log. Nobody writes the tables directly; only the two func
 A machine with any log has history (`private.machine_has_history`): it can be archived, not
 deleted (#79).
 
+## The sync endpoint (#88)
+
+`POST /api/sync/logs` (`app/api/sync/logs/route.ts`) is the only way a log reaches the server,
+online or offline (ADR-008). The device sends a batch from its queue:
+
+```json
+{
+  "logs": [
+    {
+      "id": "<uuid from the device>",
+      "taskId": "…",
+      "templateVersionId": "…",
+      "values": { "fusos-lubrificados": true, "leitura-do-contador": 39912 },
+      "notes": "…",
+      "durationMinutes": 45,
+      "recordedAt": "2027-01-05T09:40:00+00:00"
+    }
+  ]
+}
+```
+
+1. **Guards:** same-origin JSON only (a different `Origin` → 403; not JSON → 415), at most
+   512 KB, a signed-in person (401 otherwise), the batch shape (`syncBatchSchema` in
+   `@inotool/validation`, at most 50 logs).
+2. **Order:** logs are applied one by one in the order the work was done (`recordedAt`; ties
+   keep the device's order), so a later cycle never closes before an earlier one.
+3. **Values:** each log's values are checked against its template version with
+   `checkLogValues` from `@inotool/domain`, the same rules the form uses: required checks
+   ticked, numbers within limits and decimals, options from the list, real dates. Unknown keys
+   are dropped. The counter reading is the value of the field marked «atualiza as horas»
+   (`hoursFromLogValues`).
+4. **Save:** `submit_log` with the person's own session and their app session (from the
+   cookie, if valid).
+
+**Response** — one result per log, in applied order:
+
+| `status`                                                 | Meaning                                        | The device               |
+| -------------------------------------------------------- | ---------------------------------------------- | ------------------------ |
+| `saved`                                                  | Closed the task; `nextTaskId` is the new cycle | Drop it from the queue   |
+| `duplicate`                                              | Already saved earlier                          | Drop it                  |
+| `extra`                                                  | The task was already closed: kept for review   | Drop it; show the notice |
+| `invalid`                                                | Field errors (`errors` by field id)            | Keep; ask the técnico    |
+| `forbidden`, `notFound`, `hoursBelowPrevious`, `idTaken` | Refused by the rules                           | Keep; show why           |
+| `retry`                                                  | Server trouble                                 | Try again later          |
+
+A failed log never stops the ones after it.
+
 ## Tests
 
-`supabase/tests/database/180_maintenance_logs.test.sql`: roles and sectors, unknown task,
-future date, counter below the latest, saved log closing the task and opening the next cycle
-from the logged hours, the reading stored with the log, idempotency, the extra log on a closed
-task, template version of another model, reads per role, and corrections (roles, reason, values
-kept in the revision).
+- `features/logs/sync-server.test.ts`: order, the hours field and session, invalid values
+  without a database call, and each refusal mapped to its status.
+- `packages/domain/src/log-values.test.ts`: every field type's rules.
+- `supabase/tests/database/180_maintenance_logs.test.sql`: roles and sectors, unknown task,
+  future date, counter below the latest, saved log closing the task and opening the next cycle
+  from the logged hours, the reading stored with the log, idempotency, the extra log on a closed
+  task, template version of another model, reads per role, and corrections (roles, reason, values
+  kept in the revision).
