@@ -177,6 +177,8 @@ export async function getLogCorrectionDraft(
       .from('hour_readings')
       .select('reading, read_at')
       .eq('machine_id', log.machine_id)
+      // Readings from a voided log don't count (#112).
+      .is('voided_at', null)
       .lt('read_at', log.recorded_at)
       .order('read_at', { ascending: false })
       .limit(1)

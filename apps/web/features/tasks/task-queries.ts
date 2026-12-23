@@ -38,6 +38,8 @@ export async function getTaskDetail(taskId: string, me: CurrentPerson): Promise<
       .from('hour_readings')
       .select('reading, read_at')
       .eq('machine_id', task.machine_id)
+      // Readings from a voided log don't count (#112).
+      .is('voided_at', null)
       .order('read_at', { ascending: false })
       .limit(1)
       .maybeSingle(),

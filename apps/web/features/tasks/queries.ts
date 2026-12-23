@@ -76,6 +76,8 @@ export const getMyTasks = cache(async (me: CurrentPerson): Promise<MyTasks> => {
           .from('hour_readings')
           .select('machine_id, reading, read_at')
           .in('machine_id', machineIds)
+          // Readings from a voided log don't count (#112).
+          .is('voided_at', null)
           .order('read_at', { ascending: false })
       : Promise.resolve({ data: [] }),
   ])

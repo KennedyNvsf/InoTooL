@@ -62,6 +62,19 @@ export const messages = {
         `Se um registo não foi feito por ${person}, corrija-o. A correção fica no histórico da máquina.`,
       footer: (person: string) => `Recebe este email porque é Team Lead de ${person}.`,
     },
+    logVoided: {
+      subject: (task: string, machine: string) => `Registo anulado · ${task} · ${machine}`,
+      preview: (by: string | null, when: string, reason: string) =>
+        `${by ?? 'O Team Lead'} anulou o registo de ${when}. Motivo: ${reason}`,
+      overline: 'Registo anulado',
+      intro: (name: string, by: string | null, machine: string) =>
+        `Olá ${name}, ${by ?? 'o Team Lead'} anulou o seu registo desta tarefa na máquina ${machine}. O registo continua no histórico, marcado como anulado.`,
+      machine: 'Máquina',
+      logged: 'Registado',
+      reason: 'Motivo',
+      open: 'Abrir tarefa',
+      note: 'Se a tarefa voltou a ficar aberta, registe-a de novo depois de a fazer.',
+    },
     task: {
       machine: 'Máquina',
       plan: 'Plano',
@@ -154,6 +167,19 @@ export const messages = {
         `If a log wasn't made by ${person}, correct it. The correction stays in the machine's history.`,
       footer: (person: string) =>
         `You're receiving this email because you're ${person}'s Team Lead.`,
+    },
+    logVoided: {
+      subject: (task: string, machine: string) => `Log voided · ${task} · ${machine}`,
+      preview: (by: string | null, when: string, reason: string) =>
+        `${by ?? 'The Team Lead'} voided the log from ${when}. Reason: ${reason}`,
+      overline: 'Log voided',
+      intro: (name: string, by: string | null, machine: string) =>
+        `Hello ${name}, ${by ?? 'the Team Lead'} voided your log of this task on machine ${machine}. The log stays in the history, marked as voided.`,
+      machine: 'Machine',
+      logged: 'Logged',
+      reason: 'Reason',
+      open: 'Open task',
+      note: 'If the task is open again, log it once you have done it.',
     },
     task: {
       machine: 'Machine',
