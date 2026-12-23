@@ -6,8 +6,8 @@ import { hasLocalSupabase, NO_SUPABASE_REASON, storageStateFor } from './harness
 
 /**
  * Setores on real data (ticket #64) against the development seed: a sector added on Setores
- * shows in the tree at once; the machine panel shows plans and hours; recording hours checks the
- * reading; a técnico outside the machine's sector sees health but not deadlines or the form.
+ * shows in the tree at once; the machine panel shows plans and hours; «Record hours» opens the hours step
+ * (TC-12, #93), which checks the reading; a técnico outside the machine's sector sees health but not deadlines or the form.
  * Desktop Chromium drives it (it writes to the database).
  */
 const LAMINADORES = '00000000-0000-4000-8000-000000001001'
@@ -55,8 +55,11 @@ test.describe('machines on real data', () => {
     await expect(panel.getByText('Every 90 days or 1,500 h')).toBeVisible()
 
     // Earlier runs may have raised the counter: read it, go above it, then try below it.
-    const helper = await panel.getByText(/The last reading was/).textContent()
-    const last = Number((helper ?? '').replace(/[^\d.]/g, '').replace(/\.$/, ''))
+    const recordHours = panel.getByRole('link', { name: 'Record hours' })
+    await recordHours.click()
+    await expect(panel.getByRole('heading', { level: 2, name: 'Record hours' })).toBeVisible()
+    const helper = await panel.getByText(/^Previous: /).textContent()
+    const last = Number(/Previous: ([\d,.]+) h/.exec(helper ?? '')?.[1]?.replace(/,/g, '') ?? '0')
     const next = Math.floor(last) + 25
     const field = panel.getByLabel('Counter reading (h)')
     await field.fill(String(next))
@@ -66,6 +69,7 @@ test.describe('machines on real data', () => {
       panel.getByText(new RegExp(`^${next.toLocaleString('en-GB')} h · read on`)),
     ).toBeVisible()
 
+    await recordHours.click()
     await field.fill(String(next - 10))
     await panel.getByRole('button', { name: 'Save reading' }).click()
     await expect(panel.getByText(/can't be below the last one/)).toBeVisible()
@@ -85,14 +89,14 @@ test.describe('machines on real data', () => {
 
     await page.goto(panelUrl(LAMINADORES, F1, LAM1))
     await expect(panel.getByRole('heading', { level: 2, name: 'F1 · Lam1' })).toBeVisible()
-    await expect(panel.getByLabel('Counter reading (h)')).toBeVisible()
+    await expect(panel.getByRole('link', { name: 'Record hours' })).toBeVisible()
 
     await page.goto(panelUrl(CONTINUOS, F2, CONT4))
     await expect(panel.getByRole('heading', { level: 2, name: 'F2 · Cont4' })).toBeVisible()
     await expect(
       panel.getByText('Deadlines show only to people with access to this sector.'),
     ).toBeVisible()
-    await expect(panel.getByLabel('Counter reading (h)')).toHaveCount(0)
+    await expect(panel.getByRole('link', { name: 'Record hours' })).toHaveCount(0)
     await context.close()
   })
 })

@@ -38,7 +38,7 @@ features/shell/
   shell-main.tsx, skip-link.tsx   the scrolling <main> and the skip link
   right-panel.tsx                 the URL-driven panel in its three forms
   machine-panel.tsx               machine panel body (server): details, plans, hours (TL-02 41:907)
-  record-hours-form.tsx           «Registar horas» form (client island)
+  record-hours-form.tsx           TC-12 «Registar horas» form (client island)
   panel-url.ts                    read and write ?panel=…
   placeholder-page.tsx            sections that arrive in a later milestone
 ```

@@ -249,7 +249,14 @@ Team Lead, Consulta, and a técnico for their own tasks and tasks in granted sec
 
 ### Recording hours
 
-«Registar horas» in the panel calls `recordHoursAction` (`features/floor/hours-actions.ts`), which
+«Registar horas» in the machine panel opens TC-12 (#93) as a step of the same panel
+(`&step=hours`, cleared with the panel): a short intro, the counter with the previous reading, its
+date and the difference as the técnico types, the machine's hour-based plans with the hours each
+has left at the typed value, and «Guardar leitura» in the action bar (it submits the form through
+the `form` attribute). Saved → a toast and back to the machine panel. Readings are not queued
+offline: only logs are (ADR-008).
+
+The form calls `recordHoursAction` (`features/floor/hours-actions.ts`), which
 validates with Zod and calls `record_hours_reading`. The function checks the role (Team Lead;
 técnico with sector access or an assigned open task), refuses a reading below the latest one
 (`hours_below_previous`) and recomputes the hour-based deadlines. The form shows the panel only to

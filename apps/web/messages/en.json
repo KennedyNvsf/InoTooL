@@ -183,7 +183,11 @@
       "errorBelow": "The reading can't be below the last one ({hours} h).",
       "errorForbidden": "You can record hours only on machines in your sector or with a task assigned to you.",
       "errorInvalid": "Enter a number of hours, with one decimal place at most.",
-      "errorGeneric": "Couldn't save. Try again."
+      "errorGeneric": "Couldn't save. Try again.",
+      "hoursIntro": "Read the machine's counter and type the value. No maintenance needed.",
+      "hoursPlans": "Plans by hours",
+      "hoursNote": "Hour-based deadlines are recalculated when you save. A value lower than the previous one isn't accepted.",
+      "previousReading": "Previous: {hours} h on {date}"
     },
     "nav": {
       "label": "Main",

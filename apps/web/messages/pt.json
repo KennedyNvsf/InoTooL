@@ -183,7 +183,11 @@
       "errorBelow": "A leitura não pode ser inferior à última ({hours} h).",
       "errorForbidden": "Só pode registar horas em máquinas do seu setor ou com uma tarefa atribuída.",
       "errorInvalid": "Escreva um número de horas, com uma casa decimal no máximo.",
-      "errorGeneric": "Não foi possível guardar. Tente outra vez."
+      "errorGeneric": "Não foi possível guardar. Tente outra vez.",
+      "hoursIntro": "Leia o contador da máquina e escreva o valor. Não é preciso fazer manutenção.",
+      "hoursPlans": "Planos por horas",
+      "hoursNote": "Os prazos por horas são recalculados quando guardar. Um valor mais baixo do que o anterior não é aceite.",
+      "previousReading": "Anterior: {hours} h a {date}"
     },
     "nav": {
       "label": "Principal",
