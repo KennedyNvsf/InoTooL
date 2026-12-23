@@ -211,3 +211,38 @@ describe('task emails', () => {
     ).rejects.toBeInstanceOf(EmailTemplateError)
   })
 })
+
+describe('push', () => {
+  it('renders N-03 «Tarefa atribuída» as push in Portuguese', async () => {
+    const { renderPush } = await import('./index')
+    const rendered = renderPush('task_assigned', task, { ...context, locale: 'pt' })
+    // pt-PT groups thousands with a no-break space.
+    const push = { ...rendered, body: rendered.body.replaceAll(String.fromCharCode(0xa0), ' ') }
+    expect(push).toEqual({
+      title: 'Tarefa atribuída',
+      body: 'Olá Ana Ribeiro, tem uma nova tarefa de manutenção: Lubrificação dos fusos na máquina F2 · Cont4. Prazo: 21/10/2026 ou 38 492 h. Atribuída por N. Silva. Abra a tarefa para ver os guias.',
+      url: 'https://inotool.example.test/my-tasks?panel=task&task=00000000-0000-4000-8000-000000005001',
+      tag: 'task_assigned:00000000-0000-4000-8000-000000005001',
+    })
+  })
+
+  it('renders «Em atraso» in English', async () => {
+    const { renderPush } = await import('./index')
+    const push = renderPush(
+      'task_overdue',
+      { ...task, dueHours: null },
+      { ...context, locale: 'en' },
+    )
+    expect(push.title).toBe('Overdue')
+    expect(push.body).toBe(
+      'Overdue: the task Lubrificação dos fusos on machine F2 · Cont4 has been overdue since 21/10/2026. If it is already done, log it in InoTooL.',
+    )
+  })
+
+  it('has no push for account emails', async () => {
+    const { renderPush } = await import('./index')
+    expect(() => renderPush('new_device', {}, { ...context, locale: 'pt' })).toThrow(
+      EmailTemplateError,
+    )
+  })
+})

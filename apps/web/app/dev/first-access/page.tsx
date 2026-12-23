@@ -22,6 +22,8 @@ export default async function FirstAccessPreviewPage({ searchParams }: Props) {
       workIdLast4="2087"
       sectors="Contínuos"
       lead="Ana Ribeiro"
+      sharedDevice={false}
+      vapidKey="BExampleVapidPublicKeyForThePreviewOnly"
     />
   )
 }

@@ -9,7 +9,7 @@ import {
   type DispatchDeps,
   type OutboxStore,
 } from './dispatch'
-import type { EmailProvider } from './provider'
+import type { EmailProvider, PushDevice, PushProvider, PushResult } from './provider'
 
 const now = new Date('2026-12-05T10:00:00Z')
 
@@ -20,6 +20,7 @@ function notification(overrides: Partial<ClaimedNotification> = {}): ClaimedNoti
     channel: 'email',
     payload: { environment: 'staging', sentAt: '2026-12-05T10:00:00Z' },
     attempts: 1,
+    recipientId: 'p-1',
     recipientEmail: 'ana@example.test',
     recipientName: 'Ana Ribeiro',
     recipientLocale: 'pt',
@@ -29,13 +30,15 @@ function notification(overrides: Partial<ClaimedNotification> = {}): ClaimedNoti
 }
 
 /** An in-memory outbox whose claim hands each row out once, like `for update skip locked`. */
-function memoryStore(rows: ClaimedNotification[], sentToday = 0) {
+function memoryStore(rows: ClaimedNotification[], sentToday = 0, devices: PushDevice[] = []) {
   const queue = [...rows]
   const store = {
     claim: vi.fn((limit: number) => Promise.resolve(queue.splice(0, limit))),
     complete: vi.fn(() => Promise.resolve()),
     fail: vi.fn(() => Promise.resolve()),
     sentToday: vi.fn(() => Promise.resolve(sentToday)),
+    devices: vi.fn((_recipientId: string) => Promise.resolve(devices)),
+    removeDevice: vi.fn((_deviceId: string) => Promise.resolve()),
   } satisfies OutboxStore
   return store
 }
@@ -144,11 +147,7 @@ describe('dispatchPending', () => {
       notification({ recipientActive: false }),
       'Recipient is deactivated',
     ],
-    [
-      'a push notification (M4)',
-      notification({ channel: 'push' }),
-      'Push notifications arrive in M4',
-    ],
+    ['a push for an account email', notification({ channel: 'push' }), 'No push for test_email'],
     ['an unknown event', notification({ event: 'nope' }), 'Unknown event nope'],
     [
       'a payload the template refuses',
@@ -158,7 +157,7 @@ describe('dispatchPending', () => {
   ])('fails %s for good without sending', async (_label, row, message) => {
     const store = memoryStore([row])
     const provider = okProvider()
-    const summary = await dispatchPending(deps(store, provider))
+    const summary = await dispatchPending(deps(store, provider, { push: pushProvider() }))
 
     expect(provider.send).not.toHaveBeenCalled()
     expect(summary.failed).toBe(1)
@@ -212,5 +211,98 @@ describe('the daily email cap', () => {
 
   it('finds the next Lisbon day across summer time', () => {
     expect(nextEmailDay(new Date('2026-07-01T23:30:00Z'))).toEqual(new Date('2026-07-02T23:05:00Z'))
+  })
+})
+
+const taskPayload = {
+  taskId: '00000000-0000-4000-8000-000000005001',
+  title: 'Lubrificação dos fusos',
+  machineLabel: 'F2 · Cont4',
+  intervalDays: 90,
+  intervalHours: null,
+  dueAt: '2026-10-21T05:00:00+00:00',
+  dueHours: null,
+  assignedBy: 'N. Silva',
+}
+const pushRow = (overrides: Partial<ClaimedNotification> = {}) =>
+  notification({
+    id: 'p-n',
+    event: 'task_assigned',
+    channel: 'push',
+    payload: taskPayload,
+    ...overrides,
+  })
+const phone: PushDevice = {
+  id: 'd-1',
+  endpoint: 'https://push.example.test/1',
+  p256dh: 'k',
+  auth: 'a',
+}
+const tablet: PushDevice = {
+  id: 'd-2',
+  endpoint: 'https://push.example.test/2',
+  p256dh: 'k',
+  auth: 'a',
+}
+
+function pushProvider(results: PushResult[] = []) {
+  return {
+    send: vi.fn<PushProvider['send']>(() => Promise.resolve(results.shift() ?? { ok: true })),
+  }
+}
+
+describe('web push', () => {
+  it('sends N-03 to every subscribed device and completes', async () => {
+    const store = memoryStore([pushRow()], 0, [phone, tablet])
+    const push = pushProvider()
+    const summary = await dispatchPending(deps(store, okProvider(), { push }))
+    expect(push.send).toHaveBeenCalledTimes(2)
+    expect(push.send.mock.calls[0]?.[1]).toMatchObject({
+      title: 'Tarefa atribuída',
+      url: 'https://inotool.example.test/my-tasks?panel=task&task=00000000-0000-4000-8000-000000005001',
+    })
+    expect(store.complete).toHaveBeenCalledWith('p-n', 'push:2')
+    expect(summary.sent).toBe(1)
+  })
+
+  it('removes a device the push service says is gone, and still counts the other', async () => {
+    const store = memoryStore([pushRow()], 0, [phone, tablet])
+    const gone: PushResult = {
+      ok: false,
+      gone: true,
+      failure: { kind: 'permanent', message: '410' },
+    }
+    await dispatchPending(deps(store, okProvider(), { push: pushProvider([gone]) }))
+    expect(store.removeDevice).toHaveBeenCalledWith('d-1')
+    expect(store.complete).toHaveBeenCalledWith('p-n', 'push:1')
+  })
+
+  it('fails for good when no device is subscribed', async () => {
+    const store = memoryStore([pushRow()])
+    await dispatchPending(deps(store, okProvider(), { push: pushProvider() }))
+    expect(store.fail).toHaveBeenCalledWith('p-n', 'No subscribed device', null)
+  })
+
+  it('retries a push service error', async () => {
+    const store = memoryStore([pushRow()], 0, [phone])
+    const down: PushResult = {
+      ok: false,
+      gone: false,
+      failure: { kind: 'transient', message: '503' },
+    }
+    const summary = await dispatchPending(deps(store, okProvider(), { push: pushProvider([down]) }))
+    expect(summary.retrying).toBe(1)
+  })
+
+  it('retries while push is not configured', async () => {
+    const store = memoryStore([pushRow()], 0, [phone])
+    const summary = await dispatchPending(deps(store, okProvider()))
+    expect(summary.retrying).toBe(1)
+  })
+
+  it('does not count push against the daily email cap', async () => {
+    const store = memoryStore([pushRow()], DAILY_EMAIL_CAP, [phone])
+    const summary = await dispatchPending(deps(store, okProvider(), { push: pushProvider() }))
+    expect(summary).toMatchObject({ sent: 1, deferred: 0, sentToday: DAILY_EMAIL_CAP })
   })
 })

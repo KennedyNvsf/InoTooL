@@ -1,9 +1,12 @@
 import type { Metadata } from 'next'
+import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 
+import { APP_SESSION_COOKIE } from '@/features/auth/cookies'
 import { FirstAccessView } from '@/features/first-access/first-access-view'
 import { getCurrentPerson } from '@/lib/auth/current-person'
+import { getPublicEnv } from '@/lib/env/public'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 
@@ -26,19 +29,24 @@ export default async function FirstAccessPage({ searchParams }: FirstAccessPageP
   const { step } = await searchParams
   const t = await getTranslations('firstAccess')
   const supabase = await createSupabaseServerClient()
+  const sessionId = (await cookies()).get(APP_SESSION_COOKIE)?.value ?? null
 
-  const [{ data: profile }, { data: access }, { data: leads }] = await Promise.all([
-    supabase.from('profiles').select('email, work_id_last4').eq('id', person.id).single(),
-    supabase.from('sector_access').select('sectors(name, position)').eq('profile_id', person.id),
-    // A técnico can't read other profiles through RLS; only the Team Lead names are needed.
-    createSupabaseAdminClient()
-      .from('profiles')
-      .select('full_name')
-      .eq('role', 'team_lead')
-      .eq('is_active', true)
-      .neq('id', person.id)
-      .order('full_name'),
-  ])
+  const [{ data: profile }, { data: access }, { data: leads }, { data: session }] =
+    await Promise.all([
+      supabase.from('profiles').select('email, work_id_last4').eq('id', person.id).single(),
+      supabase.from('sector_access').select('sectors(name, position)').eq('profile_id', person.id),
+      // A técnico can't read other profiles through RLS; only the Team Lead names are needed.
+      createSupabaseAdminClient()
+        .from('profiles')
+        .select('full_name')
+        .eq('role', 'team_lead')
+        .eq('is_active', true)
+        .neq('id', person.id)
+        .order('full_name'),
+      sessionId
+        ? supabase.from('app_sessions').select('is_shared').eq('id', sessionId).maybeSingle()
+        : Promise.resolve({ data: null }),
+    ])
 
   const sectorNames = (access ?? [])
     .map((row) => row.sectors)
@@ -57,6 +65,8 @@ export default async function FirstAccessPage({ searchParams }: FirstAccessPageP
         person.role === 'tecnico' ? sectorNames.join(', ') || t('noSectors') : t('allSectors')
       }
       lead={leads && leads.length > 0 ? leads.map((row) => row.full_name).join(', ') : null}
+      sharedDevice={session?.is_shared ?? false}
+      vapidKey={getPublicEnv().NEXT_PUBLIC_VAPID_PUBLIC_KEY}
     />
   )
 }

@@ -361,9 +361,6 @@
     "alertsTitle": "Como quer ser avisado?",
     "alertsLead": "Avisamos quando lhe atribuem uma tarefa e quando uma tarefa sua fica a vencer ou em atraso.",
     "emailChannel": "Email da empresa",
-    "pushChannel": "Notificações no telemóvel",
-    "pushSoon": "Opcional · chega no M4",
-    "pushSoonBody": "Vai poder receber avisos neste dispositivo, sem instalar nada. Ativa-se no seu perfil quando estiver disponível.",
     "on": "Ativo",
     "off": "Inativo",
     "tip": "Dica: adicione o InoTooL ao ecrã principal para o abrir como uma app.",
@@ -381,8 +378,6 @@
     "alerts": "Avisos",
     "emailTitle": "Email da empresa",
     "emailBody": "Tarefas atribuídas, a vencer e em atraso.",
-    "pushTitle": "Notificações no telemóvel",
-    "pushBody": "Chega no M4: avisos neste dispositivo, sem instalar nada.",
     "alertsHelp": "Os avisos de segurança, como um início de sessão num dispositivo novo, chegam sempre por email.",
     "language": "Idioma",
     "languages": {
@@ -931,5 +926,14 @@
     "failedTitle": "{count, plural, one {# registo não foi aceite} other {# registos não foram aceites}}",
     "failedBody": "Ficam guardados neste dispositivo. Avise o Team Lead para os rever.",
     "conflict": "Registo enviado. A tarefa já tinha sido concluída noutro dispositivo: o Team Lead vai rever."
+  },
+  "push": {
+    "title": "Notificações no telemóvel",
+    "off": "Receba os avisos também neste dispositivo.",
+    "on": "Ativas neste dispositivo.",
+    "needsInstall": "No iPhone e iPad, adicione o InoTooL ao ecrã principal (Partilhar → Adicionar ao ecrã principal) para receber notificações.",
+    "unsupported": "Este navegador não recebe notificações. O email continua a chegar.",
+    "denied": "As notificações estão bloqueadas neste navegador. Permita-as nas definições do site.",
+    "error": "Não foi possível alterar as notificações. Tente de novo."
   }
 }

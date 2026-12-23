@@ -9,18 +9,19 @@ import { toast } from '@/components/ui/toaster'
 import { Button } from '@/components/ui/button'
 import { RadioCards } from '@/components/ui/radio-cards'
 import { Switch } from '@/components/ui/switch'
+import { cn } from '@/lib/utils'
 import { signOutAction } from '@/features/auth/actions'
 
 import { endOtherSessionsAction, setEmailAlertsAction, setLocaleAction } from './actions'
 
 /** Email alerts switch, saved on change (Figma TC-13 Switch row). */
-export function EmailAlertsRow({ initial }: { initial: boolean }) {
+export function EmailAlertsRow({ initial, last = false }: { initial: boolean; last?: boolean }) {
   const t = useTranslations('profile')
   const [on, setOn] = useState(initial)
   const [, startTransition] = useTransition()
 
   return (
-    <div className="flex items-center gap-3 border-b border-border-default py-3">
+    <div className={cn('flex items-center gap-3 py-3', !last && 'border-b border-border-default')}>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="type-m-label text-text-primary">{t('emailTitle')}</span>
         <span className="type-body-sm text-text-secondary">{t('emailBody')}</span>

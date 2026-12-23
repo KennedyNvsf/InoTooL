@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 
 import { Avatar } from '@/components/ui/avatar'
 import { DetailRow } from '@/components/ui/detail-row'
-import { Switch } from '@/components/ui/switch'
+import { PushToggle } from '@/features/notifications/push-toggle'
 
 import {
   EmailAlertsRow,
@@ -35,6 +35,8 @@ export type ProfileDetails = {
   emailEnabled: boolean
   locale: 'pt' | 'en'
   sessions: readonly ProfileSession[]
+  /** VAPID public key for the push switch (#96). */
+  vapidKey: string
 }
 
 /**
@@ -52,9 +54,11 @@ export async function ProfileView({
   emailEnabled,
   locale,
   sessions,
+  vapidKey,
 }: ProfileDetails) {
   const t = await getTranslations('profile')
   const others = sessions.filter((session) => !session.current).length
+  const sharedDevice = sessions.some((session) => session.current && session.shared)
 
   return (
     <div className="flex max-w-160 flex-col gap-7">
@@ -78,19 +82,9 @@ export async function ProfileView({
 
       <Group title={t('alerts')} help={t('alertsHelp')}>
         <div className="rounded-md border border-border-default px-4 py-1">
-          <EmailAlertsRow initial={emailEnabled} />
-          <div className="flex items-center gap-3 py-3">
-            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="type-m-label text-text-primary">{t('pushTitle')}</span>
-              <span className="type-body-sm text-text-secondary">{t('pushBody')}</span>
-            </div>
-            <Switch
-              label={t('pushTitle')}
-              checked={false}
-              disabled
-              className="[&>span:first-child]:sr-only"
-            />
-          </div>
+          <EmailAlertsRow initial={emailEnabled} last={sharedDevice} />
+          {/* No push on a shared device: its alerts would reach whoever holds it (brief §11). */}
+          {sharedDevice ? null : <PushToggle vapidKey={vapidKey} />}
         </div>
       </Group>
 

@@ -1,11 +1,6 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: '17.1'
-  }
   public: {
     Tables: {
       app_devices: {
@@ -258,7 +253,7 @@ export type Database = {
           log_id: string
           previous_duration_minutes: number | null
           previous_notes: string | null
-          previous_values: Json
+          previous_values: NonNullable<Json>
           reason: string
         }
         ComputedFields: never
@@ -269,7 +264,7 @@ export type Database = {
           log_id: string
           previous_duration_minutes?: number | null
           previous_notes?: string | null
-          previous_values: Json
+          previous_values: NonNullable<Json>
           reason: string
         }
         Update: {
@@ -279,7 +274,7 @@ export type Database = {
           log_id?: string
           previous_duration_minutes?: number | null
           previous_notes?: string | null
-          previous_values?: Json
+          previous_values?: NonNullable<Json>
           reason?: string
         }
         Relationships: [
@@ -452,7 +447,7 @@ export type Database = {
           task_id: string | null
           template_version_id: string
           updated_at: string
-          values: Json
+          values: NonNullable<Json>
           void_reason: string | null
           voided_at: string | null
           voided_by: string | null
@@ -475,7 +470,7 @@ export type Database = {
           task_id?: string | null
           template_version_id: string
           updated_at?: string
-          values?: Json
+          values?: NonNullable<Json>
           void_reason?: string | null
           voided_at?: string | null
           voided_by?: string | null
@@ -497,7 +492,7 @@ export type Database = {
           task_id?: string | null
           template_version_id?: string
           updated_at?: string
-          values?: Json
+          values?: NonNullable<Json>
           void_reason?: string | null
           voided_at?: string | null
           voided_by?: string | null
@@ -808,6 +803,48 @@ export type Database = {
           },
         ]
       }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          last_used_at: string | null
+          p256dh: string
+          profile_id: string
+          user_agent: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          last_used_at?: string | null
+          p256dh: string
+          profile_id: string
+          user_agent?: string | null
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          last_used_at?: string | null
+          p256dh?: string
+          profile_id?: string
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'push_subscriptions_profile_id_fkey'
+            columns: ['profile_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       sector_access: {
         Row: {
           granted_at: string
@@ -1005,17 +1042,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'tasks_done_log_fkey'
-            columns: ['done_log_id']
-            isOneToOne: false
-            referencedRelation: 'maintenance_logs'
-            referencedColumns: ['id']
-          },
-          {
             foreignKeyName: 'tasks_assigned_to_fkey'
             columns: ['assigned_to']
             isOneToOne: false
             referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'tasks_done_log_fkey'
+            columns: ['done_log_id']
+            isOneToOne: false
+            referencedRelation: 'maintenance_logs'
             referencedColumns: ['id']
           },
           {
@@ -1108,6 +1145,7 @@ export type Database = {
     }
     Functions: {
       archive_machine: { Args: { p_machine_id: string }; Returns: undefined }
+      can_delete_machine: { Args: { p_machine_id: string }; Returns: boolean }
       claim_notifications: {
         Args: { p_lease?: string; p_limit?: number; p_max_attempts?: number }
         Returns: {
@@ -1123,11 +1161,7 @@ export type Database = {
           recipient_name: string
         }[]
       }
-      can_delete_machine: { Args: { p_machine_id: string }; Returns: boolean }
-      complete_first_access: {
-        Args: { p_email_enabled: boolean }
-        Returns: undefined
-      }
+      complete_first_access: { Args: { p_email_enabled: boolean }; Returns: undefined }
       complete_notification: {
         Args: { p_id: string; p_provider_message_id: string }
         Returns: boolean
@@ -1218,7 +1252,12 @@ export type Database = {
         Args: { p_machine_id: string; p_read_at?: string; p_reading: number }
         Returns: string
       }
+      remove_push_subscription: { Args: { p_endpoint: string }; Returns: undefined }
       restore_machine: { Args: { p_machine_id: string }; Returns: undefined }
+      save_push_subscription: {
+        Args: { p_auth: string; p_endpoint: string; p_p256dh: string; p_user_agent?: string }
+        Returns: undefined
+      }
       submit_log: {
         Args: {
           p_app_session_id?: string
@@ -1247,22 +1286,12 @@ export type Database = {
         }
         Returns: string
       }
-      team_set_active: {
-        Args: { p_active: boolean; p_id: string }
-        Returns: undefined
-      }
+      team_set_active: { Args: { p_active: boolean; p_id: string }; Returns: undefined }
       team_update_person: {
-        Args: {
-          p_full_name: string
-          p_id: string
-          p_role: Database['public']['Enums']['app_role']
-        }
+        Args: { p_full_name: string; p_id: string; p_role: Database['public']['Enums']['app_role'] }
         Returns: undefined
       }
-      touch_app_session: {
-        Args: { p_idle?: string; p_session_id: string }
-        Returns: string
-      }
+      touch_app_session: { Args: { p_idle?: string; p_session_id: string }; Returns: string }
       use_not_me_link: {
         Args: { p_link_id: string }
         Returns: {
@@ -1310,9 +1339,7 @@ export type Tables<
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
-}
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
       Row: infer R
@@ -1335,9 +1362,7 @@ export type TablesInsert<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
-}
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
       Insert: infer I
     }
@@ -1359,9 +1384,7 @@ export type TablesUpdate<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
-}
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
       Update: infer U
     }
@@ -1383,9 +1406,7 @@ export type Enums<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
     : never) = never,
-> = DefaultSchemaEnumNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
-}
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
     ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
@@ -1399,9 +1420,7 @@ export type CompositeTypes<
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
     : never) = never,
-> = PublicCompositeTypeNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
-}
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
     ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]

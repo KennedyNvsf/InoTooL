@@ -22,6 +22,10 @@ export type FirstAccessDetails = {
   sectors: string
   /** Team Lead name(s), or null when there is none yet. */
   lead: string | null
+  /** This browser signed in as a shared device: no push card (brief §11). */
+  sharedDevice: boolean
+  /** VAPID public key for the push card (#96). */
+  vapidKey: string
 }
 
 /**
@@ -39,6 +43,8 @@ export async function FirstAccessView({
   workIdLast4,
   sectors,
   lead,
+  sharedDevice,
+  vapidKey,
 }: FirstAccessDetails) {
   const t = await getTranslations('firstAccess')
   return (
@@ -53,7 +59,11 @@ export async function FirstAccessView({
               </h1>
               <p className="type-m-body text-text-secondary tablet:type-body">{t('alertsLead')}</p>
             </header>
-            <AlertsForm email={email} actionBar={<BackLink label={t('back')} />} />
+            <AlertsForm
+              email={email}
+              push={sharedDevice ? null : { vapidKey }}
+              actionBar={<BackLink label={t('back')} />}
+            />
           </>
         ) : (
           <>

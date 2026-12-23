@@ -116,6 +116,45 @@ false` (the N-01 footer points to Perfil → Notificações).
   it with Zod; the button opens `/my-tasks?panel=task&task=<id>`.
 - **Sending:** the rows are written by SQL, so the pg_cron backstop sends them within 5 minutes.
 
+## Web push (#96)
+
+```
+profile / AC-06 switch ──► Notification.requestPermission()
+        │                   PushManager.subscribe(VAPID public key)
+        ▼
+save_push_subscription()     push_subscriptions row (one per browser endpoint),
+                             notification_prefs.push_enabled = true
+        ...
+task event ──► notify_task() ──► email row (if email on) + push row (if push on and a device)
+                                         │
+                     dispatcher ──► renderPush() ──► web-push (VAPID) ──► each device
+                                         │                 404/410: device removed
+                                         ▼
+                     service worker «push»: showNotification(title, body, tag)
+                     «notificationclick»: focus an open InoTooL window on the task, or open one
+```
+
+- **Who can turn it on:** anyone, on a personal device. The card is hidden when this browser
+  signed in as a shared device (brief §11), because alerts would reach whoever holds it.
+- **Support states** (`push-support.ts`): iPhone and iPad need InoTooL added to the home
+  screen first (iOS 16.4+); a browser without push says email still arrives; a blocked
+  permission says how to allow it. In `next dev` there's no service worker, so the card shows
+  «not supported».
+- **One device, one owner:** subscribing takes the endpoint over, so a device passed to someone
+  else stops getting the first person's alerts. Turning push off removes this device; push stays
+  on for the person while another device of theirs is subscribed.
+- **Copy:** N-03's text (the WhatsApp templates, push since R1) in `packages/emails/src/push.ts`,
+  title = the event. The tag (`<event>:<task>`) makes a newer alert for the same task replace the
+  older one on the device.
+- **Delivery:** `deliverPush` sends to every device and completes when at least one took it.
+  Devices the push service reports gone (404/410) are deleted; no device left means failed for
+  good. Push doesn't count against the email cap. TTL is 24 hours.
+- **Safety:** the payload is encrypted for the device's keys; the private VAPID key is
+  server-only; a tap only ever opens a page of this app (`pushTarget`).
+- **Keys:** generate once per environment with `npx web-push generate-vapid-keys`, then set
+  `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (`mailto:` address).
+  Changing the keys invalidates every subscription, so people turn push on again.
+
 ## The daily cap
 
 Resend Free sends 100 emails a day. Before sending, the dispatcher counts the emails sent since

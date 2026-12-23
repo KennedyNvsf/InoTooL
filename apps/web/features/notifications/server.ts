@@ -13,6 +13,7 @@ import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import { deliveryPolicy } from './delivery'
 import { dispatchPending, type DispatchSummary, type OutboxStore } from './dispatch'
 import { createResendProvider } from './resend-provider'
+import { createWebPushProvider } from './web-push-provider'
 
 /** The outbox through the secret-key client: the functions are callable by service_role only. */
 function createOutboxStore(): OutboxStore {
@@ -27,6 +28,7 @@ function createOutboxStore(): OutboxStore {
         channel: row.channel,
         payload: row.payload,
         attempts: row.attempts,
+        recipientId: row.recipient_id,
         recipientEmail: row.recipient_email,
         recipientName: row.recipient_name,
         recipientLocale: row.recipient_locale,
@@ -59,6 +61,18 @@ function createOutboxStore(): OutboxStore {
       if (error) throw new Error(`sent-today count failed: ${error.message}`)
       return count ?? 0
     },
+    async devices(recipientId) {
+      const { data, error } = await db
+        .from('push_subscriptions')
+        .select('id, endpoint, p256dh, auth')
+        .eq('profile_id', recipientId)
+      if (error) throw new Error(`push devices failed: ${error.message}`)
+      return data
+    },
+    async removeDevice(deviceId) {
+      const { error } = await db.from('push_subscriptions').delete().eq('id', deviceId)
+      if (error) throw new Error(`remove push device failed: ${error.message}`)
+    },
   }
 }
 
@@ -68,6 +82,11 @@ export async function runDispatcher(): Promise<DispatchSummary> {
   return dispatchPending({
     store: createOutboxStore(),
     provider: createResendProvider(env.RESEND_API_KEY),
+    push: createWebPushProvider({
+      subject: env.VAPID_SUBJECT,
+      publicKey: getPublicEnv().NEXT_PUBLIC_VAPID_PUBLIC_KEY,
+      privateKey: env.VAPID_PRIVATE_KEY,
+    }),
     policy: deliveryPolicy(env),
     from: env.EMAIL_FROM,
     appUrl: getPublicEnv().NEXT_PUBLIC_APP_URL,

@@ -361,9 +361,6 @@
     "alertsTitle": "How do you want to be alerted?",
     "alertsLead": "We let you know when a task is assigned to you and when one of your tasks is due soon or overdue.",
     "emailChannel": "Company email",
-    "pushChannel": "Phone notifications",
-    "pushSoon": "Optional · arrives in M4",
-    "pushSoonBody": "You'll be able to get alerts on this device without installing anything. Turn it on in your profile once it's available.",
     "on": "On",
     "off": "Off",
     "tip": "Tip: add InoTooL to your home screen to open it like an app.",
@@ -381,8 +378,6 @@
     "alerts": "Alerts",
     "emailTitle": "Company email",
     "emailBody": "Assigned, due soon and overdue tasks.",
-    "pushTitle": "Phone notifications",
-    "pushBody": "Arrives in M4: alerts on this device, nothing to install.",
     "alertsHelp": "Security alerts, such as a sign-in on a new device, always arrive by email.",
     "language": "Language",
     "languages": {
@@ -931,5 +926,14 @@
     "failedTitle": "{count, plural, one {# log wasn't accepted} other {# logs weren't accepted}}",
     "failedBody": "They're kept on this device. Tell the Team Lead to review them.",
     "conflict": "Log sent. The task had already been done on another device: the Team Lead will review it."
+  },
+  "push": {
+    "title": "Phone notifications",
+    "off": "Get your alerts on this device too.",
+    "on": "On for this device.",
+    "needsInstall": "On iPhone and iPad, add InoTooL to the home screen (Share → Add to Home Screen) to get notifications.",
+    "unsupported": "This browser can't receive notifications. Email still arrives.",
+    "denied": "Notifications are blocked in this browser. Allow them in the site settings.",
+    "error": "Couldn't change notifications. Try again."
   }
 }
