@@ -52,10 +52,7 @@ export async function correctLogAction(raw: unknown): Promise<CorrectResult> {
   const fields = await getTemplateFields(log.template_version_id)
   if (!fields) return { ok: false, error: 'generic' }
 
-  const saved =
-    typeof log.values === 'object' && log.values !== null && !Array.isArray(log.values)
-      ? log.values
-      : {}
+  const saved = typeof log.values === 'object' && !Array.isArray(log.values) ? log.values : {}
   const counter = fields.find((field) => field.type === 'number' && field.updatesHours)
   const merged = counter ? { ...values, [counter.id]: saved[counter.id] } : values
   const checked = checkLogValues(fields, merged)

@@ -38,9 +38,13 @@ test.describe('offline queue', () => {
     expect(await axeProblems(page)).toEqual([])
     expect(await overflowProblems(page)).toEqual([])
 
-    // The preview has no session: the send is refused and the log stays queued.
+    // The preview has no session: the send is refused and the log stays queued. Back online, the
+    // sync engine sends and refreshes the page, which can abort a navigation that starts at the
+    // same moment: retry it until it lands.
     await context.setOffline(false)
-    await page.goto('/dev/my-tasks')
+    await expect(async () => {
+      await page.goto('/dev/my-tasks')
+    }).toPass({ timeout: 30_000 })
     await expect(page.getByText('1 registo por enviar')).toBeVisible()
   })
 })
