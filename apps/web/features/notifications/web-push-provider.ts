@@ -1,6 +1,6 @@
 import 'server-only'
 
-import webpush, { WebPushError } from 'web-push'
+import { sendNotification, setVapidDetails, WebPushError } from 'web-push'
 
 import type { PushProvider, PushResult } from './provider'
 
@@ -26,11 +26,11 @@ export function createWebPushProvider(vapid: {
   publicKey: string
   privateKey: string
 }): PushProvider {
-  webpush.setVapidDetails(vapid.subject, vapid.publicKey, vapid.privateKey)
+  setVapidDetails(vapid.subject, vapid.publicKey, vapid.privateKey)
   return {
     async send(device, message) {
       try {
-        await webpush.sendNotification(
+        await sendNotification(
           { endpoint: device.endpoint, keys: { p256dh: device.p256dh, auth: device.auth } },
           JSON.stringify(message),
           { TTL: TTL_SECONDS, topic: message.tag.replace(/[^\w-]/g, '').slice(0, 32) },
