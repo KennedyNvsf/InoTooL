@@ -26,7 +26,14 @@ import { panelTriggerKey, readPanel, withPanel } from './panel-url'
  * URL changes (#77). A machine shows its health mark and the days to its next maintenance, and
  * opens its panel. Indents of 24 and 44 px are the drawn values.
  */
-export function MachineTree({ sectors }: { sectors: readonly FloorSector[] }) {
+export function MachineTree({
+  sectors,
+  basePath = '',
+}: {
+  sectors: readonly FloorSector[]
+  /** Where the tree's links go: the current page (Setores) by default, `/sectors` from elsewhere. */
+  basePath?: string
+}) {
   const t = useTranslations('shell')
   const params = useSearchParams()
   const panel = readPanel(params)
@@ -75,7 +82,7 @@ export function MachineTree({ sectors }: { sectors: readonly FloorSector[] }) {
               count={sectorMachines(sector).length}
               level="sector"
               active={inSector}
-              href={`?${new URLSearchParams({ sector: sector.id }).toString()}`}
+              href={`${basePath}?${new URLSearchParams({ sector: sector.id }).toString()}`}
               current={currentSector === sector.id && !currentArea}
             >
               {sector.areas.map((area) => {
@@ -90,17 +97,17 @@ export function MachineTree({ sectors }: { sectors: readonly FloorSector[] }) {
                     count={area.machines.length}
                     level="area"
                     active={inArea}
-                    href={`?${new URLSearchParams({ sector: sector.id, area: area.id }).toString()}`}
+                    href={`${basePath}?${new URLSearchParams({ sector: sector.id, area: area.id }).toString()}`}
                     current={currentSector === sector.id && currentArea === area.id}
                   >
                     {area.machines.map((machine) => (
                       <MachineLeaf
                         key={machine.id}
                         machine={machine}
-                        href={withPanel(areaParams(sector.id, area.id), {
+                        href={`${basePath}${withPanel(areaParams(sector.id, area.id), {
                           kind: 'machine',
                           machineId: machine.id,
-                        })}
+                        })}`}
                         selected={selected?.machine.id === machine.id}
                       />
                     ))}

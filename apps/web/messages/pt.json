@@ -195,7 +195,6 @@
       "myTasks": "As minhas tarefas",
       "myTasksShort": "Tarefas",
       "sectors": "Setores",
-      "tasks": "Tarefas",
       "guides": "Guias",
       "team": "Equipa",
       "profile": "Perfil",
@@ -206,17 +205,12 @@
       "overview": {
         "title": "Visão geral",
         "summary": "O estado de todas as máquinas num só sítio.",
-        "coming": "A visão geral do Team Lead chega no M5. Veja as máquinas em Setores."
+        "coming": "A visão geral de Consulta chega com o CO-01. Veja as máquinas em Setores."
       },
       "myTasks": {
         "title": "As minhas tarefas",
         "summary": "O que tem para fazer hoje e a seguir.",
         "coming": "A lista de tarefas do técnico chega no M4."
-      },
-      "tasks": {
-        "title": "Tarefas",
-        "summary": "Todas as tarefas da equipa.",
-        "coming": "A gestão de tarefas do Team Lead chega no M5."
       },
       "guides": {
         "title": "Guias",
@@ -942,5 +936,38 @@
     "iosBody": "No Safari, toque em Partilhar e depois em «Adicionar ao ecrã principal». Assim também pode receber notificações.",
     "install": "Instalar",
     "dismiss": "Agora não"
+  },
+  "overview": {
+    "title": "Visão geral",
+    "summary": "{machines, plural, one {# máquina} other {# máquinas}} em {sectors, plural, one {# setor} other {# setores}} · {overdue} em atraso · {dueSoon} a vencer",
+    "cards": {
+      "overdue": "Em atraso",
+      "due_soon": "A vencer",
+      "ok": "Em dia",
+      "no_plan": "Sem plano"
+    },
+    "cardNone": "Nenhuma máquina",
+    "cardOk": "Sem manutenção a vencer",
+    "cardMore": "{list} e mais {count}",
+    "map": "Mapa do piso",
+    "mapHint": "Todas as máquinas por setor e área. Abra uma para ver o estado e as tarefas.",
+    "mapEmpty": "Ainda não há máquinas. Crie setores e máquinas em Setores.",
+    "activity": "Atividade recente",
+    "activityEmpty": "Ainda não há atividade.",
+    "logged": "{who} registou {task}",
+    "loggedVoided": "{who} registou {task} (anulado)",
+    "note": "{who} adicionou uma nota",
+    "assigned": "{who} atribuiu {task} a {to}",
+    "hours": "{who} registou horas do contador: {reading} h",
+    "someone": "Alguém",
+    "attention": "Requer atenção",
+    "attentionHint": "Em atraso e a vencer, por urgência.",
+    "allTasks": "Todas as tarefas",
+    "allTasksHint": "Todas as tarefas abertas, por urgência.",
+    "seeAll": "Ver todas as tarefas",
+    "seeAttention": "Só as que requerem atenção",
+    "attentionEmpty": "Nada em atraso nem a vencer.",
+    "attentionEmptyBody": "Quando uma tarefa entrar no período de aviso, aparece aqui.",
+    "tasksEmpty": "Não há tarefas abertas."
   }
 }

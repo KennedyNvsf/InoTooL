@@ -195,7 +195,6 @@
       "myTasks": "My tasks",
       "myTasksShort": "Tasks",
       "sectors": "Sectors",
-      "tasks": "Tasks",
       "guides": "Guides",
       "team": "Team",
       "profile": "Profile",
@@ -206,17 +205,12 @@
       "overview": {
         "title": "Overview",
         "summary": "The state of every machine in one place.",
-        "coming": "The Team Lead overview arrives in M5. See the machines under Sectors."
+        "coming": "Consulta's overview arrives with CO-01. See the machines in Sectors."
       },
       "myTasks": {
         "title": "My tasks",
         "summary": "What you have to do today and next.",
         "coming": "The technician's task list arrives in M4."
-      },
-      "tasks": {
-        "title": "Tasks",
-        "summary": "Every task in the team.",
-        "coming": "Team Lead task management arrives in M5."
       },
       "guides": {
         "title": "Guides",
@@ -942,5 +936,38 @@
     "iosBody": "In Safari, tap Share, then «Add to Home Screen». That also lets you get notifications.",
     "install": "Install",
     "dismiss": "Not now"
+  },
+  "overview": {
+    "title": "Overview",
+    "summary": "{machines, plural, one {# machine} other {# machines}} in {sectors, plural, one {# sector} other {# sectors}} · {overdue} overdue · {dueSoon} due soon",
+    "cards": {
+      "overdue": "Overdue",
+      "due_soon": "Due soon",
+      "ok": "Up to date",
+      "no_plan": "No plan"
+    },
+    "cardNone": "No machines",
+    "cardOk": "No maintenance coming due",
+    "cardMore": "{list} and {count} more",
+    "map": "Floor map",
+    "mapHint": "Every machine by sector and area. Open one to see its state and tasks.",
+    "mapEmpty": "No machines yet. Create sectors and machines in Sectors.",
+    "activity": "Recent activity",
+    "activityEmpty": "No activity yet.",
+    "logged": "{who} logged {task}",
+    "loggedVoided": "{who} logged {task} (voided)",
+    "note": "{who} added a note",
+    "assigned": "{who} assigned {task} to {to}",
+    "hours": "{who} recorded counter hours: {reading} h",
+    "someone": "Someone",
+    "attention": "Needs attention",
+    "attentionHint": "Overdue and due soon, most urgent first.",
+    "allTasks": "All tasks",
+    "allTasksHint": "Every open task, most urgent first.",
+    "seeAll": "See all tasks",
+    "seeAttention": "Only what needs attention",
+    "attentionEmpty": "Nothing overdue or due soon.",
+    "attentionEmptyBody": "When a task enters its warning window, it shows here.",
+    "tasksEmpty": "No open tasks."
   }
 }

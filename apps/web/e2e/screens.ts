@@ -31,6 +31,10 @@ export const screens: readonly Screen[] = [
   { name: 'não fui eu · invalid link', path: '/nao-fui-eu' },
   // App shell (#7), behind sign-in from #23; static demo data until M3.
   { name: 'overview', path: '/', role: 'team_lead' },
+  { name: 'overview · all tasks', path: '/?tasks=all', role: 'team_lead' },
+  { name: 'overview (consulta)', path: '/', role: 'consulta' },
+  { name: 'overview · preview', path: '/dev/overview' },
+  { name: 'overview · preview empty', path: '/dev/overview?empty=1' },
   { name: 'my tasks', path: '/my-tasks', role: 'team_lead' },
   // Setores TL-08 / TL-09 and the Team Lead's forms from the database (#59).
   { name: 'sectors · overview', path: '/sectors', role: 'team_lead' },
@@ -119,7 +123,6 @@ export const screens: readonly Screen[] = [
     path: '/settings/models?model=00000000-0000-4000-8000-000000003001&tab=machines&edit=new-machine',
     role: 'team_lead',
   },
-  { name: 'tasks', path: '/tasks', role: 'team_lead' },
   { name: 'guides', path: '/guides', role: 'team_lead' },
   // As minhas tarefas (#89): the real page per role, and the preview with Figma data.
   { name: 'my tasks (técnico)', path: '/my-tasks', role: 'tecnico' },
