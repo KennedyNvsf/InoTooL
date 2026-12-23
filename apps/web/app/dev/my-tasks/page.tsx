@@ -7,6 +7,7 @@ import type { TemplateField } from '@inotool/validation'
 
 import { OfflineBanner } from '@/components/states/offline-banner'
 import { SyncBanner, SyncEngine } from '@/features/logs/sync-status'
+import { InstallBanner } from '@/features/pwa/install-banner'
 import { CorrectLogForm } from '@/features/tasks/correct-log-form'
 import { LogForm } from '@/features/tasks/log-form'
 import {
@@ -224,6 +225,7 @@ export default async function MyTasksPreviewPage({ searchParams }: PreviewProps)
         <SyncEngine personId="p1" />
         <OfflineBanner />
         <SyncBanner />
+        <InstallBanner />
         <PageHeader
           overline="Quarta-feira · 21 out 2026"
           title="As minhas tarefas"

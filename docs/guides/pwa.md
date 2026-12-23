@@ -81,3 +81,24 @@ Service workers (scope `/`) and Network › Offline. `next dev` doesn't register
   expiration; guides are shared content, not user data.
 - **Install prompt and push:** the worker already controls `/`; push handlers go in
   `service-worker/sw.ts`.
+
+## The install prompt (#97)
+
+`InstallBanner` (`features/pwa/install-banner.tsx`) leads the content in the app shell. It is
+the Banner pattern, because design request R2 isn't drawn yet (TD-039). What it offers comes from
+`installOffer` (`install-logic.ts`, unit-tested):
+
+| Where                                                                            | What it shows                                                                                   |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Chrome or Edge, Android or desktop, when the browser fires `beforeinstallprompt` | «Instale o InoTooL» with «Instalar», which opens the browser's own dialog                       |
+| Safari on iPhone and iPad (no prompt exists)                                     | How to add it: Partilhar → «Adicionar ao ecrã principal», which web push also needs there (#96) |
+| Already installed (`display-mode: standalone`), dismissed, or another browser    | Nothing                                                                                         |
+
+- **Catching the event early:** Chrome may fire `beforeinstallprompt` before React mounts, and
+  only once per page, so the module keeps it from the moment it loads (a small store read with
+  `useSyncExternalStore`). `preventDefault()` replaces Chrome's mini-infobar with our banner.
+- **Dismissing:** the close button («Agora não») stores `inotool:install-dismissed` in
+  `localStorage`: remembered per device, as the ticket asks, not per person. Installing also
+  hides it for good. To show it again on a device, clear that key.
+- **Banner close button:** `Banner` takes an optional `dismiss` (`label`, `onDismiss`), an
+  icon button with a 44 px target on touch.

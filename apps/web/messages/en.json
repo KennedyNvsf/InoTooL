@@ -935,5 +935,12 @@
     "unsupported": "This browser can't receive notifications. Email still arrives.",
     "denied": "Notifications are blocked in this browser. Allow them in the site settings.",
     "error": "Couldn't change notifications. Try again."
+  },
+  "install": {
+    "title": "Install InoTooL",
+    "promptBody": "It stays on your home screen and opens like an app, even with a weak connection.",
+    "iosBody": "In Safari, tap Share, then «Add to Home Screen». That also lets you get notifications.",
+    "install": "Install",
+    "dismiss": "Not now"
   }
 }
