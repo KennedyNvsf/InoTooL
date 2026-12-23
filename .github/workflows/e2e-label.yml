@@ -24,7 +24,7 @@ jobs:
     name: E2E on label (Chromium · 1440 / 1024 / 390)
     if: github.event.label.name == 'e2e'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup

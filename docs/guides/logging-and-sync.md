@@ -79,7 +79,9 @@ online or offline (ADR-008). The device sends a batch from its queue:
 }
 ```
 
-1. **Guards:** same-origin JSON only (a different `Origin` → 403; not JSON → 415), at most
+1. **Guards:** same-origin JSON only (an `Origin` whose host isn't the request's host → 403,
+   `lib/security/same-origin.ts`; not `request.url`, whose host can differ behind the server, #98;
+   not JSON → 415), at most
    512 KB, a signed-in person (401 otherwise), the batch shape (`syncBatchSchema` in
    `@inotool/validation`, at most 50 logs).
 2. **Order:** logs are applied one by one in the order the work was done (`recordedAt`; ties

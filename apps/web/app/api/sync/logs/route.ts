@@ -6,6 +6,7 @@ import { syncBatchSchema } from '@inotool/validation'
 import { APP_SESSION_COOKIE } from '@/features/auth/cookies'
 import { syncLogs } from '@/features/logs/sync-server'
 import { getCurrentPerson } from '@/lib/auth/current-person'
+import { isSameOrigin } from '@/lib/security/same-origin'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 
 /** A full batch of 50 logs with notes fits well within this. */
@@ -18,8 +19,7 @@ const MAX_BODY_BYTES = 512 * 1024
  * recorded order. Guide: docs/guides/logging-and-sync.md
  */
 export async function POST(request: Request): Promise<Response> {
-  const origin = request.headers.get('origin')
-  if (origin && origin !== new URL(request.url).origin) {
+  if (!isSameOrigin(request.headers)) {
     return Response.json({ error: 'forbidden' }, { status: 403 })
   }
   if (!request.headers.get('content-type')?.startsWith('application/json')) {
