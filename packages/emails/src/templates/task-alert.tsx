@@ -16,6 +16,8 @@ export const taskAlertPayload = z.object({
   dueAt: instant.nullable(),
   dueHours: z.number().nullable(),
   assignedBy: z.string().max(120).nullable(),
+  /** The Team Lead's note when assigning (#111); absent in rows written before it. */
+  note: z.string().max(500).nullish(),
 })
 
 export type TaskAlertPayload = z.infer<typeof taskAlertPayload>
@@ -75,7 +77,7 @@ export function taskUrl(appUrl: string, taskId: string): string {
 /**
  * N-01 Nova tarefa (Figma `71:15`), and the «A vencer» / «Em atraso» emails with N-02's subject
  * and preview (`71:51`). Only N-01 is drawn, so the other two reuse its layout with their own
- * overline and intro (TD-037). No «Nota» row yet: task notes arrive with TL-04 (M5).
+ * overline and intro (TD-037). The «Nota» row shows the Team Lead's note when there is one (#111).
  */
 export function TaskAlertEmail({ kind, locale, recipientName, appUrl, ...data }: Props) {
   const copy = messages[locale].task
@@ -106,6 +108,7 @@ export function TaskAlertEmail({ kind, locale, recipientName, appUrl, ...data }:
           { label: copy.machine, value: data.machineLabel, mono: true },
           { label: copy.plan, value: intervalText(locale, data) },
           { label: copy.due, value: due, mono: true },
+          ...(data.note ? [{ label: copy.noteLabel, value: data.note }] : []),
         ]}
       />
       <EmailButton href={taskUrl(appUrl, data.taskId)}>{copy.open}</EmailButton>

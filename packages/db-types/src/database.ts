@@ -294,6 +294,55 @@ export type Database = {
           },
         ]
       }
+      machine_notes: {
+        Row: {
+          author_id: string | null
+          body: string
+          created_at: string
+          done_at: string | null
+          id: string
+          machine_id: string
+          remind_at: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string | null
+          body: string
+          created_at?: string
+          done_at?: string | null
+          id?: string
+          machine_id: string
+          remind_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string | null
+          body?: string
+          created_at?: string
+          done_at?: string | null
+          id?: string
+          machine_id?: string
+          remind_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'machine_notes_author_id_fkey'
+            columns: ['author_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'machine_notes_machine_id_fkey'
+            columns: ['machine_id']
+            isOneToOne: false
+            referencedRelation: 'machines'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       machine_templates: {
         Row: {
           created_at: string
@@ -986,7 +1035,10 @@ export type Database = {
       }
       tasks: {
         Row: {
+          assigned_at: string | null
+          assigned_by: string | null
           assigned_to: string | null
+          assignment_note: string | null
           closed_at: string | null
           created_at: string
           cycle_start_at: string
@@ -1005,7 +1057,10 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          assigned_at?: string | null
+          assigned_by?: string | null
           assigned_to?: string | null
+          assignment_note?: string | null
           closed_at?: string | null
           created_at?: string
           cycle_start_at: string
@@ -1023,7 +1078,10 @@ export type Database = {
           warn_hours?: number | null
         }
         Update: {
+          assigned_at?: string | null
+          assigned_by?: string | null
           assigned_to?: string | null
+          assignment_note?: string | null
           closed_at?: string | null
           created_at?: string
           cycle_start_at?: string
@@ -1041,6 +1099,13 @@ export type Database = {
           warn_hours?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: 'tasks_assigned_by_fkey'
+            columns: ['assigned_by']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
           {
             foreignKeyName: 'tasks_assigned_to_fkey'
             columns: ['assigned_to']
@@ -1145,6 +1210,10 @@ export type Database = {
     }
     Functions: {
       archive_machine: { Args: { p_machine_id: string }; Returns: undefined }
+      assign_task: {
+        Args: { p_assignee: string; p_note?: string; p_task_id: string }
+        Returns: undefined
+      }
       can_delete_machine: { Args: { p_machine_id: string }; Returns: boolean }
       claim_notifications: {
         Args: { p_lease?: string; p_limit?: number; p_max_attempts?: number }

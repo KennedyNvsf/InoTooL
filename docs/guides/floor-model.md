@@ -381,7 +381,40 @@ model.
 (upload, a fake PDF refused, plan link, signed link, técnico read-only, removal). Preview without
 Supabase: `/dev/guides` (`?guide=`, `?edit=new | <id>`, `?model=`, `?type=`, `?as=tecnico`).
 
+## Assignment, task notes and machine notes (#111)
+
+Migration `20261224100000_assignment_and_notes.sql`. Screens come in M5 (TL-02 #114, TL-04 #115).
+
+**Assigning** goes through `assign_task(task, person, note?)` only (tasks have no write grants):
+
+- Team Lead only (`42501` otherwise).
+- The task must be open (`22023 task_closed`).
+- The person must be an active técnico with access to the machine's sector
+  (`22023 assignee_not_allowed`): the same people who could log it from «No meu setor».
+- The note is trimmed, up to 500 characters (`22023 note_too_long`).
+- Sets `assigned_to`, `assigned_by`, `assigned_at` and `assignment_note`. Unassigning (`null`)
+  clears all four; a constraint keeps «by whom» and the note from outliving the assignee.
+
+The #95 trigger then queues N-01 (and push, #96). `task_email_payload` now carries `note`, shown
+as N-01's «Nota» row; push keeps N-03's text, which has no note. Reassigning to the same person
+sends nothing; to someone new, N-01 goes to them only.
+
+**Machine notes** (`machine_notes`): a note or a reminder (`remind_at`) on a machine, with its
+author. Done or no longer relevant: `done_at`, kept out of the list but not deleted.
+
+|       | Team Lead          | Técnico with the sector | Other técnico | Consulta |
+| ----- | ------------------ | ----------------------- | ------------- | -------- |
+| Read  | Yes                | Yes                     | No            | Yes      |
+| Write | Yes, as themselves | No                      | No            | No       |
+
+Who writes is brief §3's [A] assumption: Q3 is still open with INOVAFIL. If técnicos may add
+notes, add an insert policy for them with the sector check. Reminders send nothing: brief §11
+has no reminder event.
+
 ## Tests
+
+- `supabase/tests/database/210_assignment_and_notes.test.sql`: who assigns and to whom, the
+  note in N-01, unassigning, closed tasks, and notes read and written by role and sector.
 
 - `supabase/tests/database/100_templates_and_plans.test.sql`: reads and writes per role, version
   numbering and immutability, plan interval rules.
