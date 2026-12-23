@@ -205,6 +205,19 @@ describe('task emails', () => {
     expect(en.subject).toBe('Overdue · Lubrificação dos fusos · F2 · Cont4')
   })
 
+  it("shows the Team Lead's note as the «Nota» row when there is one", async () => {
+    const note = 'Verificar também o fuso 112 (ruído reportado por A. Martins).'
+    const withNote = await renderEmail(
+      'task_assigned',
+      { ...task, note },
+      { ...context, locale: 'pt' },
+    )
+    expect(withNote.text).toContain('Nota')
+    expect(withNote.text).toContain(note)
+    const without = await renderEmail('task_assigned', task, { ...context, locale: 'en' })
+    expect(without.text).not.toContain('Note')
+  })
+
   it('refuses a task payload without a task id', async () => {
     await expect(
       renderEmail('task_overdue', { ...task, taskId: 'x' }, { ...context, locale: 'pt' }),

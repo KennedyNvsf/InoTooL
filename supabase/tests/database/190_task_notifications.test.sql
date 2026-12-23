@@ -58,7 +58,7 @@ select is(pg_temp.sent('task_assigned', 'dededede-0000-4000-8000-00000000000a', 
 select is(
   (select payload - 'taskId' - 'dueAt' from public.notifications
    where event = 'task_assigned' and recipient_id = 'dededede-0000-4000-8000-00000000000a'),
-  '{"title": "Limpeza NT", "machineLabel": "NTA · NT1", "intervalDays": 30, "intervalHours": null, "dueHours": null, "assignedBy": "Team Lead NT"}'::jsonb,
+  '{"title": "Limpeza NT", "machineLabel": "NTA · NT1", "intervalDays": 30, "intervalHours": null, "dueHours": null, "assignedBy": "Team Lead NT", "note": null}'::jsonb,
   'the payload has the task, machine with its area, interval and who assigned it');
 select ok(
   (select (payload ->> 'dueAt') is not null from public.notifications
