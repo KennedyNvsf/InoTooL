@@ -135,6 +135,28 @@ The self-test runs once (desktop Chromium) on fixture pages built with `setConte
 check stops catching its violation, the self-test fails before the harness can pass a broken
 screen.
 
+## The M4 worker flow (#98)
+
+`e2e/m4-worker-flow.spec.ts` is M4's exit criterion (brief §26), on the 390 Chromium project
+only (it writes to the database):
+
+1. **Assignment.** The open «Limpeza e afinação» task on F1 · Lam2 is assigned to João with the
+   secret key, as TL-04 will do in M5. The database trigger queues N-01 (#95); the test renders
+   it from that payload and checks the subject and the «Abrir tarefa» link.
+2. **Online.** João opens the task from the email's link, ticks «Cilindros limpos», saves, and
+   sees «Manutenção registada»; the log is in the database.
+3. **Offline.** Same on F2 · Lam1 with the connection off: «Guardado neste dispositivo», «1
+   registo por enviar», nothing on the server. Back online, the sync engine sends it and the
+   counter goes.
+
+Each run closes the two tasks, and the next cycle opens new ones, so it can run again on the same
+database.
+
+**By hand on staging (needs Resend):** the email reaching the test inbox. Assign a task to a
+técnico on staging (until TL-04, in the Supabase table editor), wait for the 5-minute backstop
+or call the dispatcher, and check the NortBrand test inbox for «Nova tarefa · …». Record the
+result in the milestone's PR.
+
 ## Running
 
 ```bash

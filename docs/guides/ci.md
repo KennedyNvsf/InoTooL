@@ -69,6 +69,9 @@ and appends `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
 `SUPABASE_SECRET_KEY` and `E2E_SUPABASE=1` to `$GITHUB_ENV`. Those are the local stack's
 well-known development keys, not secrets. Supabase is stopped afterwards, even on failure.
 
+Both e2e jobs time out after 35 minutes (raised in #98: the full run took about 22 minutes at
+the end of M4, against the earlier 20 and 25).
+
 ## E2E environment
 
 The server validates its environment at startup. Playwright's `webServer` supplies obviously
