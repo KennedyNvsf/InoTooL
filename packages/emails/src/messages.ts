@@ -62,6 +62,41 @@ export const messages = {
         `Se um registo não foi feito por ${person}, corrija-o. A correção fica no histórico da máquina.`,
       footer: (person: string) => `Recebe este email porque é Team Lead de ${person}.`,
     },
+    task: {
+      machine: 'Máquina',
+      plan: 'Plano',
+      due: 'Prazo',
+      open: 'Abrir tarefa',
+      note: 'Os guias da máquina (PDF e vídeo) estão na tarefa.',
+      every: (interval: string) => `A cada ${interval}`,
+      days: (n: number) => (n === 1 ? '1 dia' : `${n} dias`),
+      or: (a: string, b: string) => `${a} ou ${b}`,
+      assigned: {
+        subject: (task: string, machine: string) => `Nova tarefa · ${task} · ${machine}`,
+        preview: (due: string, by: string | null) =>
+          by ? `Prazo ${due}. Atribuída por ${by}.` : `Prazo ${due}.`,
+        overline: 'Nova tarefa',
+        intro: (name: string, by: string | null, machine: string) =>
+          by
+            ? `Olá ${name}, ${by} atribuiu-lhe uma tarefa de manutenção na máquina ${machine}.`
+            : `Olá ${name}, foi-lhe atribuída uma tarefa de manutenção na máquina ${machine}.`,
+      },
+      dueSoon: {
+        subject: (when: string, task: string, machine: string) =>
+          `Vence ${when} · ${task} · ${machine}`,
+        preview: 'Abra a tarefa para ver o guia e registar.',
+        overline: 'A vencer',
+        intro: (name: string, machine: string) =>
+          `Olá ${name}, esta tarefa na máquina ${machine} está a vencer.`,
+      },
+      overdue: {
+        subject: (task: string, machine: string) => `Em atraso · ${task} · ${machine}`,
+        preview: (since: string) => `Desde ${since}. Se já foi feita, registe-a.`,
+        overline: 'Em atraso',
+        intro: (name: string, machine: string) =>
+          `Olá ${name}, esta tarefa na máquina ${machine} passou o prazo. Se já foi feita, registe-a.`,
+      },
+    },
   },
   en: {
     htmlLang: 'en-GB',
@@ -118,6 +153,41 @@ export const messages = {
         `If a log wasn't made by ${person}, correct it. The correction stays in the machine's history.`,
       footer: (person: string) =>
         `You're receiving this email because you're ${person}'s Team Lead.`,
+    },
+    task: {
+      machine: 'Machine',
+      plan: 'Plan',
+      due: 'Due',
+      open: 'Open task',
+      note: "The machine's guides (PDF and video) are in the task.",
+      every: (interval: string) => `Every ${interval}`,
+      days: (n: number) => (n === 1 ? '1 day' : `${n} days`),
+      or: (a: string, b: string) => `${a} or ${b}`,
+      assigned: {
+        subject: (task: string, machine: string) => `New task · ${task} · ${machine}`,
+        preview: (due: string, by: string | null) =>
+          by ? `Due ${due}. Assigned by ${by}.` : `Due ${due}.`,
+        overline: 'New task',
+        intro: (name: string, by: string | null, machine: string) =>
+          by
+            ? `Hello ${name}, ${by} assigned you a maintenance task on machine ${machine}.`
+            : `Hello ${name}, you've been assigned a maintenance task on machine ${machine}.`,
+      },
+      dueSoon: {
+        subject: (when: string, task: string, machine: string) =>
+          `Due ${when} · ${task} · ${machine}`,
+        preview: 'Open the task to see the guide and log it.',
+        overline: 'Due soon',
+        intro: (name: string, machine: string) =>
+          `Hello ${name}, this task on machine ${machine} is due soon.`,
+      },
+      overdue: {
+        subject: (task: string, machine: string) => `Overdue · ${task} · ${machine}`,
+        preview: (since: string) => `Since ${since}. If it's done, log it.`,
+        overline: 'Overdue',
+        intro: (name: string, machine: string) =>
+          `Hello ${name}, this task on machine ${machine} is past its deadline. If it's done, log it.`,
+      },
     },
   },
 } as const

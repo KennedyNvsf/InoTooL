@@ -3,6 +3,7 @@ import 'server-only'
 import { after } from 'next/server'
 
 import type { Json } from '@inotool/db-types'
+import { lisbonDate, lisbonWallTime } from '@inotool/domain'
 import type { EmailEvent } from '@inotool/emails'
 
 import { getPublicEnv } from '@/lib/env/public'
@@ -46,6 +47,17 @@ function createOutboxStore(): OutboxStore {
         ...(retryAt ? { p_retry_at: retryAt.toISOString() } : {}),
       })
       if (error) throw new Error(`fail_notification failed: ${error.message}`)
+    },
+    async sentToday() {
+      // Since 00:00 Lisbon: Resend's day for this account (brief §12).
+      const { count, error } = await db
+        .from('notifications')
+        .select('id', { count: 'exact', head: true })
+        .eq('channel', 'email')
+        .eq('status', 'sent')
+        .gte('sent_at', lisbonWallTime(lisbonDate(new Date()), 0).toISOString())
+      if (error) throw new Error(`sent-today count failed: ${error.message}`)
+      return count ?? 0
     },
   }
 }

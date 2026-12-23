@@ -1,3 +1,4 @@
+import { addDays, lisbonDate, lisbonWallTime } from '@inotool/domain'
 import { EmailTemplateError, isEmailEvent, renderEmail, type EmailLocale } from '@inotool/emails'
 
 import { resolveRecipient, type DeliveryPolicy } from './delivery'
@@ -21,6 +22,21 @@ export type OutboxStore = {
   claim: (limit: number) => Promise<ClaimedNotification[]>
   complete: (id: string, providerMessageId: string) => Promise<void>
   fail: (id: string, error: string, retryAt: Date | null) => Promise<void>
+  /** Emails sent since 00:00 Lisbon. */
+  sentToday: () => Promise<number>
+}
+
+/**
+ * Resend Free sends 100 emails a day (brief §12, §24). At the cap the dispatcher holds emails
+ * until the next Lisbon day instead of letting Resend refuse them; at the warning level it logs
+ * once per run, so the count shows in the logs before the cap is reached.
+ */
+export const DAILY_EMAIL_CAP = 100
+export const DAILY_EMAIL_WARNING = 80
+
+/** 00:05 Lisbon tomorrow: just after the provider's day resets. */
+export function nextEmailDay(now: Date): Date {
+  return new Date(lisbonWallTime(addDays(lisbonDate(now), 1), 0).getTime() + 5 * 60_000)
 }
 
 export type DispatchDeps = {
@@ -33,9 +49,18 @@ export type DispatchDeps = {
   render?: typeof renderEmail
 }
 
-export type DispatchSummary = { claimed: number; sent: number; retrying: number; failed: number }
+export type DispatchSummary = {
+  claimed: number
+  sent: number
+  retrying: number
+  failed: number
+  /** Held until tomorrow because the daily cap was reached. */
+  deferred: number
+  /** Emails sent today, after this run. */
+  sentToday: number
+}
 
-type Outcome = 'sent' | 'retrying' | 'failed'
+type Outcome = 'sent' | 'retrying' | 'failed' | 'deferred'
 
 /**
  * Claims due notifications and sends each once. The claim is atomic in the database, so
@@ -47,12 +72,36 @@ export async function dispatchPending(
   { limit = 20 }: { limit?: number } = {},
 ): Promise<DispatchSummary> {
   const claimed = await deps.store.claim(limit)
-  const summary: DispatchSummary = { claimed: claimed.length, sent: 0, retrying: 0, failed: 0 }
+  const summary: DispatchSummary = {
+    claimed: claimed.length,
+    sent: 0,
+    retrying: 0,
+    failed: 0,
+    deferred: 0,
+    sentToday: claimed.length > 0 ? await deps.store.sentToday() : 0,
+  }
+  let warned = false
 
   // One at a time: Resend Free allows 2 requests a second, and batches are small.
   for (const notification of claimed) {
+    if (notification.channel === 'email' && summary.sentToday >= DAILY_EMAIL_CAP) {
+      await deps.store.fail(
+        notification.id,
+        `Daily email cap (${String(DAILY_EMAIL_CAP)}) reached; sent tomorrow`,
+        nextEmailDay(deps.now()),
+      )
+      summary.deferred += 1
+      continue
+    }
     const outcome = await deliver(notification, deps)
     summary[outcome] += 1
+    if (outcome === 'sent') summary.sentToday += 1
+    if (!warned && summary.sentToday >= DAILY_EMAIL_WARNING) {
+      warned = true
+      console.warn(
+        `[notifications] ${String(summary.sentToday)} emails sent today (cap ${String(DAILY_EMAIL_CAP)})`,
+      )
+    }
   }
   return summary
 }

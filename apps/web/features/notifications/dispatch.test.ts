@@ -2,7 +2,9 @@ import { EmailTemplateError } from '@inotool/emails'
 import { describe, expect, it, vi } from 'vitest'
 
 import {
+  DAILY_EMAIL_CAP,
   dispatchPending,
+  nextEmailDay,
   type ClaimedNotification,
   type DispatchDeps,
   type OutboxStore,
@@ -27,12 +29,13 @@ function notification(overrides: Partial<ClaimedNotification> = {}): ClaimedNoti
 }
 
 /** An in-memory outbox whose claim hands each row out once, like `for update skip locked`. */
-function memoryStore(rows: ClaimedNotification[]) {
+function memoryStore(rows: ClaimedNotification[], sentToday = 0) {
   const queue = [...rows]
   const store = {
     claim: vi.fn((limit: number) => Promise.resolve(queue.splice(0, limit))),
     complete: vi.fn(() => Promise.resolve()),
     fail: vi.fn(() => Promise.resolve()),
+    sentToday: vi.fn(() => Promise.resolve(sentToday)),
   } satisfies OutboxStore
   return store
 }
@@ -63,7 +66,14 @@ describe('dispatchPending', () => {
     const provider = okProvider()
     const summary = await dispatchPending(deps(store, provider))
 
-    expect(summary).toEqual({ claimed: 1, sent: 1, retrying: 0, failed: 0 })
+    expect(summary).toEqual({
+      claimed: 1,
+      sent: 1,
+      retrying: 0,
+      failed: 0,
+      deferred: 0,
+      sentToday: 1,
+    })
     const message = provider.send.mock.calls[0]?.[0]
     expect(message).toMatchObject({
       to: 'inbox@example.test',
@@ -117,7 +127,14 @@ describe('dispatchPending', () => {
     }
     const summary = await dispatchPending(deps(store, provider))
 
-    expect(summary).toEqual({ claimed: 1, sent: 0, retrying: 1, failed: 0 })
+    expect(summary).toEqual({
+      claimed: 1,
+      sent: 0,
+      retrying: 1,
+      failed: 0,
+      deferred: 0,
+      sentToday: 0,
+    })
     expect(store.fail).toHaveBeenCalledWith('n-1', 'timeout', new Date('2026-12-05T10:05:00Z'))
   })
 
@@ -161,5 +178,39 @@ describe('dispatchPending', () => {
       Promise.reject(new EmailTemplateError('no template'))
     const summary = await dispatchPending(deps(store, okProvider(), { render }))
     expect(summary.failed).toBe(1)
+  })
+})
+
+describe('the daily email cap', () => {
+  it('holds emails until 00:05 Lisbon tomorrow once the cap is reached', async () => {
+    const store = memoryStore([notification(), notification({ id: 'n-2' })], DAILY_EMAIL_CAP - 1)
+    const provider = okProvider()
+    const summary = await dispatchPending(deps(store, provider))
+    expect(provider.send).toHaveBeenCalledTimes(1)
+    expect(summary).toMatchObject({ sent: 1, deferred: 1, sentToday: DAILY_EMAIL_CAP })
+    expect(store.fail).toHaveBeenCalledWith(
+      'n-2',
+      expect.stringContaining('Daily email cap'),
+      new Date('2026-12-06T00:05:00Z'),
+    )
+  })
+
+  it('warns once when the day passes the warning level', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const store = memoryStore([notification(), notification({ id: 'n-2' })], 79)
+    await dispatchPending(deps(store, okProvider()))
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn.mock.calls[0]?.[0]).toContain('80 emails sent today')
+    warn.mockRestore()
+  })
+
+  it('does not read the count when nothing is due', async () => {
+    const store = memoryStore([])
+    await dispatchPending(deps(store, okProvider()))
+    expect(store.sentToday).not.toHaveBeenCalled()
+  })
+
+  it('finds the next Lisbon day across summer time', () => {
+    expect(nextEmailDay(new Date('2026-07-01T23:30:00Z'))).toEqual(new Date('2026-07-02T23:05:00Z'))
   })
 })

@@ -77,7 +77,8 @@ React Email, from Figma N-01 `71:15`:
   don't support CSS variables.
 - **Copy:** PT and EN in `messages.ts`.
 - **Templates so far:** `test_email`; `new_device` (N-04 `172:27`) and `unrecognised_sign_in`
-  (N-06 `172:74`) from #25 (flow in `docs/guides/auth.md`). N-04 can't be turned off, so its
+  (N-06 `172:74`) from #25 (flow in `docs/guides/auth.md`); `task_assigned` (N-01 `71:15`),
+  `task_due_soon` and `task_overdue` from #95 (one template, `templates/task-alert.tsx`). N-04 can't be turned off, so its
   footer says so instead of pointing to the notification settings.
 - **Rendering:** `renderEmail(event, payload, context)` validates the payload with the template's
   Zod schema and returns the subject, HTML and plain text.
@@ -92,6 +93,36 @@ React Email, from Figma N-01 `71:15`:
 4. Test it in `render.test.ts` (PT and EN).
 5. Call `enqueueEmail({ event, dedupeKey, recipientId, payload })` where the event happens,
    with a dedupe key that names the event (e.g. `new_device:<session id>`).
+
+## Task emails (#95)
+
+Written by the database, not the app: a trigger on `public.tasks` (`private.tasks_notify`,
+migration `20261223100000_task_notifications.sql`) enqueues them in the same transaction as the
+change, whoever makes it (TL-04 assignment in M5, the 15-minute recompute, the 06:00 sweep).
+
+| Event           | When                                                                     | To                                                 | Dedupe key                      |
+| --------------- | ------------------------------------------------------------------------ | -------------------------------------------------- | ------------------------------- |
+| `task_assigned` | An open task gets a new assignee (not when someone assigns themselves)   | The assignee                                       | `task_assigned:<task>:<person>` |
+| `task_due_soon` | An open task enters «a vencer», or reaches «due» straight from scheduled | The assignee                                       | `task_due_soon:<task>`          |
+| `task_overdue`  | It becomes «em atraso»                                                   | The assignee, and a copy to every active Team Lead | `task_overdue:<task>`           |
+
+- **Unassigned tasks** send no due-soon email and only the Team Lead copy when overdue. The
+  técnicos with sector access see them in «No meu setor», and emailing everyone would pass the
+  daily cap (brief §24). To confirm with the client (TD-037).
+- **Who is skipped:** deactivated people and anyone with `notification_prefs.email_enabled =
+false` (the N-01 footer points to Perfil → Notificações).
+- **Payload** (`private.task_email_payload`): task id, title (the plan's name), «F2 · Cont4»,
+  interval days and hours, deadline date and hours, and who assigned it. The template validates
+  it with Zod; the button opens `/my-tasks?panel=task&task=<id>`.
+- **Sending:** the rows are written by SQL, so the pg_cron backstop sends them within 5 minutes.
+
+## The daily cap
+
+Resend Free sends 100 emails a day. Before sending, the dispatcher counts the emails sent since
+00:00 Lisbon. At 100 it doesn't call Resend: it holds each email until 00:05 Lisbon the next day
+(`nextEmailDay`). At 80 it logs `[notifications] N emails sent today (cap 100)` once per run.
+The dispatcher route returns the count (`sentToday`) and how many were held (`deferred`), so the
+number can be checked from the logs or by calling the route.
 
 ## Setting up an environment
 
@@ -127,5 +158,6 @@ These are done by the lead, once per environment. They need approval (secrets, r
 ## Volumes
 
 Resend Free allows 3,000 emails a month and 100 a day. With about 20 técnicos, a busy day can
-approach 100 (brief §24). Quota failures retry hourly instead of being dropped. The plan is
+approach 100 (brief §24). The dispatcher holds emails at 100 until the next day (see «The daily
+cap»); a quota refusal from Resend still retries hourly instead of being dropped. The plan is
 reviewed on 15 January 2027.

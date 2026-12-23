@@ -5,12 +5,24 @@ import type { z } from 'zod'
 import type { EmailEvent } from './index'
 import type { EmailLocale } from './messages'
 import { NewDeviceEmail, newDevicePayload, newDeviceSubject } from './templates/new-device'
+import {
+  TaskAlertEmail,
+  taskAlertPayload,
+  taskAlertSubject,
+  type TaskAlertKind,
+} from './templates/task-alert'
 import { TestEmail, testEmailPayload, testEmailSubject } from './templates/test-email'
 import {
   UnrecognisedSignInEmail,
   unrecognisedSignInPayload,
   unrecognisedSignInSubject,
 } from './templates/unrecognised-sign-in'
+
+const TASK_KIND = {
+  task_assigned: 'assigned',
+  task_due_soon: 'dueSoon',
+  task_overdue: 'overdue',
+} as const satisfies Record<string, TaskAlertKind>
 
 export type RenderContext = {
   locale: EmailLocale
@@ -42,7 +54,7 @@ async function toEmail(subject: string, element: ReactElement): Promise<Rendered
 
 /**
  * Renders the email for an outbox row. The payload comes from the database as JSON, so each
- * template validates its own. Task alerts (M4) are added here when they land.
+ * template validates its own.
  */
 export async function renderEmail(
   event: EmailEvent,
@@ -71,7 +83,14 @@ export async function renderEmail(
     }
     case 'task_assigned':
     case 'task_due_soon':
-    case 'task_overdue':
+    case 'task_overdue': {
+      const kind = TASK_KIND[event]
+      const data = parse(event, taskAlertPayload, payload)
+      return toEmail(
+        taskAlertSubject(kind, locale, data),
+        <TaskAlertEmail kind={kind} {...context} {...data} />,
+      )
+    }
     case 'log_voided':
       throw new EmailTemplateError(`No email template for ${event} yet`)
   }
