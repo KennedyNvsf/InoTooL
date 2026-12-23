@@ -1,6 +1,7 @@
 import { lisbonDate, type HealthState } from '@inotool/domain'
 
 import type { Assignee } from '@/features/floor/types'
+import type { TemplateField } from '@inotool/validation'
 
 /**
  * «As minhas tarefas» (TC-02 / TC-07 / TC-08, #89): the open tasks a técnico is meant to do,
@@ -127,9 +128,32 @@ export type LogSummary = {
   /** The other values with their field labels and units, in field order. */
   values: { label: string; value: string }[]
   isExtra: boolean
+  /** Whether this person may correct the log (TC-14), and until when if only the 24 h window allows it. */
+  correction: { until: string | null } | null
   /** The cycle the log opened, if any. */
   next: { status: OpenTaskStatus; dueAt: string | null; dueHours: number | null } | null
 }
+
+/** A saved log as the correction form (TC-14, #94) needs it. */
+export type LogCorrectionDraft = {
+  id: string
+  taskId: string
+  machineLabel: string
+  title: string
+  fields: TemplateField[]
+  /** The values as saved, by field id. */
+  values: Record<string, unknown>
+  notes: string | null
+  durationMinutes: number | null
+  recordedAt: string
+  hours: number | null
+  /** The machine's reading before this log, for the counter's «Anterior» line. */
+  previousReading: { reading: number; readAt: string } | null
+  until: string | null
+}
+
+/** The correction form's id: the footer's «Guardar correção» submits it. */
+export const CORRECT_FORM_ID = 'correct-form'
 
 /** The log form's id: the panel footer's «Guardar registo» submits it (`form` attribute). */
 export const LOG_FORM_ID = 'log-form'

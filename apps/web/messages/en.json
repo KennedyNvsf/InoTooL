@@ -906,7 +906,22 @@
     "queuedTitle": "Saved on this device",
     "queuedBody": "We'll send it automatically when there's a connection. For you, the task is already done.",
     "notSent": "Not sent yet",
-    "errorStorage": "This device couldn't store the log. Try again; if it keeps failing, tell the Team Lead."
+    "errorStorage": "This device couldn't store the log. Try again; if it keeps failing, tell the Team Lead.",
+    "correct": "Correct",
+    "correctTitle": "Correct log",
+    "correctUntil": "You can correct it until {date} at {time}",
+    "correctIntro": "The original version stays in the machine's history, with the time of the correction.",
+    "reason": "Reason for the correction",
+    "reasonHelp": "Required. Kept in the history with the correction.",
+    "before": "Before: {value}",
+    "beforeEmpty": "Before: no value",
+    "lockedHelp": "Can't be corrected here: it changes the deadlines. Talk to the Team Lead.",
+    "cancel": "Cancel",
+    "saveCorrection": "Save correction",
+    "corrected": "Log corrected",
+    "errorReason": "Write the reason for the correction (3 characters at least).",
+    "errorCorrectForbidden": "You can no longer correct this log. Talk to the Team Lead.",
+    "errorCorrectOffline": "No connection. A correction needs the network: try again when it is back."
   },
   "sync": {
     "pendingTitle": "{count, plural, one {# log not sent yet} other {# logs not sent yet}}",

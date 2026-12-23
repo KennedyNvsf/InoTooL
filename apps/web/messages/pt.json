@@ -906,7 +906,22 @@
     "queuedTitle": "Guardado neste dispositivo",
     "queuedBody": "Enviamos automaticamente quando houver ligação. Para si, a tarefa já está concluída.",
     "notSent": "Por enviar",
-    "errorStorage": "Este dispositivo não conseguiu guardar o registo. Tente de novo; se continuar, avise o Team Lead."
+    "errorStorage": "Este dispositivo não conseguiu guardar o registo. Tente de novo; se continuar, avise o Team Lead.",
+    "correct": "Corrigir",
+    "correctTitle": "Corrigir registo",
+    "correctUntil": "Pode corrigir até {date} às {time}",
+    "correctIntro": "A versão original fica no histórico da máquina, com a hora da correção.",
+    "reason": "Motivo da correção",
+    "reasonHelp": "Obrigatório. Fica no histórico junto à correção.",
+    "before": "Antes: {value}",
+    "beforeEmpty": "Antes: sem valor",
+    "lockedHelp": "Não se corrige aqui: altera os prazos. Fale com o Team Lead.",
+    "cancel": "Cancelar",
+    "saveCorrection": "Guardar correção",
+    "corrected": "Registo corrigido",
+    "errorReason": "Escreva o motivo da correção (3 caracteres no mínimo).",
+    "errorCorrectForbidden": "Já não pode corrigir este registo. Fale com o Team Lead.",
+    "errorCorrectOffline": "Sem ligação. A correção precisa de rede: tente de novo quando voltar."
   },
   "sync": {
     "pendingTitle": "{count, plural, one {# registo por enviar} other {# registos por enviar}}",

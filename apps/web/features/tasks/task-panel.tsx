@@ -1,4 +1,4 @@
-import { BookOpen, Check, ClipboardPen } from 'lucide-react'
+import { BookOpen, Check, ClipboardPen, PencilLine } from 'lucide-react'
 import type { Route } from 'next'
 import Link from 'next/link'
 import { getLocale, getTranslations } from 'next-intl/server'
@@ -13,7 +13,7 @@ import { formatHours, formatShortDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 import { LogFormActions } from './queued-done'
-import { taskHealth, type LogSummary, type TaskDetail } from './types'
+import { CORRECT_FORM_ID, taskHealth, type LogSummary, type TaskDetail } from './types'
 
 /** «Lubrificação dos fusos» · «F2 · Cont4 · A cada 90 dias». */
 export async function taskPanelHeading(task: TaskDetail) {
@@ -204,7 +204,14 @@ export function LogFormFooter({
  * TC-06 (Figma 64:728, #91): «Manutenção registada», the machine's next deadline, and the log as
  * saved. An extra log (the task was already closed by another device) says so instead.
  */
-export async function LogDoneBody({ log }: { log: LogSummary }) {
+export async function LogDoneBody({
+  log,
+  correctHref = null,
+}: {
+  log: LogSummary
+  /** TC-14 (#94): shown when this person may still correct the log. */
+  correctHref?: Route | null
+}) {
   const t = await getTranslations('logForm')
   const ts = await getTranslations('shell')
   const locale = (await getLocale()) === 'en' ? 'en' : 'pt'
@@ -263,7 +270,17 @@ export async function LogDoneBody({ log }: { log: LogSummary }) {
         </div>
       ) : null}
       <section className="flex flex-col">
-        <h3 className="pb-1 type-overline text-text-tertiary">{t('log')}</h3>
+        <div className="flex items-center justify-between gap-2 pb-1">
+          <h3 className="type-overline text-text-tertiary">{t('log')}</h3>
+          {correctHref && log.correction ? (
+            <Button variant="ghost" size="md" asChild>
+              <Link href={correctHref} scroll={false}>
+                <PencilLine aria-hidden="true" />
+                {t('correct')}
+              </Link>
+            </Button>
+          ) : null}
+        </div>
         <dl>
           <DetailRow
             label={t('loggedBy')}
@@ -318,6 +335,23 @@ export async function LogDoneFooter({
           </Link>
         </Button>
       ) : null}
+    </>
+  )
+}
+
+/** TC-14's action bar: «Cancelar» back to the log, «Guardar correção» submits the form. */
+export async function CorrectLogFooter({ backHref }: { backHref: Route }) {
+  const t = await getTranslations('logForm')
+  return (
+    <>
+      <Button variant="secondary" asChild>
+        <Link href={backHref} scroll={false}>
+          {t('cancel')}
+        </Link>
+      </Button>
+      <Button type="submit" form={CORRECT_FORM_ID}>
+        {t('saveCorrection')}
+      </Button>
     </>
   )
 }

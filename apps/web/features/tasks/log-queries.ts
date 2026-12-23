@@ -1,11 +1,12 @@
 import 'server-only'
 
+import { correctionRight } from '@inotool/domain'
 import { templateFieldsSchema, type TemplateField } from '@inotool/validation'
 
 import type { CurrentPerson } from '@/lib/auth/current-person'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 
-import type { LogSummary, OpenTaskStatus } from './types'
+import type { LogCorrectionDraft, LogSummary, OpenTaskStatus } from './types'
 
 const OPEN: readonly OpenTaskStatus[] = ['scheduled', 'due_soon', 'due', 'overdue']
 
@@ -30,6 +31,44 @@ export async function getTemplateFields(versionId: string): Promise<TemplateFiel
   return parsed.success ? parsed.data : null
 }
 
+type CorrectionFacts = {
+  author_id: string
+  received_at: string
+  voided_at: string | null
+  sectorId: string | null
+}
+
+/**
+ * Whether `me` may correct the log (`correctionRight`, mirroring `private.can_correct_log`;
+ * the database decides again on save). Sector access is read only for a técnico.
+ */
+async function correctionFor(
+  facts: CorrectionFacts,
+  me: CurrentPerson,
+): Promise<{ until: string | null } | null> {
+  if (me.role !== 'team_lead' && me.role !== 'tecnico') return null
+  let inSector = false
+  if (me.role === 'tecnico' && facts.sectorId) {
+    const supabase = await createSupabaseServerClient()
+    const { data } = await supabase
+      .from('sector_access')
+      .select('sector_id')
+      .eq('profile_id', me.id)
+      .eq('sector_id', facts.sectorId)
+      .maybeSingle()
+    inSector = data !== null
+  }
+  const right = correctionRight({
+    role: me.role,
+    isAuthor: facts.author_id === me.id,
+    inSector,
+    receivedAt: new Date(facts.received_at),
+    voided: facts.voided_at !== null,
+    now: new Date(),
+  })
+  return right.allowed ? { until: right.until?.toISOString() ?? null } : null
+}
+
 function display(field: TemplateField, value: unknown): string | null {
   if (typeof value === 'number') {
     return field.type === 'number' && field.unit ? `${String(value)} ${field.unit}` : String(value)
@@ -47,7 +86,7 @@ export async function getLogSummary(logId: string, me: CurrentPerson): Promise<L
   const { data: log } = await supabase
     .from('maintenance_logs')
     .select(
-      'id, machine_id, plan_id, template_version_id, values, notes, hours_reading, duration_minutes, recorded_at, received_at, author_id, is_extra',
+      'id, machine_id, plan_id, template_version_id, values, notes, hours_reading, duration_minutes, recorded_at, received_at, author_id, is_extra, voided_at',
     )
     .eq('id', logId)
     .maybeSingle()
@@ -57,7 +96,7 @@ export async function getLogSummary(logId: string, me: CurrentPerson): Promise<L
     getTemplateFields(log.template_version_id),
     supabase
       .from('machines')
-      .select('name, working_areas (short_code)')
+      .select('name, sector_id, working_areas (short_code)')
       .eq('id', log.machine_id)
       .maybeSingle(),
     supabase.from('plans').select('name').eq('id', log.plan_id).maybeSingle(),
@@ -73,6 +112,7 @@ export async function getLogSummary(logId: string, me: CurrentPerson): Promise<L
       : supabase.from('profiles').select('full_name').eq('id', log.author_id).maybeSingle(),
   ])
 
+  const correction = await correctionFor({ ...log, sectorId: machine.data?.sector_id ?? null }, me)
   const values = isRecord(log.values) ? log.values : {}
   const checkFields = (fields ?? []).filter((field) => field.type === 'check')
   const hoursField = (fields ?? []).find((field) => field.type === 'number' && field.updatesHours)
@@ -99,9 +139,67 @@ export async function getLogSummary(logId: string, me: CurrentPerson): Promise<L
       return shown ? [{ label: field.label, value: shown }] : []
     }),
     isExtra: log.is_extra,
+    correction,
     next:
       next.data && isOpen(next.data.status)
         ? { status: next.data.status, dueAt: next.data.due_at, dueHours: next.data.due_hours }
         : null,
+  }
+}
+
+/**
+ * A log for the correction form (TC-14, #94): its template version's fields and the values as
+ * saved. Null when the log can't be read or this person may not correct it.
+ */
+export async function getLogCorrectionDraft(
+  logId: string,
+  me: CurrentPerson,
+): Promise<LogCorrectionDraft | null> {
+  const supabase = await createSupabaseServerClient()
+  const { data: log } = await supabase
+    .from('maintenance_logs')
+    .select(
+      'id, task_id, machine_id, plan_id, template_version_id, values, notes, hours_reading, duration_minutes, recorded_at, received_at, author_id, voided_at',
+    )
+    .eq('id', logId)
+    .maybeSingle()
+  if (!log?.task_id) return null
+
+  const [fields, machine, plan, previous] = await Promise.all([
+    getTemplateFields(log.template_version_id),
+    supabase
+      .from('machines')
+      .select('name, sector_id, working_areas (short_code)')
+      .eq('id', log.machine_id)
+      .maybeSingle(),
+    supabase.from('plans').select('name').eq('id', log.plan_id).maybeSingle(),
+    supabase
+      .from('hour_readings')
+      .select('reading, read_at')
+      .eq('machine_id', log.machine_id)
+      .lt('read_at', log.recorded_at)
+      .order('read_at', { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+  ])
+  if (!fields || !machine.data) return null
+  const correction = await correctionFor({ ...log, sectorId: machine.data.sector_id }, me)
+  if (!correction) return null
+
+  return {
+    id: log.id,
+    taskId: log.task_id,
+    machineLabel: `${machine.data.working_areas.short_code} · ${machine.data.name}`,
+    title: plan.data?.name ?? '',
+    fields,
+    values: isRecord(log.values) ? log.values : {},
+    notes: log.notes,
+    durationMinutes: log.duration_minutes,
+    recordedAt: log.recorded_at,
+    hours: log.hours_reading,
+    previousReading: previous.data
+      ? { reading: previous.data.reading, readAt: previous.data.read_at }
+      : null,
+    until: correction.until,
   }
 }

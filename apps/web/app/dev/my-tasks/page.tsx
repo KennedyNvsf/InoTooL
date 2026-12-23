@@ -7,8 +7,10 @@ import type { TemplateField } from '@inotool/validation'
 
 import { OfflineBanner } from '@/components/states/offline-banner'
 import { SyncBanner, SyncEngine } from '@/features/logs/sync-status'
+import { CorrectLogForm } from '@/features/tasks/correct-log-form'
 import { LogForm } from '@/features/tasks/log-form'
 import {
+  CorrectLogFooter,
   LogDoneBody,
   LogDoneFooter,
   LogFormFooter,
@@ -20,6 +22,7 @@ import { MyTaskGroups } from '@/features/tasks/task-views'
 import { TasksSidebar } from '@/features/tasks/tasks-sidebar'
 import {
   readTaskGroup,
+  type LogCorrectionDraft,
   type LogSummary,
   type MyTask,
   type MyTasks,
@@ -153,6 +156,7 @@ const SUMMARY: LogSummary = {
   checks: { done: 4, total: 4 },
   values: [{ label: 'Lubrificante aplicado', value: '250 ml' }],
   isExtra: false,
+  correction: { until: new Date(Date.now() + 20 * 3_600_000).toISOString() },
   next: {
     status: 'scheduled',
     dueAt: new Date(Date.now() + 90 * DAY_MS).toISOString(),
@@ -164,6 +168,22 @@ const SUMMARY: LogSummary = {
 const PREVIOUS_READING = {
   reading: 36992,
   readAt: new Date(Date.now() - 90 * DAY_MS).toISOString(),
+}
+
+/** TC-14 (177:4238): the same log, opened for correction. */
+const DRAFT: LogCorrectionDraft = {
+  id: '00000000-0000-4000-8000-00000000c001',
+  taskId: 't1',
+  machineLabel: 'F2 · Cont4',
+  title: 'Lubrificação dos fusos',
+  fields: FIELDS,
+  values: { fusos: true, oleo: true, fugas: true, zona: true, contador: 38412, lubrificante: 250 },
+  notes: SUMMARY.notes,
+  durationMinutes: 45,
+  recordedAt: SUMMARY.recordedAt,
+  hours: 38412,
+  previousReading: PREVIOUS_READING,
+  until: SUMMARY.correction?.until ?? null,
 }
 
 const EMPTY: MyTasks = { ...TASKS, today: [], upcoming: [] }
@@ -240,28 +260,47 @@ export default async function MyTasksPreviewPage({ searchParams }: PreviewProps)
                     />
                   ),
                 }
-              : params['step'] === 'done'
+              : params['step'] === 'correct'
                 ? {
-                    title: SUMMARY.title,
-                    subtitle: 'F2 · Cont4 · Concluída',
-                    body: <LogDoneBody log={SUMMARY} />,
-                    footer: (
-                      <LogDoneFooter
-                        listHref="/dev/my-tasks"
-                        nextHref="/dev/my-tasks?panel=task&task=t1"
+                    title: 'Corrigir registo',
+                    subtitle: 'F2 · Cont4 · Lubrificação dos fusos',
+                    body: (
+                      <CorrectLogForm
+                        draft={DRAFT}
+                        doneHref="/dev/my-tasks?panel=task&task=t1&step=done&log=l1"
                       />
                     ),
-                  }
-                : {
-                    ...(await taskPanelHeading(open)),
-                    body: <TaskPanelBody task={open} />,
                     footer: (
-                      <TaskPanelFooter
-                        task={open}
-                        logHref="/dev/my-tasks?panel=task&task=t1&step=log"
-                      />
+                      <CorrectLogFooter backHref="/dev/my-tasks?panel=task&task=t1&step=done&log=l1" />
                     ),
                   }
+                : params['step'] === 'done'
+                  ? {
+                      title: SUMMARY.title,
+                      subtitle: 'F2 · Cont4 · Concluída',
+                      body: (
+                        <LogDoneBody
+                          log={SUMMARY}
+                          correctHref="/dev/my-tasks?panel=task&task=t1&step=correct&log=l1"
+                        />
+                      ),
+                      footer: (
+                        <LogDoneFooter
+                          listHref="/dev/my-tasks"
+                          nextHref="/dev/my-tasks?panel=task&task=t1"
+                        />
+                      ),
+                    }
+                  : {
+                      ...(await taskPanelHeading(open)),
+                      body: <TaskPanelBody task={open} />,
+                      footer: (
+                        <TaskPanelFooter
+                          task={open}
+                          logHref="/dev/my-tasks?panel=task&task=t1&step=log"
+                        />
+                      ),
+                    }
         }
       />
       <div id={PAGE_PANEL_SLOT} className="contents" />
