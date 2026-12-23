@@ -42,6 +42,8 @@ async function latestReadings(supabase: Supabase, machineIds: readonly string[])
     .from('hour_readings')
     .select('machine_id, reading, read_at')
     .in('machine_id', [...machineIds])
+    // Readings from a voided log don't count (#112).
+    .is('voided_at', null)
     .order('read_at', { ascending: false })
   for (const row of data ?? []) {
     if (!latest.has(row.machine_id)) {

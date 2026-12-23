@@ -4,6 +4,7 @@ import type { z } from 'zod'
 
 import type { EmailEvent } from './index'
 import type { EmailLocale } from './messages'
+import { LogVoidedEmail, logVoidedPayload, logVoidedSubject } from './templates/log-voided'
 import { NewDeviceEmail, newDevicePayload, newDeviceSubject } from './templates/new-device'
 import {
   TaskAlertEmail,
@@ -91,7 +92,9 @@ export async function renderEmail(
         <TaskAlertEmail kind={kind} {...context} {...data} />,
       )
     }
-    case 'log_voided':
-      throw new EmailTemplateError(`No email template for ${event} yet`)
+    case 'log_voided': {
+      const data = parse(event, logVoidedPayload, payload)
+      return toEmail(logVoidedSubject(locale, data), <LogVoidedEmail {...context} {...data} />)
+    }
   }
 }

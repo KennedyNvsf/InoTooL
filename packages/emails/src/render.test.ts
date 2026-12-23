@@ -51,6 +51,7 @@ describe('renderEmail', () => {
           'task_assigned',
           'task_due_soon',
           'task_overdue',
+          'log_voided',
         ].includes(event),
     ),
   )('reports %s as not having a template yet', async (event) => {
@@ -257,5 +258,39 @@ describe('push', () => {
     expect(() => renderPush('new_device', {}, { ...context, locale: 'pt' })).toThrow(
       EmailTemplateError,
     )
+  })
+})
+
+const voided = {
+  logId: '00000000-0000-4000-8000-00000000a001',
+  taskId: '00000000-0000-4000-8000-000000005001',
+  title: 'Lubrificação dos fusos',
+  machineLabel: 'F2 · Cont4',
+  recordedAt: '2026-12-21T09:12:00.5+00:00',
+  reason: 'Registado na máquina errada.',
+  voidedBy: 'Ana Ribeiro',
+}
+
+describe('log voided', () => {
+  it('tells the author in Portuguese, with the reason and the task link', async () => {
+    const email = await renderEmail('log_voided', voided, { ...context, locale: 'pt' })
+    expect(email.subject).toBe('Registo anulado · Lubrificação dos fusos · F2 · Cont4')
+    expect(email.text).toContain(
+      'Ana Ribeiro anulou o seu registo desta tarefa na máquina F2 · Cont4.',
+    )
+    expect(email.text).toContain('Registado na máquina errada.')
+    expect(email.text).toContain('21/12/2026 · 09:12')
+    expect(email.html).toContain('task=00000000-0000-4000-8000-000000005001')
+  })
+
+  it('renders in English, and as push', async () => {
+    const email = await renderEmail('log_voided', voided, { ...context, locale: 'en' })
+    expect(email.subject).toBe('Log voided · Lubrificação dos fusos · F2 · Cont4')
+    const { renderPush } = await import('./index')
+    expect(renderPush('log_voided', voided, { ...context, locale: 'pt' })).toMatchObject({
+      title: 'Registo anulado',
+      body: 'Ana Ribeiro anulou o seu registo de Lubrificação dos fusos na máquina F2 · Cont4. Motivo: Registado na máquina errada.',
+      tag: 'log_voided:00000000-0000-4000-8000-00000000a001',
+    })
   })
 })

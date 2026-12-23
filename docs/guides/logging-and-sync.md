@@ -234,7 +234,41 @@ the action can't reach the server, a banner says so and nothing changes (TD-036)
 **Extending.** A revision history (M5) reads `log_revisions`; a correction from the
 machine's history only needs a link to the same `step=correct` URL.
 
+## Voiding a log and the review list (#112)
+
+Migration `20261224110000_void_and_review.sql`. Screens: TL-14/16 (#116), TL-15 (#117).
+
+**`void_log(log, reason)`**, Team Lead only, reason 3–500 characters (`22023 reason_required`). The
+log stays, with `voided_at`, `voided_by` and `void_reason`; voiding twice does nothing. Then:
+
+| The voided log…                                                    | What happens                                                                                                                                                                                            |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| closed its task, and another valid log exists on it (an extra log) | That log, the first to reach the server, becomes the closing one (`is_extra` off); the next cycle, if still open, restarts from it                                                                      |
+| closed its task, and no other valid log exists                     | The task reopens with its previous deadline (`schedule_task`); the cycle it opened is cancelled. Refused with `55000 next_cycle_has_logs` if that cycle is done or has a valid log: void that one first |
+| was an extra log                                                   | Only the log changes                                                                                                                                                                                    |
+
+The cycle a log opened is found by its start: `complete_task` starts it at the closing log's
+`recorded_at`.
+
+**Its counter reading stops counting.** `hour_readings.voided_at` is set (the append-only trigger
+allows exactly that, inside `void_log`), and every rule and query skips voided readings: the
+below-previous check, `current_machine_hours`, «hours reached» in `schedule_task`, and the app's
+four reads. The machine's open tasks are recomputed.
+
+**The author is told** (`log_voided`, email and push if on; R7 not drawn, TD-040), unless they
+voided it themselves. Payload: the task, machine, when it was logged, the reason and who voided it.
+
+**Review (`logs_to_review`)**: a view with the reader's own RLS listing logs that aren't voided or
+reviewed and are either extra logs (`reason = 'extra'`) or made in a session disputed with «Não
+fui eu» (`reason = 'not_me'`: the session the used `not_me_links` row was sent for). A log leaves
+the list when a Team Lead marks it (`mark_log_reviewed`), corrects it (`correct_log` sets
+`reviewed_at` for a Team Lead) or voids it.
+
 ## Tests
+
+- `supabase/tests/database/220_void_and_review.test.sql`: who voids, the reason, the task
+  reopened with its deadline and its next cycle cancelled, the reading ignored, the author told
+  once, an extra log taking over, a logged next cycle blocking, and the review list.
 
 - `features/tasks/types.test.ts`: the «Para hoje» rule, ordering, health and the Monday of the
   Lisbon week.

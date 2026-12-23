@@ -1,6 +1,7 @@
 import type { EmailEvent } from './index'
 import type { EmailLocale } from './messages'
 import { EmailTemplateError } from './render'
+import { logVoidedPayload } from './templates/log-voided'
 import { taskAlertPayload, taskUrl, type TaskAlertPayload } from './templates/task-alert'
 
 /**
@@ -77,12 +78,40 @@ const copy = {
   },
 } as const
 
-/** The push for an outbox row. Only task events go to push (brief §11). */
+const voidedCopy = {
+  pt: {
+    title: 'Registo anulado',
+    body: (by: string | null, task: string, machine: string, reason: string) =>
+      `${by ?? 'O Team Lead'} anulou o seu registo de ${task} na máquina ${machine}. Motivo: ${reason}`,
+  },
+  en: {
+    title: 'Log voided',
+    body: (by: string | null, task: string, machine: string, reason: string) =>
+      `${by ?? 'The Team Lead'} voided your log of ${task} on machine ${machine}. Reason: ${reason}`,
+  },
+} as const
+
+/** «Registo anulado» as push (#112, R7). */
+function renderVoidedPush(payload: unknown, context: PushContext): RenderedPush {
+  const parsed = logVoidedPayload.safeParse(payload)
+  if (!parsed.success) throw new EmailTemplateError('Invalid payload for log_voided')
+  const data = parsed.data
+  const text = voidedCopy[context.locale]
+  return {
+    title: text.title,
+    body: text.body(data.voidedBy, data.title, data.machineLabel, data.reason),
+    url: data.taskId ? taskUrl(context.appUrl, data.taskId) : context.appUrl,
+    tag: `log_voided:${data.logId}`,
+  }
+}
+
+/** The push for an outbox row: task events and voided logs (brief §11). */
 export function renderPush(
   event: EmailEvent,
   payload: unknown,
   context: PushContext,
 ): RenderedPush {
+  if (event === 'log_voided') return renderVoidedPush(payload, context)
   if (event !== 'task_assigned' && event !== 'task_due_soon' && event !== 'task_overdue') {
     throw new EmailTemplateError(`No push for ${event}`)
   }

@@ -197,6 +197,7 @@ export type Database = {
           reading: number
           recorded_by: string | null
           source: Database['public']['Enums']['hour_reading_source']
+          voided_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -209,6 +210,7 @@ export type Database = {
           reading: number
           recorded_by?: string | null
           source?: Database['public']['Enums']['hour_reading_source']
+          voided_at?: string | null
         }
         Update: {
           created_at?: string
@@ -220,8 +222,16 @@ export type Database = {
           reading?: number
           recorded_by?: string | null
           source?: Database['public']['Enums']['hour_reading_source']
+          voided_at?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: 'hour_readings_log_fkey'
+            columns: ['log_id']
+            isOneToOne: false
+            referencedRelation: 'logs_to_review'
+            referencedColumns: ['id']
+          },
           {
             foreignKeyName: 'hour_readings_log_fkey'
             columns: ['log_id']
@@ -283,6 +293,13 @@ export type Database = {
             columns: ['author_id']
             isOneToOne: false
             referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'log_revisions_log_id_fkey'
+            columns: ['log_id']
+            isOneToOne: false
+            referencedRelation: 'logs_to_review'
             referencedColumns: ['id']
           },
           {
@@ -1117,6 +1134,13 @@ export type Database = {
             foreignKeyName: 'tasks_done_log_fkey'
             columns: ['done_log_id']
             isOneToOne: false
+            referencedRelation: 'logs_to_review'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'tasks_done_log_fkey'
+            columns: ['done_log_id']
+            isOneToOne: false
             referencedRelation: 'maintenance_logs'
             referencedColumns: ['id']
           },
@@ -1206,7 +1230,79 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      logs_to_review: {
+        Row: {
+          app_session_id: string | null
+          author_id: string
+          id: string
+          machine_id: string
+          plan_id: string
+          reason: string | null
+          received_at: string
+          recorded_at: string
+          task_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          app_session_id?: string | null
+          author_id?: string | null
+          id?: string | null
+          machine_id?: string | null
+          plan_id?: string | null
+          reason?: never
+          received_at?: string | null
+          recorded_at?: string | null
+          task_id?: string | null
+        }
+        Update: {
+          app_session_id?: string | null
+          author_id?: string | null
+          id?: string | null
+          machine_id?: string | null
+          plan_id?: string | null
+          reason?: never
+          received_at?: string | null
+          recorded_at?: string | null
+          task_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'maintenance_logs_app_session_id_fkey'
+            columns: ['app_session_id']
+            isOneToOne: false
+            referencedRelation: 'app_sessions'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'maintenance_logs_author_id_fkey'
+            columns: ['author_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'maintenance_logs_machine_id_fkey'
+            columns: ['machine_id']
+            isOneToOne: false
+            referencedRelation: 'machines'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'maintenance_logs_plan_id_fkey'
+            columns: ['plan_id']
+            isOneToOne: false
+            referencedRelation: 'plans'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'maintenance_logs_task_id_fkey'
+            columns: ['task_id']
+            isOneToOne: false
+            referencedRelation: 'tasks'
+            referencedColumns: ['id']
+          },
+        ]
+      }
     }
     Functions: {
       archive_machine: { Args: { p_machine_id: string }; Returns: undefined }
@@ -1295,6 +1391,7 @@ export type Database = {
           open_tasks: number
         }[]
       }
+      mark_log_reviewed: { Args: { p_log_id: string }; Returns: undefined }
       open_app_session: {
         Args: {
           p_device_key: string
@@ -1378,6 +1475,7 @@ export type Database = {
           retry_after: string
         }[]
       }
+      void_log: { Args: { p_log_id: string; p_reason: string }; Returns: undefined }
     }
     Enums: {
       app_locale: 'pt' | 'en'
