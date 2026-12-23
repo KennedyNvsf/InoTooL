@@ -106,7 +106,13 @@ test.describe('M4 worker flow on a phone', () => {
     await page.goto(new URL(link ?? '/').pathname + new URL(link ?? '/').search)
     await expect(page.getByRole('heading', { name: 'Limpeza e afinação' })).toBeVisible()
     await fillLog(page)
+    const sent = page.waitForResponse((response) => response.url().endsWith('/api/sync/logs'))
     await page.getByRole('button', { name: 'Guardar registo' }).click()
+    // The endpoint's own answer, so a failure says why instead of only «not found».
+    const response = await sent
+    const answer = await response.text()
+    expect(response.status(), `POST /api/sync/logs → ${answer}`).toBe(200)
+    expect(answer, 'the log is saved by the server').toContain('"status":"saved"')
     await expect(page.getByRole('heading', { name: 'Manutenção registada' })).toBeVisible()
     await expect.poll(() => logsFor(onlineTask), { message: 'the log is saved' }).toBe(1)
 
