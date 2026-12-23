@@ -292,3 +292,35 @@ export async function MyTaskGroups({
     </div>
   )
 }
+
+/**
+ * Task rows without the técnico's grouping (TL-01 «Requer atenção», #113): the same row as As
+ * minhas tarefas, opening the task in its panel there.
+ */
+export async function TaskRows({ tasks }: { tasks: readonly MyTask[] }) {
+  const t = await getTranslations('tasks')
+  const ts = await getTranslations('shell')
+  const tm = await getTranslations('models')
+  const locale = (await getLocale()) === 'en' ? 'en' : 'pt'
+  const numbers = new Intl.NumberFormat(locale === 'en' ? 'en-GB' : 'pt-PT')
+  const now = new Date()
+  return (
+    <ul className="@container flex flex-col gap-2">
+      {tasks.map((task, index) => (
+        <TaskItem
+          key={task.id}
+          task={task}
+          group={null}
+          selected={false}
+          index={index}
+          ts={ts}
+          t={t}
+          tm={tm}
+          locale={locale}
+          now={now}
+          numbers={numbers}
+        />
+      ))}
+    </ul>
+  )
+}

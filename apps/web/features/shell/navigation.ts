@@ -4,7 +4,6 @@ import {
   Factory,
   IdCard,
   LayoutDashboard,
-  ListChecks,
   Settings,
   Users,
   type LucideIcon,
@@ -17,7 +16,7 @@ import type { Route } from 'next'
  * person sees will follow their role once sign-in exists (M2).
  */
 export type NavItem = {
-  key: 'overview' | 'myTasks' | 'sectors' | 'tasks' | 'guides' | 'team' | 'profile' | 'settings'
+  key: 'overview' | 'myTasks' | 'sectors' | 'guides' | 'team' | 'profile' | 'settings'
   href: Route
   icon: LucideIcon
   /** Shorter label for the phone tab bar, where the rail's name doesn't fit («Tarefas»). */
@@ -28,7 +27,6 @@ export const RAIL_ITEMS: readonly NavItem[] = [
   { key: 'overview', href: '/', icon: LayoutDashboard },
   { key: 'myTasks', href: '/my-tasks', icon: ClipboardCheck },
   { key: 'sectors', href: '/sectors', icon: Factory },
-  { key: 'tasks', href: '/tasks', icon: ListChecks },
   { key: 'guides', href: '/guides', icon: BookOpen },
   { key: 'team', href: '/team', icon: Users },
 ]

@@ -6,7 +6,7 @@ import { EmptyState } from '@/components/states/empty-state'
 
 import { PageHeader } from './page-header'
 
-export type PlaceholderSection = 'overview' | 'myTasks' | 'tasks' | 'guides' | 'team' | 'profile'
+export type PlaceholderSection = 'overview' | 'myTasks' | 'guides' | 'team' | 'profile'
 
 export async function placeholderMetadata(section: PlaceholderSection): Promise<Metadata> {
   const t = await getTranslations('shell.pages')

@@ -24,7 +24,8 @@ insets (`env(safe-area-inset-*)`; the viewport uses `viewport-fit=cover`).
 
 ```
 app/(app)/layout.tsx              the shell: skip link, top bar (with the floor for its switcher), app bar, rail, content, panel slot, tab bar
-app/(app)/(pages)/…               sections without a sector context (overview, my tasks, tasks, guides, team, profile)
+app/(app)/(overview)/…            the overview (TL-01, #113), with the sector tree beside it
+app/(app)/(pages)/…               sections without a sector context (team, profile)
 app/(app)/sectors/layout.tsx      sector pages: sidebar tree (from getFloor) + content
 app/(app)/sectors/page.tsx        TL-08 / TL-09 / an area's machines, and the machine panel
 app/(app)/*/template.tsx          150 ms cross-fade when moving between sections
@@ -71,7 +72,8 @@ component next to `machine-panel.tsx`, and a branch in `RightPanel`.
 
 ## Navigation
 
-- **Rail** (tablet+): Visão geral, As minhas tarefas, Setores, Tarefas, Guias, Equipa. Each is
+- **Rail** (tablet+): Visão geral, As minhas tarefas, Setores, Guias, Equipa («Tarefas» was folded
+  into the overview in #113: «Ver todas as tarefas» is `/?tasks=all`). Each is
   a link with its name as `aria-label` and as a tooltip on hover and focus;
   `aria-current="page"` marks the current section. No animation on change; the content
   cross-fades.
@@ -86,6 +88,24 @@ component next to `machine-panel.tsx`, and a branch in `RightPanel`.
   path changes again.
 - **Search** (⌘K) and **notifications** are triggers only; their popovers say when the
   feature arrives (M3, M2). The user menu has Perfil and a disabled Sair until sign-in.
+
+## The overview (#113)
+
+`/` is TL-01 for the Team Lead (`features/overview/`). A técnico is sent to «As minhas tarefas»;
+Consulta sees the placeholder until CO-01 (#118).
+
+- **Cards** (`healthCards`): machines by health in Figma's order, each naming the first three.
+- **Floor map:** every machine by sector and area, a chip with its health mark; it opens the
+  machine panel in Setores.
+- **Atividade recente** (`getRecentActivity`): the latest logs, notes, assignments and standalone
+  hours readings, merged newest first.
+- **Requer atenção** (`getOverviewTasks`): overdue, due and due-soon tasks by urgency
+  (`byUrgency`), with the same rows as As minhas tarefas (`TaskRows`); a row opens the task's
+  panel there. `?tasks=all` lists every open task: the former «Tarefas» page.
+- **Sidebar:** the sector tree (`MachineTree` with `basePath="/sectors"`, so its links open Setores).
+- **Loading:** TL-17 (`(overview)/loading.tsx`).
+- **Not yet:** «Exportar» (#119) and «Atribuir tarefa» (#115) in the header; the sector switcher
+  (it links into Setores only).
 
 ## Accessibility
 
