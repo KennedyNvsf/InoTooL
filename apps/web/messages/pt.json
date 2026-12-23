@@ -935,5 +935,12 @@
     "unsupported": "Este navegador não recebe notificações. O email continua a chegar.",
     "denied": "As notificações estão bloqueadas neste navegador. Permita-as nas definições do site.",
     "error": "Não foi possível alterar as notificações. Tente de novo."
+  },
+  "install": {
+    "title": "Instale o InoTooL",
+    "promptBody": "Fica no ecrã principal e abre como uma app, mesmo com pouca rede.",
+    "iosBody": "No Safari, toque em Partilhar e depois em «Adicionar ao ecrã principal». Assim também pode receber notificações.",
+    "install": "Instalar",
+    "dismiss": "Agora não"
   }
 }

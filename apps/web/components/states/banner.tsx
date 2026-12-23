@@ -1,9 +1,10 @@
 'use client'
 
-import { Check, TriangleAlert, WifiOff } from 'lucide-react'
+import { Check, TriangleAlert, WifiOff, X } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import type { ReactNode } from 'react'
 
+import { IconButton } from '@/components/ui/button'
 import { duration, ease, reducedMotionTransition, seconds } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
@@ -53,10 +54,14 @@ const DEFAULT_ICON: Record<Exclude<BannerTone, 'info'>, ReactNode> = {
 
 type BannerAction = { label: string; onClick: () => void }
 
+/** A close button (44 px touch target on phones), for banners the person can put away. */
+type BannerDismiss = { label: string; onDismiss: () => void }
+
 type BannerProps = {
   title: string
   description?: string
   action?: BannerAction
+  dismiss?: BannerDismiss
   className?: string
 } & ({ tone: 'info'; icon: ReactNode } | { tone: Exclude<BannerTone, 'info'>; icon?: ReactNode })
 
@@ -66,7 +71,15 @@ type BannerProps = {
  * (180 ms, ease-out) and leaves in 120 ms; wrap banners in `BannerPresence` so they never
  * animate on page load. Reduced motion: opacity only.
  */
-export function Banner({ tone, title, description, icon, action, className }: BannerProps) {
+export function Banner({
+  tone,
+  title,
+  description,
+  icon,
+  action,
+  dismiss,
+  className,
+}: BannerProps) {
   const classes = TONE_CLASSES[tone]
   const reduceMotion = useReducedMotion()
 
@@ -110,6 +123,17 @@ export function Banner({ tone, title, description, icon, action, className }: Ba
         >
           {action.label}
         </button>
+      ) : null}
+      {dismiss ? (
+        <IconButton
+          label={dismiss.label}
+          icon={<X />}
+          onClick={dismiss.onDismiss}
+          className={cn(
+            '-my-1.5 -mr-2 shrink-0',
+            tone === 'offline' ? 'text-text-inverse hover:bg-inverse-control' : classes.icon,
+          )}
+        />
       ) : null}
     </motion.div>
   )
