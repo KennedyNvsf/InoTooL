@@ -9,11 +9,14 @@
  * - A page request that fails offline gets /offline, cached at install in the locale cookie's
  *   language and refreshed by the page when the language changes (`OfflineCacheSync`).
  * - A new deploy activates at once (skipWaiting + clientsClaim); old precache entries go.
+ * - Web push (#96): shows the task alert; a tap focuses an open InoTooL window on the task, or
+ *   opens one. Only this app's pages are ever opened.
  */
 import type { PrecacheEntry, SerwistGlobalConfig } from 'serwist'
 import { CacheFirst, ExpirationPlugin, NetworkOnly, Serwist, StaleWhileRevalidate } from 'serwist'
 
 import { CACHE_NAMES, cacheRuleFor, isPageRequest, OFFLINE_URL } from '../features/pwa/cache-rules'
+import { parsePush, pushTarget } from '../features/pwa/push-message'
 
 declare global {
   // Augmenting the global scope needs `interface` (declaration merging).
@@ -84,6 +87,46 @@ serwist.setCatchHandler(async ({ request }) => {
     if (page) return page
   }
   return Response.error()
+})
+
+self.addEventListener('push', (event) => {
+  let data: unknown = null
+  try {
+    data = event.data?.json()
+  } catch {
+    data = null
+  }
+  const push = parsePush(data)
+  if (!push) return
+  event.waitUntil(
+    self.registration.showNotification(push.title, {
+      body: push.body,
+      tag: push.tag,
+      icon: '/icons/192',
+      badge: '/icons/192',
+      data: { url: push.url },
+    }),
+  )
+})
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const data: unknown = event.notification.data
+  const url =
+    typeof data === 'object' && data !== null && 'url' in data
+      ? pushTarget(data.url, self.location.origin)
+      : '/'
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (windows) => {
+      const open = windows.find((client) => new URL(client.url).origin === self.location.origin)
+      if (open) {
+        await open.focus()
+        await open.navigate(url)
+        return
+      }
+      await self.clients.openWindow(url)
+    }),
+  )
 })
 
 serwist.addEventListeners()

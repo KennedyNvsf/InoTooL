@@ -20,6 +20,7 @@ export function isEmailEvent(value: string): value is EmailEvent {
 }
 
 export { EMAIL_LOCALES, type EmailLocale } from './messages'
+export { renderPush, type PushContext, type RenderedPush } from './push'
 export { EmailTemplateError, renderEmail, type RenderContext, type RenderedEmail } from './render'
 export type { NewDevicePayload } from './templates/new-device'
 export { taskUrl, type TaskAlertPayload } from './templates/task-alert'

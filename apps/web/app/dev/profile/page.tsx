@@ -24,6 +24,7 @@ export default async function ProfilePreviewPage() {
         lead="Ana Ribeiro"
         emailEnabled
         locale={locale}
+        vapidKey="BExampleVapidPublicKeyForThePreviewOnly"
         sessions={[
           {
             id: 'here',

@@ -1,8 +1,14 @@
 import { addDays, lisbonDate, lisbonWallTime } from '@inotool/domain'
-import { EmailTemplateError, isEmailEvent, renderEmail, type EmailLocale } from '@inotool/emails'
+import {
+  EmailTemplateError,
+  isEmailEvent,
+  renderEmail,
+  renderPush,
+  type EmailLocale,
+} from '@inotool/emails'
 
 import { resolveRecipient, type DeliveryPolicy } from './delivery'
-import type { EmailProvider } from './provider'
+import type { EmailProvider, PushDevice, PushProvider } from './provider'
 import { retryAt, type SendFailure } from './retry'
 
 export type ClaimedNotification = {
@@ -11,6 +17,7 @@ export type ClaimedNotification = {
   channel: 'email' | 'push'
   payload: unknown
   attempts: number
+  recipientId: string
   recipientEmail: string
   recipientName: string
   recipientLocale: EmailLocale
@@ -24,6 +31,10 @@ export type OutboxStore = {
   fail: (id: string, error: string, retryAt: Date | null) => Promise<void>
   /** Emails sent since 00:00 Lisbon. */
   sentToday: () => Promise<number>
+  /** The person's subscribed browsers, for push. */
+  devices: (recipientId: string) => Promise<PushDevice[]>
+  /** Forgets a browser the push service says is gone. */
+  removeDevice: (deviceId: string) => Promise<void>
 }
 
 /**
@@ -42,6 +53,8 @@ export function nextEmailDay(now: Date): Date {
 export type DispatchDeps = {
   store: OutboxStore
   provider: EmailProvider
+  /** Web push (#96). Without it (VAPID keys not set) push rows retry until it is configured. */
+  push?: PushProvider
   policy: DeliveryPolicy
   from: string
   appUrl: string
@@ -95,7 +108,7 @@ export async function dispatchPending(
     }
     const outcome = await deliver(notification, deps)
     summary[outcome] += 1
-    if (outcome === 'sent') summary.sentToday += 1
+    if (outcome === 'sent' && notification.channel === 'email') summary.sentToday += 1
     if (!warned && summary.sentToday >= DAILY_EMAIL_WARNING) {
       warned = true
       console.warn(
@@ -113,15 +126,13 @@ async function deliver(notification: ClaimedNotification, deps: DispatchDeps): P
     return next ? 'retrying' : 'failed'
   }
 
-  if (notification.channel !== 'email') {
-    return failWith({ kind: 'permanent', message: 'Push notifications arrive in M4' })
-  }
   if (!notification.recipientActive) {
     return failWith({ kind: 'permanent', message: 'Recipient is deactivated' })
   }
   if (!isEmailEvent(notification.event)) {
     return failWith({ kind: 'permanent', message: `Unknown event ${notification.event}` })
   }
+  if (notification.channel === 'push') return deliverPush(notification, deps, failWith)
 
   let email: Awaited<ReturnType<typeof renderEmail>>
   try {
@@ -154,4 +165,58 @@ async function deliver(notification: ClaimedNotification, deps: DispatchDeps): P
 
   await deps.store.complete(notification.id, result.id)
   return 'sent'
+}
+
+/**
+ * Web push to every browser the person subscribed (#96). Sent when at least one device takes
+ * it; devices the push service reports gone are removed. No device left: failed for good.
+ */
+async function deliverPush(
+  notification: ClaimedNotification,
+  deps: DispatchDeps,
+  failWith: (failure: SendFailure) => Promise<Outcome>,
+): Promise<Outcome> {
+  if (!deps.push) return failWith({ kind: 'transient', message: 'Web push is not configured' })
+  if (!isEmailEvent(notification.event)) {
+    return failWith({ kind: 'permanent', message: `Unknown event ${notification.event}` })
+  }
+
+  let message: ReturnType<typeof renderPush>
+  try {
+    message = renderPush(notification.event, notification.payload, {
+      locale: notification.recipientLocale,
+      recipientName: notification.recipientName,
+      appUrl: deps.appUrl,
+    })
+  } catch (error) {
+    const text = error instanceof Error ? error.message : 'Rendering failed'
+    return failWith({
+      kind: error instanceof EmailTemplateError ? 'permanent' : 'transient',
+      message: text,
+    })
+  }
+
+  const devices = await deps.store.devices(notification.recipientId)
+  if (devices.length === 0) {
+    return failWith({ kind: 'permanent', message: 'No subscribed device' })
+  }
+
+  let delivered = 0
+  let lastFailure: SendFailure | null = null
+  for (const device of devices) {
+    const result = await deps.push.send(device, message)
+    if (result.ok) {
+      delivered += 1
+    } else if (result.gone) {
+      await deps.store.removeDevice(device.id)
+    } else {
+      lastFailure = result.failure
+    }
+  }
+
+  if (delivered > 0) {
+    await deps.store.complete(notification.id, `push:${String(delivered)}`)
+    return 'sent'
+  }
+  return failWith(lastFailure ?? { kind: 'permanent', message: 'Every device has unsubscribed' })
 }

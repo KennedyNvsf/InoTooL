@@ -7,6 +7,7 @@ import { APP_SESSION_COOKIE } from '@/features/auth/cookies'
 import { browserFromUserAgent } from '@/features/auth/request-meta'
 import { ProfileView } from '@/features/profile/profile-view'
 import { getCurrentPerson } from '@/lib/auth/current-person'
+import { getPublicEnv } from '@/lib/env/public'
 import { formatShortDate, formatTime } from '@/lib/format'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
@@ -82,6 +83,7 @@ export default async function ProfilePage() {
       lead={leads && leads.length > 0 ? leads.map((row) => row.full_name).join(', ') : null}
       emailEnabled={prefs?.email_enabled ?? true}
       locale={locale}
+      vapidKey={getPublicEnv().NEXT_PUBLIC_VAPID_PUBLIC_KEY}
       sessions={(sessions ?? [])
         .map((session) => {
           const current = session.id === currentSession
