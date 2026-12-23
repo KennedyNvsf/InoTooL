@@ -43,7 +43,15 @@ describe('renderEmail', () => {
 
   it.each(
     EMAIL_EVENTS.filter(
-      (event) => !['test_email', 'new_device', 'unrecognised_sign_in'].includes(event),
+      (event) =>
+        ![
+          'test_email',
+          'new_device',
+          'unrecognised_sign_in',
+          'task_assigned',
+          'task_due_soon',
+          'task_overdue',
+        ].includes(event),
     ),
   )('reports %s as not having a template yet', async (event) => {
     await expect(renderEmail(event, {}, { ...context, locale: 'pt' })).rejects.toBeInstanceOf(
@@ -131,5 +139,75 @@ describe('N-06 unrecognised sign-in', () => {
     expect(email.subject).toBe("Joana Ferreira doesn't recognise a sign-in")
     expect(email.text).toContain('2 to review')
     expect(email.text).toContain("If a log wasn't made by Joana Ferreira, correct it.")
+  })
+})
+
+/** As `private.task_email_payload` writes it (Postgres timestamp with microseconds). */
+const task = {
+  taskId: '00000000-0000-4000-8000-000000005001',
+  title: 'Lubrificação dos fusos',
+  machineLabel: 'F2 · Cont4',
+  intervalDays: 90,
+  intervalHours: 1500,
+  dueAt: '2026-10-21T05:00:00.123456+00:00',
+  dueHours: 38492,
+  assignedBy: 'N. Silva',
+}
+
+describe('task emails', () => {
+  it('renders N-01 Nova tarefa in Portuguese as drawn', async () => {
+    const email = await renderEmail('task_assigned', task, { ...context, locale: 'pt' })
+    expect(email.subject).toBe('Nova tarefa · Lubrificação dos fusos · F2 · Cont4')
+    expect(email.html).toContain('Prazo 21/10/2026 ou 38')
+    expect(email.html).toContain('Atribuída por N. Silva.')
+    expect(email.text).toContain(
+      'Olá Ana Ribeiro, N. Silva atribuiu-lhe uma tarefa de manutenção na máquina F2 · Cont4.',
+    )
+    expect(email.text).toMatch(/A cada 90 dias ou 1\s500 h/)
+    expect(email.html).toContain(
+      'href="https://inotool.example.test/my-tasks?panel=task&amp;task=00000000-0000-4000-8000-000000005001"',
+    )
+    expect(email.text).toContain('Os guias da máquina (PDF e vídeo) estão na tarefa.')
+  })
+
+  it('renders N-01 in English, without an assigner when there is none', async () => {
+    const email = await renderEmail(
+      'task_assigned',
+      { ...task, assignedBy: null },
+      { ...context, locale: 'en' },
+    )
+    expect(email.subject).toBe('New task · Lubrificação dos fusos · F2 · Cont4')
+    expect(email.text).toContain("you've been assigned a maintenance task on machine F2 · Cont4")
+    expect(email.text).toContain('Every 90 days or 1,500 h')
+    expect(email.html).not.toContain('Assigned by')
+  })
+
+  it('renders «a vencer» with N-02 subject and preview', async () => {
+    const pt = await renderEmail('task_due_soon', task, { ...context, locale: 'pt' })
+    expect(pt.subject).toMatch(
+      /^Vence 21\/10\/2026 ou 38\s492 h · Lubrificação dos fusos · F2 · Cont4$/,
+    )
+    expect(pt.html).toContain('Abra a tarefa para ver o guia e registar.')
+    const en = await renderEmail('task_due_soon', task, { ...context, locale: 'en' })
+    expect(en.subject).toBe('Due 21/10/2026 or 38,492 h · Lubrificação dos fusos · F2 · Cont4')
+  })
+
+  it('renders «em atraso» with N-02 subject and preview', async () => {
+    const pt = await renderEmail(
+      'task_overdue',
+      { ...task, dueHours: null, intervalHours: null },
+      { ...context, locale: 'pt' },
+    )
+    expect(pt.subject).toBe('Em atraso · Lubrificação dos fusos · F2 · Cont4')
+    expect(pt.html).toContain('Desde 21/10/2026. Se já foi feita, registe-a.')
+    expect(pt.text).toContain('A cada 90 dias')
+    const en = await renderEmail('task_overdue', task, { ...context, locale: 'en' })
+    expect(en.subject).toBe('Overdue · Lubrificação dos fusos · F2 · Cont4')
+  })
+
+  it('refuses a task payload without a task id', async () => {
+    await expect(
+      renderEmail('task_overdue', { ...task, taskId: 'x' }, { ...context, locale: 'pt' }),
+    ).rejects.toBeInstanceOf(EmailTemplateError)
   })
 })
