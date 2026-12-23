@@ -7,9 +7,15 @@ import { isUuid } from '@/features/floor/types'
 import { PageHeader } from '@/features/shell/page-header'
 import { readPanel, withPanel } from '@/features/shell/panel-url'
 import { RightPanel } from '@/features/shell/right-panel'
+import { CorrectLogForm } from '@/features/tasks/correct-log-form'
 import { LogForm } from '@/features/tasks/log-form'
-import { getLogSummary, getTemplateFields } from '@/features/tasks/log-queries'
 import {
+  getLogCorrectionDraft,
+  getLogSummary,
+  getTemplateFields,
+} from '@/features/tasks/log-queries'
+import {
+  CorrectLogFooter,
   LogDoneBody,
   LogDoneFooter,
   LogFormFooter,
@@ -108,8 +114,22 @@ export default async function MyTasksPage({ searchParams }: MyTasksPageProps) {
       content = {
         title: log.title,
         subtitle: `${log.machineLabel} · ${tl('doneSubtitle')}`,
-        body: <LogDoneBody log={log} />,
+        body: (
+          <LogDoneBody log={log} correctHref={taskUrl(open.id, { step: 'correct', log: log.id })} />
+        ),
         footer: <LogDoneFooter listHref={listUrl} nextHref={next ? taskUrl(next.id) : null} />,
+      }
+    }
+  } else if (open && step === 'correct' && typeof logParam === 'string' && isUuid(logParam)) {
+    // TC-14 (#94): only when this person may correct the log; otherwise the task panel.
+    const draft = await getLogCorrectionDraft(logParam, me)
+    if (draft?.taskId === open.id) {
+      const doneHref = taskUrl(open.id, { step: 'done', log: draft.id })
+      content = {
+        title: tl('correctTitle'),
+        subtitle: `${draft.machineLabel} · ${draft.title}`,
+        body: <CorrectLogForm key={draft.id} draft={draft} doneHref={doneHref} />,
+        footer: <CorrectLogFooter backHref={doneHref} />,
       }
     }
   }

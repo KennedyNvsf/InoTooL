@@ -201,6 +201,37 @@ store (`markQueued`), because it renders apart from the form.
 enviar», a warning after 12 h, or «N registos não foram aceites». Gaps against Figma are in
 TD-035.
 
+## Correcting a log (#94, TC-14)
+
+**Where it starts.** The done state (TC-06) shows «Corrigir» next to the «Registo» heading when
+this person may still correct the log. The panel URL gains `step=correct&log=<id>`; the same
+`withoutPanel` clears it.
+
+**Who.** `correctionRight` (`packages/domain/src/log-correction.ts`) mirrors
+`private.can_correct_log`: Team Lead always; a técnico with access to the sector always; the
+author within 24 h of `received_at` (it returns that deadline, shown as «Pode corrigir até
+22/10 às 09:12»); never a voided log, never Consulta. It only shapes the screen:
+`getLogCorrectionDraft` returns null when it says no, and the database checks again on save.
+
+**The form** (`features/tasks/correct-log-form.tsx`) starts from the log as saved, from the
+fields of the template version it was saved with (ADR-009). The reason is required (3
+characters, as in the function) and gets focus first when missing. A value that no longer
+matches shows what it was («Antes: 250»). The counter reading and the date are shown but locked,
+because they drive the schedule; this differs from Figma, which draws them editable (TD-036).
+
+**Saving.** `correctLogAction` (`features/tasks/correct-actions.ts`) validates the input with Zod,
+loads the log's template fields, puts back the saved counter value whatever the client sent,
+runs `checkLogValues` and calls `correct_log` with the person's own session. Errors map to
+messages: forbidden (the 24 h window closed meanwhile), not found, reason, field errors (shown
+under each field, with focus on the first). On success: toast «Registo corrigido» and back to the
+done state, which reads the corrected values.
+
+**Online only.** A correction isn't queued on the device like a log (ADR-008 is for logs): if
+the action can't reach the server, a banner says so and nothing changes (TD-036).
+
+**Extending.** A revision history (M5) reads `log_revisions`; a correction from the
+machine's history only needs a link to the same `step=correct` URL.
+
 ## Tests
 
 - `features/tasks/types.test.ts`: the «Para hoje» rule, ordering, health and the Monday of the
@@ -208,6 +239,7 @@ TD-035.
 - `features/logs/sync-server.test.ts`: order, the hours field and session, invalid values
   without a database call, and each refusal mapped to its status.
 - `packages/domain/src/log-values.test.ts`: every field type's rules.
+- `packages/domain/src/log-correction.test.ts`: who may correct, and the 24 h window.
 - `supabase/tests/database/180_maintenance_logs.test.sql`: roles and sectors, unknown task,
   future date, counter below the latest, saved log closing the task and opening the next cycle
   from the logged hours, the reading stored with the log, idempotency, the extra log on a closed

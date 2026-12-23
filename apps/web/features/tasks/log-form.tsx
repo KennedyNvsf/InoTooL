@@ -6,13 +6,7 @@ import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react'
 
-import {
-  checkLogValues,
-  hoursFromLogValues,
-  lisbonDate,
-  lisbonWallTime,
-  type LogValueError,
-} from '@inotool/domain'
+import { checkLogValues, hoursFromLogValues, lisbonDate, lisbonWallTime } from '@inotool/domain'
 import type { SyncResult, TemplateField } from '@inotool/validation'
 
 import { Banner } from '@/components/states/banner'
@@ -26,40 +20,13 @@ import { formatHours, formatShortDate } from '@/lib/format'
 import { dropFromQueue, enqueue, flushQueue } from '@/features/logs/queue'
 import type { LocalLogSummary } from '@/features/logs/queue-logic'
 
+import { fieldLabel, isValueError, textOf, VALUE_ERROR } from './log-fields'
 import { markQueued, QueuedLogDone } from './queued-done'
 import { LOG_FORM_ID } from './types'
-
-type Translate = ReturnType<typeof useTranslations<'logForm'>>
-
-const VALUE_ERROR: Record<LogValueError, Parameters<Translate>[0]> = {
-  required: 'errorRequired',
-  notTicked: 'errorNotTicked',
-  notANumber: 'errorNumber',
-  tooManyDecimals: 'errorDecimals',
-  belowMin: 'errorMin',
-  aboveMax: 'errorMax',
-  tooLong: 'errorTooLong',
-  notAnOption: 'errorRequired',
-  notADate: 'errorDate',
-}
-
-/** What the técnico typed for a field, as text (values hold strings until checked). */
-function textOf(value: unknown): string {
-  return typeof value === 'string' ? value : typeof value === 'number' ? String(value) : ''
-}
-
-function isValueError(code: string): code is LogValueError {
-  return Object.hasOwn(VALUE_ERROR, code)
-}
 
 /** The form's own fields, after the template's: date, duration, notes. */
 const DATE = '_date'
 const DURATION = '_duration'
-
-function label(field: TemplateField): string {
-  const unit = field.type === 'number' && field.unit ? ` (${field.unit})` : ''
-  return `${field.label}${unit}${field.required ? ' *' : ''}`
-}
 
 /**
  * «Registar manutenção» (TC-05, Figma 64:592; #91), built from the task's template version
@@ -339,7 +306,7 @@ export function LogForm({
             <div key={field.id} data-field={field.id}>
               {field.type === 'choice' ? (
                 <Select
-                  label={label(field)}
+                  label={fieldLabel(field)}
                   placeholder={t('choose')}
                   value={textOf(values[field.id])}
                   error={errors[field.id]}
@@ -356,7 +323,7 @@ export function LogForm({
                 </Select>
               ) : (
                 <Input
-                  label={label(field)}
+                  label={fieldLabel(field)}
                   type={field.type === 'date' ? 'date' : 'text'}
                   inputMode={field.type === 'number' ? 'decimal' : undefined}
                   icon={
